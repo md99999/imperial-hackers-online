@@ -358,7 +358,7 @@ class IH_Combat {
             IH_Log::news('combat', sprintf('%s %s locked down subnet %s with %s %s security forces.',
                 IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($qty), $mode));
         }
-        return sprintf('Left %s %s security forces guarding subnet %s.', IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id));
+        return sprintf('Assigned %s %s security forces from your Room to guard subnet %s.', IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id));
     }
 
     public static function recall($p, $fleet_id, $qty) {
@@ -371,7 +371,7 @@ class IH_Combat {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         self::reduce_fleet($fleet, $qty);
         IH_Player::add($p, ['fighters' => $qty]);
-        return sprintf('Took %s security forces back into your Room.', IH_Game::fmt($qty));
+        return sprintf('Removed %s security forces back to your Room.', IH_Game::fmt($qty));
     }
 
     /**

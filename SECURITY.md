@@ -39,7 +39,7 @@ flawless: it is what to check, and where a mistake would most likely be.
   message bodies.
 - **Every SQL statement with a variable in it uses `$wpdb->prepare()`** with placeholders. Values
   are never concatenated into SQL.
-- **Where a column name is chosen at runtime** (Leave and Take, trading a data class), the name is
+- **Where a column name is chosen at runtime** (Assign and Remove, trading a data class), the name is
   matched against a fixed whitelist in the code first, so a request cannot introduce one.
 - **Output is escaped at the point of printing** with `esc_html()`, `esc_attr()` or `esc_url()`,
   and message text is escaped before `nl2br()`. Nothing from the database is echoed raw.
@@ -51,7 +51,7 @@ flawless: it is what to check, and where a mistake would most likely be.
   server with no rules for it cannot hand it out. The bundled `.htaccess` adds the same refusals on
   Apache for anything else that ends up in the folder, such as a `.git` directory from a clone.
 - **No shell, `eval()`, `unserialize()` or dynamic code execution** anywhere in the plugin.
-- **Ownership and capability are checked on the action, not the page.** Entering buildings, Leave and Take,
+- **Ownership and capability are checked on the action, not the page.** Entering buildings, Assign and Remove,
   taking back security forces and reading mail all verify that the hacker owns the thing; admin functions
   require `manage_options` plus their own nonce. Hiding a link is never treated as a control.
 - **Redirects are validated** with `wp_validate_redirect()`, so a crafted form cannot bounce a

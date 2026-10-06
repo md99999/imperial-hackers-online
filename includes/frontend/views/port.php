@@ -98,7 +98,7 @@ $kind = IH_Ports::kind($port);
 <div class="ih-panel">
     <h3>The back room: recruit scammers</h3>
     <p class="ih-small">Scammers sign on for <?php echo IH_Game::fmt($colonist_price); ?> credits each. They never take up storage:
-        they wait in your Room at Aurelia Prime until you Leave them in a building you own, where they earn credits every hour.
+        they wait in your Room at Aurelia Prime until you assign them to a building you own, where they earn credits every hour.
         You can also recruit them inside Aurelia Prime itself, the Crown building in this subnet.</p>
     <?php if (!$docked) : ?>
         <p class="ih-dim ih-small">Connect to recruit scammers.</p>

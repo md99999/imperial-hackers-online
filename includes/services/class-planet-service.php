@@ -7,7 +7,8 @@ if (!defined('ABSPATH')) exit;
  *
  * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
  * never ride in a computer's storage. Bought or recruited, they sit in the hacker's Room until
- * they are left in a building, and Take moves them back to the Room.
+ * they are assigned to a building, and Remove sends them back to the Room. A computer has no
+ * transport for people or hardware, so the assignment is made from the Room at Aurelia Prime.
  */
 class IH_Planets {
     const CROWN_WORLD = 'C';
@@ -21,7 +22,7 @@ class IH_Planets {
      * Earnings are per 1,000 scammers per day, at the base rate (so at the default 300% output, 1,000
      * scammers bought for 5,000 credits earn back their cost in two to four days): credits, paid into the building's
      * vault; datacrons of the three data classes from their exploits (ore = Private Data, organics =
-     * Consortium Secrets, equipment = Imperial Data), stored in the building until you Take them,
+     * Consortium Secrets, equipment = Imperial Data), stored in the building until you download them,
      * as Barons planets stockpiled goods; and security forces recruited into its defences. What a building actually makes is this
      * scaled by output_multiplier(): the site's Building output setting, plus 10% a Security Stack level.
      */
@@ -144,8 +145,9 @@ class IH_Planets {
     }
 
     /**
-     * Leave moves scammers, security forces or honeypots from the Room into the building, or data
-     * from storage; Take moves them back. $dir is 'take' or 'leave'.
+     * Assign sends scammers, security forces or honeypots from the Room to the building ('leave');
+     * Remove sends them back to the Room ('take'). For data, Download copies it from the building
+     * into storage ('take') and Upload puts it back ('leave').
      */
     public static function transfer($p, $what, $dir, $qty) {
         global $wpdb;
@@ -166,8 +168,8 @@ class IH_Planets {
             if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? $label : strtolower($label)));
             IH_Player::add($p, [$what => $qty]);
             return $data
-                ? sprintf('Took %s datacrons of %s into storage.', IH_Game::fmt($qty), $label)
-                : sprintf('Took %s %s back into your Room.', IH_Game::fmt($qty), strtolower($label));
+                ? sprintf('Downloaded %s datacrons of %s into storage.', IH_Game::fmt($qty), $label)
+                : sprintf('Removed %s %s from %s; they are back in your Room at Aurelia Prime.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
         }
 
         if ($qty > (int) $p->$what) {
@@ -181,7 +183,9 @@ class IH_Planets {
         }
         IH_Player::add($p, [$what => -$qty]);
         $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what + %d WHERE id = %d", $qty, $planet->id));
-        return sprintf('Left %s %s in %s.', IH_Game::fmt($qty), $data ? 'datacrons of ' . $label : strtolower($label), $planet->planet_name);
+        return $data
+            ? sprintf('Uploaded %s datacrons of %s to %s.', IH_Game::fmt($qty), $label, $planet->planet_name)
+            : sprintf('Assigned %s %s from your Room to %s.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
     }
 
     public static function build_bastion($p) {

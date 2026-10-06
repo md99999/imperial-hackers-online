@@ -405,7 +405,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 
 - **Turns.** Only three actions cost turns: following a route to another subnet (1 a hop),
   connecting to a system (1, charged once, after which spending, selling and haggling are free until
-  you leave) and attacking (1). Entering buildings, Leave and Take, Security Stack levels, BuildingSeeds, the
+  you leave) and attacking (1). Entering buildings, Assign and Remove, Security Stack levels, BuildingSeeds, the
   Scanner, the Map and messages are all free. Turns reset at midnight (site time) and do not carry
   over; every game page shows a bar with the turns you have left.
 - **Data classes.** Data is the commerce, and it takes up storage. From lowest to highest value:
@@ -429,7 +429,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Your Room.** Every hacker has a Room at Aurelia Prime. Scammers, security forces, honeypots
   and BuildingSeeds wait there until they are dropped in a building: they take no storage, but they
   cost credits, count toward net worth at their price, and losing them takes that value away. Inside
-  a building you own, **Leave** moves them into it and **Take** moves them back. Your computer runs up
+  a building you own, **Assign** sends them from the Room to the building and **Remove** sends them
+  back; a computer has no transport, so the assignment is made from the Room. Your computer runs up
   to its type's limit of security forces and honeypots from the Room to defend itself.
 - **Hacking tools.** Each time you connect to a system with data to take, a tool is rolled: the
   **System Scanner** (most often) lets you fill half your storage on that connection, the **MD
@@ -448,7 +449,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   check where your security forces are deployed.
 - **Buildings.** Claim unowned buildings or raise new ones with BuildingSeeds. Scammers earn credits
   every hour, paid into the building's vault, turn up the three data classes from their exploits
-  (stored in the building until you Take them into storage, as Barons planets stockpiled goods),
+  (stored in the building until you Download them into storage, as Barons planets stockpiled goods),
   and recruit security forces; a crew grows 5% a day up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a

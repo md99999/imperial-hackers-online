@@ -81,7 +81,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 </tbody>
             </table>
             </div>
-            <p class="ih-small ih-dim">Turns counts the hops there; entering is free, as are Leave and Take once you
+            <p class="ih-small ih-dim">Turns counts the hops there; entering is free, as are Assign and Remove once you
                 are inside. <strong>Route &amp; Enter</strong> routes you there and walks you in with one click, and so
                 does the subnet number. Auto-Route stops early on hostile contact, a raid, or when the turns run out.<br>
                 <strong>Risk</strong> is a reading of the route ahead &mdash; how much of it runs outside the Imperial Core,
@@ -160,15 +160,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
 
     <?php if ($friendly) : ?>
     <div class="ih-panel">
-        <h3>Leave and Take</h3>
-        <p class="ih-small ih-dim"><strong>Leave</strong> moves scammers, security forces or honeypots from your Room into this
-            building. <strong>Take</strong> moves them back to your Room, where they wait at Aurelia Prime. Data your scammers
-            turn up is stored here until you <strong>Take</strong> it into your computer's storage to sell.</p>
+        <h3>Assign and Remove</h3>
+        <p class="ih-small ih-dim"><strong>Assign</strong> sends scammers, security forces or honeypots from your Room at Aurelia
+            Prime to this building. <strong>Remove</strong> sends them back to your Room. Data your scammers turn up is stored
+            here until you <strong>Download</strong> it into your computer's storage to sell; <strong>Upload</strong> puts data back.</p>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Item</th><th>In building</th><th>In your Room / storage</th><th>Take</th><th>Leave</th></tr></thead>
+            <thead><tr><th>Item</th><th>In building</th><th>In your Room / storage</th><th>To you</th><th>To the building</th></tr></thead>
             <tbody>
-            <?php foreach (IH_Planets::TRANSFERABLE as $what) : ?>
+            <?php foreach (IH_Planets::TRANSFERABLE as $what) : $ih_data = in_array($what, IH_Planets::DATA, true); ?>
                 <tr>
                     <td><?php echo esc_html(IH_Game::label($what)); ?></td>
                     <td><?php echo IH_Game::fmt($planet->$what); ?></td>
@@ -177,16 +177,16 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
                             <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
                             <input type="hidden" name="dir" value="take">
-                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $planet->$what); ?>" class="ih-num" aria-label="Take <?php echo esc_attr(IH_Game::label($what)); ?>">
-                            <button type="submit" class="ih-btn ih-btn-small">Take</button>
+                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $planet->$what); ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Download ' : 'Remove ') . IH_Game::label($what)); ?>">
+                            <button type="submit" class="ih-btn ih-btn-small"><?php echo $ih_data ? 'Download' : 'Remove'; ?></button>
                         </form>
                     </td>
                     <td>
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
                             <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
                             <input type="hidden" name="dir" value="leave">
-                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $p->$what); ?>" class="ih-num" aria-label="Leave <?php echo esc_attr(IH_Game::label($what)); ?>">
-                            <button type="submit" class="ih-btn ih-btn-small">Leave</button>
+                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $p->$what); ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Upload ' : 'Assign ') . IH_Game::label($what)); ?>">
+                            <button type="submit" class="ih-btn ih-btn-small"><?php echo $ih_data ? 'Upload' : 'Assign'; ?></button>
                         </form>
                     </td>
                 </tr>

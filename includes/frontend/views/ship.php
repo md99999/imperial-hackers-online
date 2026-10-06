@@ -65,7 +65,7 @@ list($forces, $pots) = IH_Player::defense($p);
 
     <div class="ih-panel">
         <h3>Your Room at Aurelia Prime</h3>
-        <p class="ih-small">Kept at Aurelia Prime. None of it takes up storage; Leave it in a building you own.</p>
+        <p class="ih-small">Kept at Aurelia Prime. None of it takes up storage; assign it to a building you own.</p>
         <table class="ih-table ih-kv">
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
             <tr><th>Security forces</th><td><?php echo IH_Game::fmt($p->fighters); ?>
@@ -74,6 +74,6 @@ list($forces, $pots) = IH_Player::defense($p);
                 <?php if ((int) $p->shield_points > $pots) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($pots); ?>)</span><?php endif; ?></td></tr>
             <tr><th>BuildingSeeds</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
-        <p class="ih-small ih-dim">If your computer is lost, so is everything in the Room. Leave what you want to keep in a building.</p>
+        <p class="ih-small ih-dim">If your computer is lost, so is everything in the Room. Assign what you want to keep to a building.</p>
     </div>
 </div>

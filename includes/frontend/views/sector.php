@@ -173,8 +173,8 @@ list($usable) = IH_Player::defense($p);
                 <?php if ($friendly) : ?>
                     <?php echo IH_UI::form_open('recall', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
-                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Security forces to take back">
-                        <button type="submit" class="ih-btn ih-btn-alt">Take</button>
+                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Security forces to remove">
+                        <button type="submit" class="ih-btn ih-btn-alt">Remove</button>
                     </form>
                 <?php elseif (!$fed) : ?>
                     <?php echo IH_UI::form_open('attack_fleet', 'ih-inline'); ?>
@@ -189,12 +189,12 @@ list($usable) = IH_Player::defense($p);
 
     <?php if (!$fed && (int) $p->fighters > 0 && !$hostile_fleets) : ?>
         <?php echo IH_UI::form_open('deploy', 'ih-inline ih-deploy'); ?>
-            <label>Leave <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your Room as</label>
+            <label>Assign <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your Room as</label>
             <select name="mode" aria-label="Security force mode">
                 <option value="defensive">Defensive (guard only)</option>
                 <option value="offensive">Offensive (attack intruders)</option>
             </select>
-            <button type="submit" class="ih-btn">Leave</button>
+            <button type="submit" class="ih-btn">Assign</button>
         </form>
     <?php elseif ($fed) : ?>
         <p class="ih-dim ih-small">Security forces cannot be deployed in the Imperial Core.</p>
