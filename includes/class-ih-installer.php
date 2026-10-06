@@ -1,0 +1,44 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+class IH_Installer {
+
+    public static function activate() {
+        self::install_schema();
+        if (get_option(IH_Settings::OPTION) === false) {
+            update_option(IH_Settings::OPTION, IH_Settings::defaults());
+        }
+        IH_Maintenance::schedule();
+    }
+
+    public static function deactivate() {
+        IH_Maintenance::unschedule();
+    }
+
+    public static function maybe_upgrade() {
+        if (get_option('ih_db_version') !== IH_DB_VERSION) {
+            self::install_schema();
+        }
+    }
+
+    /** Runs the schema in sql/install-schema.php through dbDelta, substituting the table prefix. */
+    public static function install_schema() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $sql = require IH_PATH . 'sql/install-schema.php';
+        $sql = str_replace(
+            ['{prefix}', '{charset_collate}'],
+            [$wpdb->prefix, $wpdb->get_charset_collate()],
+            $sql
+        );
+        dbDelta($sql);
+        update_option('ih_db_version', IH_DB_VERSION);
+    }
+
+    public static function drop_schema() {
+        global $wpdb;
+        foreach (IH_DB::TABLES as $table) {
+            $wpdb->query('DROP TABLE IF EXISTS ' . IH_DB::t($table));
+        }
+    }
+}

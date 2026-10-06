@@ -1,0 +1,233 @@
+<?php
+/** @var object $p */
+if (!defined('ABSPATH')) exit;
+$planet = (int) $p->landed_planet_id ? IH_Planets::get($p->landed_planet_id) : null;
+if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
+?>
+
+<?php if (!$planet) :
+    $planets = IH_Planets::in_sector($p->sector_id);
+    $mine = IH_Planets::owned_by($p->id); ?>
+    <div class="ih-panel">
+        <h2>Planets in sector <?php echo (int) $p->sector_id; ?></h2>
+        <?php if (!$planets) : ?><p class="ih-dim">There are no planets here.</p><?php endif; ?>
+        <?php foreach ($planets as $pl) : ?>
+            <div class="ih-row">
+                <div><strong><?php echo esc_html($pl->planet_name); ?></strong>
+                    <span class="ih-dim">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>) owned by <?php echo esc_html(IH_Planets::owner_label($pl)); ?></span></div>
+                <div><?php echo IH_UI::button('land', 'Land', ['planet_id' => $pl->id]); ?></div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <?php if ((int) $p->worldseeds > 0) : ?>
+    <div class="ih-panel">
+        <h3>Worldseed</h3>
+        <?php if (IH_Game::is_core($p->sector_id)) : ?>
+            <p class="ih-dim">Worldseeds may not be used in the Imperial Core.</p>
+        <?php else : ?>
+            <p>You carry <?php echo (int) $p->worldseeds; ?> Worldseed(s). Launch one to create a new planet in this sector.</p>
+            <?php echo IH_UI::form_open('launch_worldseed', 'ih-inline'); ?>
+                <label>Planet name <input type="text" name="name" maxlength="100" required></label>
+                <button type="submit" class="ih-btn" data-confirm="Launch a Worldseed here?">Launch</button>
+            </form>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <div class="ih-panel">
+        <h3>Your planets</h3>
+        <?php if (!$mine) : ?>
+            <p class="ih-dim">You don't own any planets yet. Claim an unowned planet or buy a Worldseed at the Imperial Drydock.</p>
+        <?php else :
+            // One search of the warp map answers "how far is each of my worlds?" for the whole table.
+            $dist = IH_Pathfinder::distances(null, (int) $p->sector_id);
+            $move_cost = (int) IH_Settings::get('move_turn_cost'); ?>
+            <div class="ih-table-wrap">
+            <table class="ih-table">
+                <thead><tr><th>Planet</th><th>Sector</th><th>Warps</th><th>Turns</th><th>Risk</th><th>Colonists</th><th>Fighters</th><th>Bastion</th><th></th></tr></thead>
+                <tbody>
+                <?php foreach ($mine as $pl) :
+                    $here = (int) $pl->sector_id === (int) $p->sector_id;
+                    $hops = isset($dist[(int) $pl->sector_id]) ? (int) $dist[(int) $pl->sector_id] : null;
+                    $turns = $hops === null ? null : $hops * $move_cost;
+                    $reachable = $turns !== null && (int) $p->turns_remaining >= $turns;
+                    $risk = ($here || $hops === null)
+                        ? null
+                        : IH_Pathfinder::route_risk($p, IH_Pathfinder::shortestPath(null, (int) $p->sector_id, (int) $pl->sector_id)); ?>
+                    <tr<?php echo ($here || $reachable) ? '' : ' class="ih-dim"'; ?>>
+                        <td><?php echo esc_html($pl->planet_name); ?>
+                            <span class="ih-dim ih-small">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span></td>
+                        <td><?php echo IH_UI::fly_to_planet($p, $pl, $turns); ?></td>
+                        <td><?php echo $here ? '<span class="ih-good">here</span>' : ($hops === null ? '<span class="ih-dim">no route</span>' : $hops); ?></td>
+                        <td><?php echo $here ? '0' : ($turns === null ? '-' : (int) $turns); ?></td>
+                        <td><?php echo $risk ? IH_UI::risk_badge($risk) : '<span class="ih-dim">-</span>'; ?></td>
+                        <td><?php echo IH_Game::fmt($pl->colonists); ?></td>
+                        <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
+                        <td><?php echo (int) $pl->bastion_level; ?></td>
+                        <td><?php if ($here) {
+                                echo IH_UI::button('land', 'Land', ['planet_id' => $pl->id], 'ih-btn-small');
+                            } elseif ($reachable) {
+                                echo IH_UI::button('fly', 'Fly & land', ['target' => (int) $pl->sector_id, 'planet' => (int) $pl->id], 'ih-btn-small');
+                            } elseif ($hops === null) {
+                                echo '<span class="ih-small ih-dim">no charted route</span>';
+                            } else {
+                                echo '<span class="ih-small ih-bad">not enough turns</span>';
+                            } ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            </div>
+            <p class="ih-small ih-dim">Turns counts the warps there; landing itself is free, as are cargo transfers
+                once you are down. <strong>Fly &amp; land</strong> flies the course and sets you down in one click,
+                and so does the sector number. Autopilot stops early on hostile contact or when the turns run out.<br>
+                <strong>Risk</strong> is your navigator's reading of the course ahead &mdash; how much of it runs outside
+                the Crown's Peace, how much of it you have never charted, and what is deployed along the way. It will not
+                tell you what is out there: sweep a sector, or send a survey drone, if you want to know before you fly.</p>
+        <?php endif; ?>
+    </div>
+
+    <?php
+    /* A colony fills the holds; this is where to take them, without a trip to the Port page. */
+    include IH_PATH . 'includes/frontend/views/_nearby-ports.php'; ?>
+
+<?php elseif ($planet->planet_class === IH_Planets::CROWN_WORLD) : ?>
+    <div class="ih-panel">
+        <h2>Aurelia Prime, the Crown World</h2>
+        <p>The cradle of humanity. Colonists crowd the spaceport, eager for a new life on the frontier.</p>
+        <?php $berths = IH_Player::colonist_room($p); ?>
+        <p>Colonists cost <?php echo (int) IH_Settings::get('price_colonist'); ?> credits each and travel in berths,
+            <?php echo (int) IH_Player::colonists_per_hold(); ?> to a cargo hold.
+            You have <?php echo IH_Player::holds_free($p); ?> empty holds: berths for
+            <?php echo IH_Game::fmt($berths); ?> settlers.</p>
+        <?php if ($berths > 0) : ?>
+            <?php echo IH_UI::form_open('buy_colonists', 'ih-inline'); ?>
+                <input type="number" name="qty" min="1" max="<?php echo (int) $berths; ?>" value="<?php echo (int) $berths; ?>" class="ih-num" aria-label="Colonists">
+                <button type="submit" class="ih-btn">Take colonists aboard</button>
+            </form>
+        <?php endif; ?>
+        <p><?php echo IH_UI::button('leave_planet', 'Lift off', [], 'ih-btn-alt'); ?></p>
+    </div>
+
+<?php else :
+    $friendly = IH_Planets::is_friendly($p, $planet);
+    $def = IH_Planets::CLASSES[$planet->planet_class];
+    $level = (int) $planet->bastion_level;
+    $next = IH_Planets::BASTION[$level + 1] ?? null; ?>
+    <div class="ih-panel">
+        <h2><?php echo esc_html($planet->planet_name); ?> <span class="ih-dim">(<?php echo esc_html($def['name']); ?>)</span></h2>
+        <table class="ih-table ih-kv">
+            <tr><th>Owner</th><td><?php echo esc_html(IH_Planets::owner_label($planet)); ?></td></tr>
+            <tr><th>Colonists</th><td><?php echo IH_Game::fmt($planet->colonists); ?> / <?php echo IH_Game::fmt($def['max_colonists']); ?></td></tr>
+            <tr><th>Bastion</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
+            <?php if ($friendly && $level) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
+            <?php $rates = IH_Planets::output_rates($planet); ?>
+            <tr><th>Daily output per 1,000 colonists</th><td><?php printf('%s ferrium ore, %s biostock, %s machinery, %s fighters',
+                    IH_Game::fmt(round($rates['ore'], 1)), IH_Game::fmt(round($rates['organics'], 1)),
+                    IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1))); ?>
+                <?php if ($level) : ?>
+                    <span class="ih-good ih-small">includes +<?php echo 10 * $level; ?>% from the bastion</span>
+                <?php endif; ?>
+                <span class="ih-dim ih-small">(base rate for a <?php echo esc_html($def['name']); ?>:
+                    <?php echo (int) $def['ore']; ?>/<?php echo (int) $def['organics']; ?>/<?php echo (int) $def['equipment']; ?>
+                    + <?php echo (int) $def['fighters']; ?> fighters)</span></td></tr>
+            <?php if ((int) $planet->colonists > 0) :
+                $share = $planet->colonists / 1000; ?>
+                <tr><th>At this colony's size</th><td><?php printf('%s ferrium ore, %s biostock, %s machinery, %s fighters a day',
+                    IH_Game::fmt(round($rates['ore'] * $share, 1)), IH_Game::fmt(round($rates['organics'] * $share, 1)),
+                    IH_Game::fmt(round($rates['equipment'] * $share, 1)), IH_Game::fmt(round($rates['fighters'] * $share, 1))); ?>
+                    <span class="ih-dim">(the colony also grows 5% a day on its own)</span></td></tr>
+            <?php endif; ?>
+        </table>
+
+        <?php if (!$friendly) : ?>
+            <?php if ((int) $planet->fighters === 0) : ?>
+                <p><?php echo IH_UI::button('claim_planet', 'Claim this planet'); ?></p>
+            <?php endif; ?>
+        <?php endif; ?>
+        <p><?php echo IH_UI::button('leave_planet', 'Lift off', [], 'ih-btn-alt'); ?></p>
+    </div>
+
+    <?php if ($friendly) : ?>
+    <div class="ih-panel">
+        <h3>Cargo transfer</h3>
+        <div class="ih-table-wrap">
+        <table class="ih-table">
+            <thead><tr><th>Item</th><th>Planet</th><th>Ship</th><th>Take</th><th>Leave</th></tr></thead>
+            <tbody>
+            <?php foreach (IH_Planets::TRANSFERABLE as $what) :
+                // Offer what will actually fit, so the first click is not an error message.
+                $room = $what === 'fighters'
+                    ? max(0, (int) IH_Player::ship($p)['max_fighters'] - (int) $p->fighters)
+                    : ($what === 'colonists' ? IH_Player::colonist_room($p) : IH_Player::holds_free($p));
+                $take = max(1, min((int) $planet->$what, $room)); ?>
+                <tr>
+                    <td><?php echo esc_html(IH_Game::label($what)); ?></td>
+                    <td><?php echo IH_Game::fmt($planet->$what); ?></td>
+                    <td><?php echo IH_Game::fmt($p->$what); ?></td>
+                    <td>
+                        <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
+                            <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
+                            <input type="hidden" name="dir" value="take">
+                            <input type="number" name="qty" min="1" value="<?php echo (int) $take; ?>" class="ih-num" aria-label="Take <?php echo esc_attr($what); ?>">
+                            <button type="submit" class="ih-btn ih-btn-small">Take</button>
+                        </form>
+                    </td>
+                    <td>
+                        <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
+                            <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
+                            <input type="hidden" name="dir" value="leave">
+                            <input type="number" name="qty" min="1" value="<?php echo (int) $p->$what; ?>" class="ih-num" aria-label="Leave <?php echo esc_attr($what); ?>">
+                            <button type="submit" class="ih-btn ih-btn-small">Leave</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <div class="ih-grid">
+        <div class="ih-panel">
+            <h3>Bastion</h3>
+            <?php if ($next) : ?>
+                <p>Next: <strong>Level <?php echo $level + 1; ?> - <?php echo esc_html($next['name']); ?></strong></p>
+                <p class="ih-small">Requires <?php echo IH_Game::fmt($next['credits']); ?> credits from you, and on the planet:
+                    <?php echo IH_Game::fmt($next['colonists']); ?> colonists, <?php echo IH_Game::fmt($next['ore']); ?> ferrium ore,
+                    <?php echo IH_Game::fmt($next['organics']); ?> biostock, <?php echo IH_Game::fmt($next['equipment']); ?> machinery
+                    (materials are consumed).</p>
+                <?php echo IH_UI::button('build_bastion', 'Build'); ?>
+            <?php else : ?>
+                <p>The bastion is fully built.</p>
+            <?php endif; ?>
+            <p class="ih-small ih-dim">Each level makes the planet's fighters fight harder. Level 3+ adds a Lance Battery that fires on hostile ships entering the sector, using the planet's fuel ore.</p>
+        </div>
+        <div class="ih-panel">
+            <h3>Vault</h3>
+            <?php if ($level) : ?>
+                <?php echo IH_UI::form_open('vault', 'ih-inline'); ?>
+                    <input type="hidden" name="dir" value="deposit">
+                    <input type="number" name="amount" min="1" max="<?php echo (int) $p->credits; ?>" value="<?php echo (int) $p->credits; ?>" class="ih-num" aria-label="Deposit amount">
+                    <button type="submit" class="ih-btn">Deposit</button>
+                </form>
+                <?php echo IH_UI::form_open('vault', 'ih-inline'); ?>
+                    <input type="hidden" name="dir" value="withdraw">
+                    <input type="number" name="amount" min="1" max="<?php echo (int) $planet->bastion_vault; ?>" value="<?php echo (int) $planet->bastion_vault; ?>" class="ih-num" aria-label="Withdraw amount">
+                    <button type="submit" class="ih-btn ih-btn-alt">Withdraw</button>
+                </form>
+            <?php else : ?>
+                <p class="ih-dim">Build a bastion to keep credits safely on this planet.</p>
+            <?php endif; ?>
+            <?php if ((int) $planet->owner_player_id === (int) $p->id) : ?>
+                <h3>Rename</h3>
+                <?php echo IH_UI::form_open('rename_planet', 'ih-inline'); ?>
+                    <input type="text" name="name" maxlength="100" value="<?php echo esc_attr($planet->planet_name); ?>" aria-label="Planet name">
+                    <button type="submit" class="ih-btn ih-btn-alt">Rename</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+<?php endif; ?>
