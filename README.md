@@ -7,6 +7,10 @@ Cryptara Prime. The planet's systems are networked through hubs and routes, and 
 a wealth of information. Hack it, sell it, build a criminal empire of buildings full of scammers,
 and climb from humble Vagrant to Imperial Hacker.
 
+> **Please note:** Imperial Hackers Online is a fictional computer game built around the themes of
+> trading and hacking. No real hacking takes place: every system, network, tool and piece of data in
+> it is made up, and nothing in the game touches any real computer or account.
+
 Imperial Hackers Online is played entirely in the web browser through ordinary WordPress pages.
 There is nothing to download and no terminal emulator to configure: players sign in to your
 WordPress site and play.
@@ -397,6 +401,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 ---
 
 ## How to play
+
+*This is a fictional game about trading and hacking; no real hacking is involved.*
 
 - **Turns.** Only three actions cost turns: following a route to another subnet (1 a hop),
   connecting to a system (1, charged once, after which spending, selling and haggling are free until

@@ -9,6 +9,7 @@ $ih_s = IH_Settings::all();
 ?>
 <details class="ih-panel ih-help"<?php echo !empty($ih_help_open) ? ' open' : ''; ?>>
     <summary>How to play</summary>
+    <p class="ih-small ih-dim"><strong>Please note:</strong> Imperial Hackers Online is a fictional computer game built around the themes of trading and hacking. No real hacking takes place: every system, network, tool and piece of data in it is made up, and nothing in the game touches any real computer or account.</p>
     <ul>
         <li><strong>The goal.</strong> The Imperium Hackers Group has opened its frontier to novice hackers on the colony planet Cryptara Prime. Its systems are networked through hubs and routes, and every system holds a wealth of information. You start as a Vagrant with one meagre computer, <?php echo (int) $ih_s['starting_holds']; ?> datacrons of storage and a few thousand credits. Your aim is to rise through the ranks to Imperial Hacker and become the most powerful hacker on the planet. Your objectives:
             <ul>
