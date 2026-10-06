@@ -2,19 +2,21 @@ All tables use the site's table prefix (shown here as `wp_`). The schema lives i
 
 | Table | Contents |
 |---|---|
-| wp_ib_players | one row per pilot, linked to a WordPress user: location, ship, cargo, credits, turns, experience, alignment |
-| wp_ib_sectors | sector id, map x/y, nebula name, Imperial Core flag (`is_core`), beacon |
-| wp_ib_warps | directed warp lanes (from_sector, to_sector) |
-| wp_ib_ports | port per sector: class 0-9, per-commodity quantity and maximum |
-| wp_ib_planets | planets: class, owner, team, colonists, stock, fighters, bastion level, vault |
-| wp_ib_teams | teams: name, password hash, captain, combat medals |
-| wp_ib_messages | private messages (recipient) and team channel posts (team_id) |
-| wp_ib_fleets | deployed fighters: player-owned, or alien factions (owner 0) |
-| wp_ib_explored | which sectors each pilot has visited (drives the map and computer) |
-| wp_ib_news | Imperial Gazette feed |
-| wp_ib_admin_log | admin audit log |
+| wp_ih_players | one row per hacker, linked to a WordPress user: subnet, computer, memory and data, ledger, credits, turns, experience, alignment |
+| wp_ih_sectors | subnets: id, map x/y, zone name (`nebula`), Imperial Core flag (`is_core`), banner |
+| wp_ih_warps | directed routes (from_sector, to_sector) |
+| wp_ih_ports | one system per subnet: class 0-9, per-data-class quantity and maximum, Crypto Vaults (`spec_*`) |
+| wp_ih_planets | buildings: type, owner, scammers, security forces, honeypots, bastion level, vault |
+| wp_ih_messages | private messages between hackers, and system notices |
+| wp_ih_fleets | deployed security forces: hacker-owned, or blue teams (owner 0) |
+| wp_ih_explored | which subnets each hacker has charted or visited (drives the map and scanner) |
+| wp_ih_news | Imperial Hacker News feed |
+| wp_ih_admin_log | admin audit log |
 
-Commodity columns keep short internal names: `ore` = Ferrium Ore, `organics` = Biostock, `equipment` = Machinery.
+The columns keep the engine's names (see *Engine vocabulary* in the README): `ore` = Private Data,
+`organics` = Consortium Secrets, `equipment` = Imperial Data, `isotopes` = Crypto Vaults,
+`cargo_holds` = memory, `colonists` = scammers, `fighters` = security forces, `shield_points` =
+honeypots, `worldseeds` = BuildingSeeds.
 
 Game settings are stored in the `ih_settings` option rather than a table.
-Other options: `ih_universe` (last Universe Forge summary), `ih_page_ids`, `ih_db_version`, `ih_last_hourly`, `ih_last_daily`, `ih_cron_log` (the Cron Maintenance Log: the last 10 days of scheduled-job runs, shown on the Maintenance page).
+Other options: `ih_universe` (last network founding summary), `ih_page_ids`, `ih_db_version`, `ih_last_hourly`, `ih_last_daily`, `ih_cron_log` (the Cron Maintenance Log: the last 10 days of scheduled-job runs, shown on the Maintenance page).

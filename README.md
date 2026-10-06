@@ -1,33 +1,29 @@
 # Imperial Hackers Online
 
-**A turn-based space trading, exploration and conquest game for WordPress.**
+**A turn-based hacking, data-trading and conquest game for WordPress.**
 
-The Imperium has opened its frontier. From Aurelia, seat of the Imperial Throne, chartered
-traders set out to buy low and sell high, chart unknown space, seed new worlds and fight their
-way up the ranks of nobility, from humble Vagrant to Imperial Paragon.
+The Imperium Hackers Group has opened its frontier to novice hackers on the colony planet
+Cryptara Prime. The planet's systems are networked through hubs and routes, and every system holds
+a wealth of information. Hack it, sell it, build a criminal empire of buildings full of scammers,
+and climb from humble Vagrant to Imperial Hacker.
 
 Imperial Hackers Online is played entirely in the web browser through ordinary WordPress pages.
 There is nothing to download and no terminal emulator to configure: players sign in to your
-WordPress site and fly.
+WordPress site and jack in.
 
 ---
 
 ## Inspiration and attribution
 
-Imperial Hackers Online draws its inspiration from **Trade Wars 2002**, the classic BBS "door"
-game that, from the early 1990s, had players dialing in to bulletin board systems to trade
-between ports, explore a sector-based galaxy, build planetary empires and battle rival traders
-a few turns at a time each day.
+Imperial Hackers Online is a sister game to **Imperial Barons Online**, the space trading game by
+the same author, and runs on the same engine: the same turns, trading, haggling, exploring,
+empire-building and combat, retold as a hacker game on one networked planet. Where a Baron flew a
+ship between ports in sectors, a hacker routes a computer between systems in subnets.
 
-Imperial Hackers Online pays tribute to that style of play, but it is a **completely new game**:
-- Original setting, lore, names, ships, factions, ranks and rules.
-- A new, web-based way of playing built for WordPress, with pages, forms, an interactive galaxy
-  map and a ship's computer in place of ANSI screens and keyboard menus.
-- Its own gameplay systems, such as sensor sweeps, first-visit discoveries, survey drones and
-  nebula charts, bastions and haggling.
-
-It contains no code, text or artwork from Trade Wars 2002 and is not affiliated with or endorsed
-by its creators or rights holders. *Trade Wars* is a trademark of its respective owner.
+Both games draw their inspiration from **Trade Wars 2002**, the classic BBS "door" game, but each is
+a **completely new game** with its own setting, names, rules and code. Neither contains code, text or
+artwork from Trade Wars 2002, and neither is affiliated with or endorsed by its creators or rights
+holders. *Trade Wars* is a trademark of its respective owner.
 
 ---
 
@@ -46,7 +42,7 @@ software is provided **as is, without warranty of any kind**, as set out in the
 Before installing it on a site you care about:
 
 - **Test it first** on a staging or local site rather than a live one.
-- **Back up your database and files**, and keep doing so. The Universe Forge and the Reset tool
+- **Back up your database and files**, and keep doing so. Network Founding and the Reset tool
   both erase game data permanently, and that cannot be undone.
 - **Keep WordPress, PHP, your theme and every plugin up to date**, and serve the site over HTTPS.
 - **Protect player accounts.** The game relies on WordPress for registration, login and passwords,
@@ -61,29 +57,29 @@ for what to include and what happens next.
 
 ## The goal
 
-You begin as a **Vagrant** with a single Freetrader and a few thousand credits. Your aim is to rise
-through the ranks of the Imperial nobility to **Imperial Paragon** and become the most powerful
-Baron in the galaxy.
+You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a Scrapdeck 386 with
+30 units of memory, and a few thousand credits. Your aim is to rise through the ranks to
+**Imperial Hacker** and become the most powerful hacker on the planet.
 
 ### Objectives
 
-- **Build a fortune:** trade between ports to grow your credits. **Net worth**, which counts your
-  credits, cargo, ship, fighters and planets, is the main measure of success.
-- **Earn your title:** gain experience by trading, haggling, exploring, colonizing and fighting,
-  and climb the peerage: Vagrant, Freeholder, Yeoman, Squire, Knight, Baronet, Baron, Viscount, Earl,
-  Marquess, Duke, Archduke, Prince, Lord Regent, and finally Imperial Paragon.
-- **Explore the frontier:** chart the galaxy to find the best trade routes, unclaimed planets and
-  hidden discoveries.
-- **Build an empire:** claim or seed planets, settle them with colonists, and fortify them with
-  bastions so they produce wealth and fighters for you.
-- **Command the spacelanes:** upgrade your ship, deploy fighters to hold territory, and defeat
-  pirates, alien fleets and rival Barons.
-- **Rise with allies:** join or found a team to share planets and defenses and climb the team
-  rankings together.
+- **Build a fortune:** follow the routes between subnets, hack data out of DataHouses and sell it
+  to Syndicates. **Net worth**, which counts your credits, vaults, computer, data, ledger and
+  buildings, is the main measure of success.
+- **Earn your title:** gain experience by hacking, selling, haggling, exploring and fighting, and
+  climb the ranks: Vagrant, Script Kiddie, Zapper, Lurker, Phreaker, Packet Rat, Cracker, PC Baron,
+  Netrunner, Root Knight, Shadow Count, Cipher Lord, Duke, Grand Duke of Data, Archon of the Net,
+  and finally Imperial Hacker. Selling data earns the most.
+- **Explore the Cryptara Prime net:** chart subnets, systems and routes to find the most valuable
+  data and the best places to sell it.
+- **Build a hacked empire:** claim or seed buildings, staff them with scammers who earn credits,
+  and fortify them with bastions, security forces and honeypots.
+- **Command the routes:** deploy security forces to hold territory, and defeat blue team defences,
+  Federal Security Forces raids and rival hackers.
 
-The **Rankings** page shows who leads the galaxy in net worth, experience and combat, and which
-team is strongest. Each pilot receives only **10 turns a day** (configurable), so the best Barons
-plan carefully and make every turn count.
+The **Rankings** page shows who leads the net in net worth, experience and combat. Each hacker
+receives **25 turns a day** (configurable), so the best hackers plan carefully and make every turn
+count. Team play is not part of this game.
 
 ---
 
@@ -99,10 +95,9 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
 
 ## Installation
 
-> Standing up a whole board rather than adding one game to an existing site?
-> [Setting up WordPress for a BBS Experience](setup-bbs-on-wordpress.md) covers it end to end:
-> securing the site before registration opens, a sysop mailbox, membership model, login hardening,
-> the other BBS-door plugins, the menu, and what to test before you open the doors.
+> Standing up a whole board rather than adding one game to an existing site? The Imperial Barons
+> Online repository's *Setting up WordPress for a BBS Experience* guide covers it end to end, and
+> applies to this game unchanged.
 
 1. **Install the plugin.** Copy the `imperial-hackers-online` folder into your site's
    `wp-content/plugins/` directory, or zip the folder and upload it under
@@ -111,11 +106,11 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
    a clone carries a `.git` directory that does not belong on a web server.
 2. **Activate it.** In **Plugins**, activate **Imperial Hackers Online**. Activation creates the
    game's database tables (`wp_ib_*`) and schedules the hourly and daily maintenance jobs.
-3. **Forge the universe.** Go to **Imperial Hackers Online → Universe Management**. Review the
-   options (the defaults of 500 sectors, 40% ports and 12% planets suit 10 turns a day), tick the
-   warning box, type `FORGE`, and click **Forge the universe**. Then click **Validate universe**; every
+3. **Found the network.** Go to **Imperial Hackers Online → Network Founding**. Review the
+   options (the defaults of 500 subnets, 40% systems and 12% buildings suit 25 turns a day), tick the
+   warning box, type `FOUND`, and click **Found the network**. Then click **Validate network**; every
    line should report OK.
-   > Forging a universe erases any existing universe **and all player data**. Only do this to start
+   > Founding a network erases any existing network **and all hacker data**. Only do this to start
    > a new game.
 4. **Create the game pages.** Go to **Imperial Hackers Online → Dashboard** and click
    **Create pages & menu**. This creates the game pages below, each containing its shortcode,
@@ -127,74 +122,55 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
 5. **Let players in.** The home page is public: visitors who are not signed in see an introduction,
    the full How to play guide (the goal, objectives and rules) and the current standings, with
    buttons to sign in or create an account. The **How to Play** page is public too, and its
-   shortcode `[ih_howto]` can be dropped into any post or page of your own, as can the Gazette's
-   `[ih_gazette]`. The other game pages
+   shortcode `[ih_howto]` can be dropped into any post or page of your own, as can Imperial Hacker
+   News's `[ih_news]`. The other game pages
    stay private.
-6. **Accounts.** Only logged-in WordPress users can play, and each account gets one pilot.
-   Other players see only the pilot's alias, never the WordPress username. Either create user
+6. **Accounts.** Only logged-in WordPress users can play, and each account gets one hacker.
+   Other players see only the hacker name, never the WordPress username. Either create user
    accounts yourself, or enable **Settings → General → Anyone can register** (with the new-user role
    left as *Subscriber*). If registration is open, protect the registration form from bots with an
    anti-bot plugin such as *Simple Cloudflare Turnstile*. Players sign in, open
-   the **Imperial Barons** page, and create a pilot.
+   the **Imperial Hackers** page, and create a hacker.
 7. **Set up cron** so the hourly and daily game jobs run on time. See
    [Scheduled maintenance (cron)](#scheduled-maintenance-cron) below.
 8. **Optional: tune the game** under **Imperial Hackers Online → Settings**: turns per day, turn
-   costs, starting credits and ship, prices, port regeneration, discovery chance and more.
+   costs, starting credits and memory, prices, system regeneration, raid chance and more.
 
 ### Game pages
 
-Pages are listed in the in-game navigation order. Titles carry an "Imperial Barons - " prefix so the game's
-pages stand out in the WordPress Pages list; running *Create pages & menu* again renames pages
-created by earlier versions.
+Pages are listed in the in-game navigation order. Titles carry an "Imperial Hackers - " prefix so the game's
+pages stand out in the WordPress Pages list.
 
 | Page | Slug | Shortcode |
 |---|---|---|
-| Imperial Barons | `imperial-hackers-online` | `[ih_dashboard]` |
-| Imperial Barons - Sector | `imperial-hackers-online-sector` | `[ih_sector]` |
-| Imperial Barons - Port | `imperial-hackers-online-port` | `[ih_port]` |
-| Imperial Barons - Galaxy Map | `imperial-hackers-online-map` | `[ih_map]` |
-| Imperial Barons - Computer | `imperial-hackers-online-computer` | `[ih_computer]` |
-| Imperial Barons - Planet | `imperial-hackers-online-planet` | `[ih_planet]` |
-| Imperial Barons - Ship Status | `imperial-hackers-online-ship` | `[ih_ship]` |
-| Imperial Barons - Team | `imperial-hackers-online-team` | `[ih_team]` |
-| Imperial Barons - Messages | `imperial-hackers-online-messages` | `[ih_messages]` |
-| Imperial Barons - Rankings | `imperial-hackers-online-rankings` | `[ih_rankings]` |
-| Imperial Barons - Gazette | `imperial-hackers-online-gazette` | `[ih_gazette]` |
-| Imperial Barons - How to Play | `imperial-hackers-online-how-to-play` | `[ih_howto]` |
+| Imperial Hackers | `imperial-hackers-online` | `[ih_dashboard]` |
+| Imperial Hackers - Subnet | `imperial-hackers-online-subnet` | `[ih_subnet]` |
+| Imperial Hackers - Systems | `imperial-hackers-online-systems` | `[ih_systems]` |
+| Imperial Hackers - Map | `imperial-hackers-online-map` | `[ih_map]` |
+| Imperial Hackers - Scanner | `imperial-hackers-online-scanner` | `[ih_scanner]` |
+| Imperial Hackers - Buildings | `imperial-hackers-online-buildings` | `[ih_buildings]` |
+| Imperial Hackers - Computer System | `imperial-hackers-online-computer` | `[ih_computer]` |
+| Imperial Hackers - Messages | `imperial-hackers-online-messages` | `[ih_messages]` |
+| Imperial Hackers - Rankings | `imperial-hackers-online-rankings` | `[ih_rankings]` |
+| Imperial Hackers - Imperial Hacker News | `imperial-hackers-online-news` | `[ih_news]` |
+| Imperial Hackers - How to Play | `imperial-hackers-online-how-to-play` | `[ih_howto]` |
 
 If you create pages by hand, keep these slugs; the plugin finds pages by slug.
 
-### Widgets: putting the Gazette in a sidebar
+### Widgets: putting the news in a sidebar
 
 Every shortcode above also works in a **widget**, a **post** or any page of your own, which makes
-the Gazette a good advertisement for the game: visitors see a galaxy in motion, and it needs no
-account to read.
-
-**Block themes** (Twenty Twenty-Five and similar): open **Appearance → Editor → Patterns → template
-parts**, or edit the template you want, add a **Shortcode** block to the sidebar or footer area, and
-paste:
+Imperial Hacker News a good advertisement for the game: visitors see a net in motion, and it needs no
+account to read. Add a **Shortcode** block (or a page builder's Shortcode element) to a sidebar or
+footer and paste:
 
 ```
-[ih_gazette limit="10" compact="1"]
+[ih_news limit="10" compact="1"]
 ```
 
-**Classic themes** (Hello Elementor and similar): open **Appearance → Widgets**, add a **Shortcode**
-block (or a Custom HTML widget) to the sidebar, and paste the same line. Page builders such as
-Elementor have their own Shortcode element that works the same way.
-
-The Gazette takes two attributes:
-
-| Attribute | Default | Does |
-|---|---|---|
-| `limit` | 40 on a page, 10 when compact | how many dispatches to show, up to 200 |
-| `compact` | off | renders a plain list with no table, sized for a narrow column |
-
-In compact mode the output is the news panel alone: the masthead, the dispatches and a link to the
-full Gazette page. There is no game title, status bar, navigation or footer, whether or not the
-reader is signed in, and it stays inside its column rather than widening as the game pages do.
-
-The other shortcodes work in widgets too, though most only make sense for a signed-in pilot.
-`[ih_howto]` is the other useful public one, for a "how to play" post or landing page.
+`limit` sets how many dispatches to show (40 on a page, 10 when compact, 200 at most), and `compact`
+renders a plain list sized for a narrow column, with no game title, status bar, navigation or footer.
+`[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
 ### Scheduled maintenance (cron)
 
@@ -202,14 +178,14 @@ The game relies on two scheduled jobs:
 
 | Job | When | Does |
 |---|---|---|
-| Hourly | every hour | ports restock, planets produce commodities and fighters, alien fleets regenerate and roam |
-| Daily | midnight (site timezone) | turns reset, colonies grow, old news and read mail are purged |
+| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces, blue teams regenerate and roam |
+| Daily | midnight (site timezone) | turns reset, scammer crews grow, old news and read mail are purged |
 
 #### Why a real cron job is needed
 
 On activation the plugin schedules both jobs with **WP-Cron**, WordPress's built-in scheduler.
-WP-Cron is not a real clock: it only runs when someone visits the site. On a quiet site, ports may
-not restock and planets may not produce for hours at a time. For a live game, add a **real cron job**
+WP-Cron is not a real clock: it only runs when someone visits the site. On a quiet site, systems may
+not restock and buildings may not earn for hours at a time. For a live game, add a **real cron job**
 on your server, from your hosting control panel or the server itself.
 
 **Running WP-Cron and a real cron job together is safe.** Each job takes a database lock before it
@@ -219,7 +195,7 @@ twice in the same period. You do not need to set `DISABLE_WP_CRON`, which many s
 allow anyway.
 
 Two more safeguards:
-- **Turns** reset the first time each pilot visits on a new day, even if cron never runs.
+- **Turns** reset the first time each hacker visits on a new day, even if cron never runs.
 - **You can run either job at any time** from **Imperial Hackers Online → Maintenance**, which also
   shows each job's last and next run.
 
@@ -422,94 +398,71 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 
 ## How to play
 
-- **Turns.** Only three actions cost turns: warping to another sector (1), docking at a port (1, charged
-  once, after which trading and haggling are free until you leave) and attacking (1). Landing, cargo
-  transfers, bastions, drones, the Computer, the Map and messages are all free. Turns reset at midnight
-  (site time) and do not carry over; every game page shows a bar with the turns you have left.
-- **Trading.** A port's class is three letters showing whether it **B**uys or **S**ells the three
-  staples, Ferrium Ore, Biostock and Machinery, in that order. Buy where a port sells, and sell where
-  another port buys. Well-stocked ports sell cheaply; ports with strong demand pay the most.
-- **Specialist goods.** Some ports also deal in one of three specialist goods: Rare Isotopes,
-  Medicine or Luxuries. They are worth several times a staple per hold and swing further in price,
-  but stocks are small and such ports are scarce near Aurelia and more common out on the frontier.
-  Planets do not produce them. Because the three letters are the port's class and cover only the
-  staples, a specialist appears as a chip after them — `BBS ◆I`, `◆M` or `◆L` for Isotopes,
-  Medicine or Luxuries — coloured green where the port buys and cyan where it sells, exactly like the
-  B and S letters, and hovering it says which way round it is. The chip shows everywhere a port badge
-  does: the sensor sweep, the Port page's suggestions, the port finder and the known-port report.
-- **Haggling.** Offer a better price than the port lists. It may accept (bonus experience),
-  counter-offer, or refuse to haggle with you for an hour if you push too hard.
-- **Aurelia and the Imperial Drydock.** The Aurelian Armory in sector 1 sells holds, fighters,
-  shields, survey drones and nebula charts, and recruits colonists while you are docked (you can also
-  land on Aurelia Prime, the Crown World in the same sector, and recruit them there). The
-  Imperial Drydock also sells nine ship types, from the Freetrader to the Baronial Flagship, and
-  Worldseeds for creating planets.
-- **Exploring.** Sensors sweep every neighbouring sector as you arrive, revealing ports, planets and
-  hostile fighters before you jump, and you can warp straight there by tapping a sector in the sweep.
-  First visits beyond the Imperial Core earn experience and may turn up salvage, a credit cache,
-  abandoned fighters or an old survey beacon, or cost you: a meteoroid swarm takes cargo, a revenue
-  cutter collects the Crown's tithe, and a false distress call can be a Reaver Pirates ambush.
-  Everything that befalls a pilot out there is reported in the Gazette.
-- **Running goods without leaving the Port page.** Under the trading table, **Where to take this
-  cargo** lists the charted ports that will buy what is in your holds — best payout first, spread
-  across the commodities you carry, with the price, how many units that port can take and the turns
-  the trip costs. **Fly & dock** on any row plots the course, flies it and docks when you arrive, so
-  a trade run is one click rather than a trip to the Computer and back. The sector number itself
-  does the same thing wherever a port is listed — in that panel, in the Port finder, in the known-port
-  table and on the plotted course — and in the Sector page's sensor sweep a neighbour's class code
-  (BBS, SBB and so on) warps and docks in one go. A number you cannot reach today is shown plain,
-  with a tooltip saying how many turns it would need. With empty holds the panel
-  turns into *What to pick up next*. Below it sits a compact **ship's computer**: fly straight to a
-  sector number, or search for a port that buys or sells one commodity.
-- **The Computer.** The full version of the same tools, and the place to plan rather than react: plot
-  the shortest course to any sector and see the route before you commit, engage the autopilot or fly
-  and dock in one go, use the Port finder, review every known port's prices, and check where your
-  fighters are deployed. Pair two neighbouring ports with opposite classes (for example SBB and BSS)
-  for a profitable run in both directions.
-- **Planets.** Claim unowned worlds or grow new ones with Worldseeds. Colonists produce commodities and
-  fighters every hour, and a colony grows 5% a day by itself up to the planet's capacity. Output is
-  quoted per 1,000 colonists a day and scaled by the **Planet output** setting, 300% by default, with
-  a further 10% for every bastion level — so a fortified world repays the building, not just the
-  defending. A Verdant's base 30 ore / 50 biostock / 20 machinery / 10 fighters becomes 90/150/60 + 30
-  at the default, and 144/240/96 + 48 behind a level 6 Sovereign Spire. A colony of a thousand
-  settlers makes 300 units of cargo a day, four loads for a 75-hold Freetrader, and planet stock has
-  no ceiling, so what you cannot carry today keeps until you come back.
-- **Visiting your worlds.** The Planet page lists every planet you own with the warps and turns to
-  reach it and a **Fly & land** button, which flies the course and sets you down in one click; the
-  sector number does the same. Landing is free, so the turns are purely the warps. Under it, a
-  **Nearest ports** table gives the closest charted ports with their class, distance and the same
-  one-click **Fly & dock**, for when a colony has just filled your holds.
-- **Route risk.** Both tables carry a **Risk** reading of the course ahead, from Quiet to Severe. It
-  is built from how much of the route runs outside the Crown's Peace, how much of it you have never
-  charted, and what is deployed along the way — but it never says what is waiting, whose it is or
-  how much of it there is. Sweep a sector or send a survey drone if you want to know before you fly. The Planet page shows the rate
-  for the world you are standing on, what it yields at its current size, and the base rate behind it. Settlers travel in berths rather than one to a
-  hold — 50 to a hold by default, so a 75-hold Freetrader carries 3,750 and a Pilgrim Ark 12,500 —
-  which is what makes founding a colony a trip or two rather than a fortnight of shuttling. Set
-  **Colonists per cargo hold** in Settings to tune it. Bastions (levels 1–6) add a vault, stronger
-  defenses and a Lance Battery.
-- **Danger.** The Imperial Core (sectors 1–10) is protected by the Crown's Peace. Beyond it roam the
-  Vraxori Syndicate, Gorvath Clans, Reaver Pirates, Myrrak Swarm, Thaloruun Dominion and Zephryl
-  Continuum, as well as rival Barons. If your ship is destroyed, you escape to Aurelia in a new
-  Freetrader and are grounded until tomorrow.
-- **The Gazette.** A public news page, readable without an account, carrying the galaxy's
-  highlights: pilots joining, flying their last turn of the day and passing every 50th sector
-  visited; worlds claimed, seeded, fortified and stormed; trades of 10,000 credits or more; ships
-  bought and lost; duels between pilots; alien fleets broken and sectors garrisoned; promotions
-  through the peerage; houses founded and joined; and what befalls pilots on the frontier. News is
-  kept for the number of days set in Settings. Its masthead, "The Imperial Barons Gazette", is the
-  `IH_GAZETTE_NAME` constant in the plugin's main file.
-
-  The feed can go anywhere with its shortcode, which takes two attributes. In compact mode the
-  output is the Gazette panel alone: no game title, status bar, navigation or footer, whether or
-  not the reader is signed in.
+- **Turns.** Only three actions cost turns: following a route to another subnet (1 a hop),
+  connecting to a system (1, charged once, after which spending, selling and haggling are free until
+  you leave) and attacking (1). Entering buildings, Leave and Take, bastions, BuildingSeeds, the
+  Scanner, the Map and messages are all free. Turns reset at midnight (site time) and do not carry
+  over; every game page shows a bar with the turns you have left.
+- **Data classes.** Data is the commerce, and it takes up memory. From lowest to highest value:
+  **Class 1, Private Data**; **Class 2, Consortium Secrets**; **Class 3, Imperial Data**.
+  **Crypto Vaults** are the rare find, worth several times Imperial Data, with small stocks; they are
+  scarce near Aurelia and more common on the frontier.
+- **Systems: DataHouses and Syndicates.** A system's class is three letters for Data Classes 1, 2
+  and 3: **S** where it sells (you *Connect and Hack*, spending credits to load the data into
+  memory) and **B** where it buys (you *Connect and Sell*). A system that mostly sells is a
+  **DataHouse**, one that mostly buys is a **Syndicate**, and a **+R** after the letters means it
+  also deals in Crypto Vaults, as in *System Salted Hash Exchange BSB +R*. Every system has a
+  random cyber-security in-joke for a name. Prices follow stock, several Syndicates may compete for
+  the same data, and systems restock every hour.
+- **Haggling.** Offer a better price than the system lists. The sysop may accept (bonus
+  experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
+- **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells memory, security
+  forces, honeypots and network charts, and recruits scammers (so does **Aurelia Prime**, the Crown
+  building in the same subnet, if you enter it). The **Imperial Network Building** also sells seven
+  computer system types, from the Scrapdeck 386 to the Quantum Throne, and BuildingSeeds; Imperial
+  Hacker News gives its location.
+- **The ledger.** There is no van for people or hardware, so scammers, security forces, honeypots
+  and BuildingSeeds never take up memory: whatever you buy or recruit is recorded in your ledger and
+  waits at Aurelia Prime. Inside a building you own, **Leave** moves them into it and **Take** moves
+  them back. Your computer runs up to its type's limit of security forces and honeypots from the
+  ledger to defend itself.
+- **Exploring.** Your computer scans every neighbouring subnet as you arrive. First visits beyond the
+  Imperial Core earn experience and may turn up an unsecured data dump, a forgotten crypto wallet,
+  abandoned security forces or an old network map, or cost you: an intrusion detection system wipes
+  data, an Imperial auditor takes the Imperium's cut, and a juicy-looking server can be a blue team
+  honeypot. Network charts reveal whole zones of the net.
+- **Running data.** On the Systems page, **Where to sell this data** lists the charted systems that
+  buy what is in memory, best payout first, with the turns the trip costs; **Route & Connect** routes
+  you there and connects when you arrive. The subnet number does the same wherever a system is listed.
+- **The Scanner.** The planning page: route to any subnet and see the path and its risk before you
+  commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
+  check where your security forces are deployed.
+- **Buildings.** Claim unowned buildings or raise new ones with BuildingSeeds. Scammers earn credits
+  every hour, paid into the building's vault, and recruit security forces; a crew grows 5% a day up
+  to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
+  output** setting, 300% by default, plus 10% for every bastion level. Your scammers build bastions
+  (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
+  level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
+- **Federal Security Forces raids.** You are the raider now. Outside the Imperial Core, any route hop
+  or connection can draw a raid, more often the further you are from Aurelia. Honeypots are decoys
+  that send the raid after fake computers, so the more you carry, the better your chance to slip away
+  untouched. If they find you, your security forces fight; lose, and your computer is seized.
+- **Danger.** The Imperial Core (subnets 001–010) is safe. Beyond it roam six blue teams (the Cobalt
+  Wardens, Aegis Watch, Sentinel Corps, Script Sentinels, White Hat Institute and Bug Bounty League)
+  as well as rival hackers. If your computer is destroyed or seized you return to Aurelia on a fresh
+  Scrapdeck 386 and cannot hack until tomorrow, exactly like a ship loss in Imperial Barons: the
+  computer, its data and your ledger are lost; credits, rank, buildings and vaults are kept.
+- **Imperial Hacker News.** A public news page, readable without an account: hackers joining,
+  buildings claimed and fortified, big scores, computers bought and lost, raids fought off, blue teams
+  broken, promotions, and what befalls hackers on the frontier. Its masthead is the `IH_GAZETTE_NAME`
+  constant in the plugin's main file. The feed can go anywhere with its shortcode:
 
   ```
-  [ih_gazette]                         the full page: 40 dispatches in a table
-  [ih_gazette limit="10" compact="1"]  a plain list for a sidebar widget; 200 dispatches at most
+  [ih_news]                         the full page: 40 dispatches in a table
+  [ih_news limit="10" compact="1"]  a plain list for a sidebar widget; 200 dispatches at most
   ```
 
-The full guide is under **How to play** on the Imperial Barons page.
+The full guide is under **How to play** on the Imperial Hackers home page.
 
 ---
 
@@ -517,9 +470,9 @@ The full guide is under **How to play** on the Imperial Barons page.
 
 **Imperial Hackers Online** menu in wp-admin (administrators only):
 
-Dashboard · Universe Management · Settings · Players · Teams · Ports · Planets · Maintenance · Logs
+Dashboard · Network Founding · Settings · Hackers · Systems · Buildings · Maintenance · Logs
 
-Destructive actions (forging or resetting the universe) require a warning checkbox, a typed
+Destructive actions (founding or resetting the network) require a warning checkbox, a typed
 confirmation and administrator rights, and every admin action is recorded in the audit log.
 See the `docs/` folder for details.
 
@@ -546,17 +499,44 @@ uninstall.php                 removes tables and options when the plugin is dele
 .htaccess                     Apache: refuses .git, the schema, docs and logs over the web
 index.php                     one per directory, so nothing can be listed or opened directly
 SECURITY.md                   how to report a vulnerability, and what is in scope
-setup-bbs-on-wordpress.md     running a whole WordPress site as a BBS, start to finish
 sql/install-schema.php        database schema (applied with dbDelta and the site's table prefix)
-includes/class-ih-core.php    settings, table names, logging, ranks
+includes/class-ih-core.php    settings, table names, logging, data classes, ranks
 includes/class-ih-health.php  warns if the install came from a clone or a branch-named zip
-includes/data/                ship catalogue
-includes/services/            game rules: players, ports, planets, combat, discovery, teams,
-                              messages, Universe Forge, pathfinder, factions, maintenance
+includes/data/                computer system catalogue
+includes/services/            game rules: hackers, systems, buildings, combat and raids, discovery,
+                              messages, network founding, pathfinder, blue teams, maintenance
 includes/frontend/            shortcodes, form action dispatcher, UI helpers, page views
 admin/                        wp-admin screens
-assets/                       stylesheet and JavaScript (confirmations, galaxy map pan and zoom)
+assets/                       stylesheet and JavaScript (confirmations, network map pan and zoom)
 maintenance/                  optional CLI scripts for a system cron
 tools/build-zip.php           builds an installable zip with PHP alone (not shipped in releases)
-docs/                         admin, database, page and Universe Forge reference
+docs/                         admin, database, page and network founding reference
 ```
+
+### Engine vocabulary
+
+The game shares its engine with Imperial Barons Online, and the code, database columns and page keys
+keep the engine's names so the two stay easy to compare. Everything players and administrators see
+uses the hacker names.
+
+| In the code | In the game |
+|---|---|
+| sector, `sector_id` | subnet (shown as three digits, 001) |
+| warp | route |
+| port, `port_class` 1-8 | system: DataHouse or Syndicate |
+| port class 0 / 9 (`ARMORY` / `SHIPYARD`) | Computer Store / Imperial Network Building |
+| dock / undock | connect / disconnect |
+| ship, `ship_type`, `IH_Ships` | computer system type |
+| `cargo_holds` | memory |
+| `ore`, `organics`, `equipment`, `isotopes` | Private Data, Consortium Secrets, Imperial Data, Crypto Vaults |
+| planet, `IH_Planets` | building |
+| `colonists` | scammers |
+| `fighters` (player, planet, fleet) | security forces |
+| `shield_points` | honeypots |
+| `worldseeds` | BuildingSeeds |
+| nebula | zone of the net (network charts) |
+| faction, fleet with owner 0 | blue team defence group |
+| Universe Forge, `IH_Universe_Forge` | network founding |
+| Gazette | Imperial Hacker News |
+| land / leave planet | enter / leave a building |
+| autopilot, fly | Auto-Route, Route & Connect / Route & Enter |

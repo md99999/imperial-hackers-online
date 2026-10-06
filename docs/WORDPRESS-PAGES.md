@@ -2,16 +2,17 @@ Created automatically by Imperial Hackers Online → Dashboard → **Create page
 
 | Page title | Slug | Shortcode |
 |---|---|---|
-| Imperial Hackers Online Home | imperial-hackers-online | [ih_dashboard] |
-| Sector | imperial-hackers-online-sector | [ih_sector] |
-| Port | imperial-hackers-online-port | [ih_port] |
-| Planet | imperial-hackers-online-planet | [ih_planet] |
-| Computer | imperial-hackers-online-computer | [ih_computer] |
-| Team | imperial-hackers-online-team | [ih_team] |
-| Messages | imperial-hackers-online-messages | [ih_messages] |
-| Rankings | imperial-hackers-online-rankings | [ih_rankings] |
-| Ship Status | imperial-hackers-online-ship | [ih_ship] |
-| Galaxy Map | imperial-hackers-online-map | [ih_map] |
+| Imperial Hackers | imperial-hackers-online | [ih_dashboard] |
+| Imperial Hackers - Subnet | imperial-hackers-online-subnet | [ih_subnet] |
+| Imperial Hackers - Systems | imperial-hackers-online-systems | [ih_systems] |
+| Imperial Hackers - Map | imperial-hackers-online-map | [ih_map] |
+| Imperial Hackers - Scanner | imperial-hackers-online-scanner | [ih_scanner] |
+| Imperial Hackers - Buildings | imperial-hackers-online-buildings | [ih_buildings] |
+| Imperial Hackers - Computer System | imperial-hackers-online-computer | [ih_computer] |
+| Imperial Hackers - Messages | imperial-hackers-online-messages | [ih_messages] |
+| Imperial Hackers - Rankings | imperial-hackers-online-rankings | [ih_rankings] |
+| Imperial Hackers - Imperial Hacker News | imperial-hackers-online-news | [ih_news] |
+| Imperial Hackers - How to Play | imperial-hackers-online-how-to-play | [ih_howto] |
 
 If you create the pages by hand, keep these slugs: the plugin finds the pages by slug.
 *Create pages & menu* adopts existing pages with these slugs instead of duplicating them.

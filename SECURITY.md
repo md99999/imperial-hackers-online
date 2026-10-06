@@ -32,14 +32,14 @@ For anyone auditing the plugin, this is the approach it takes. It is not a claim
 flawless: it is what to check, and where a mistake would most likely be.
 
 - **Every game action is a POST** carrying a WordPress nonce, checked with `wp_verify_nonce()`
-  before anything happens, and refused outright unless the visitor is signed in and has a pilot.
+  before anything happens, and refused outright unless the visitor is signed in and has a hacker.
 - **Posted fields are read through one helper** that discards anything which is not a scalar, then
   casts to the type wanted: `(int)` for quantities and ids, `sanitize_key()` for fixed choices such
-  as a commodity or action, `sanitize_text_field()` for names and `sanitize_textarea_field()` for
-  message bodies. Passwords are passed to WordPress's own hashing untouched.
+  as a data class or action, `sanitize_text_field()` for names and `sanitize_textarea_field()` for
+  message bodies.
 - **Every SQL statement with a variable in it uses `$wpdb->prepare()`** with placeholders. Values
   are never concatenated into SQL.
-- **Where a column name is chosen at runtime** (moving cargo, trading a commodity), the name is
+- **Where a column name is chosen at runtime** (Leave and Take, trading a data class), the name is
   matched against a fixed whitelist in the code first, so a request cannot introduce one.
 - **Output is escaped at the point of printing** with `esc_html()`, `esc_attr()` or `esc_url()`,
   and message text is escaped before `nl2br()`. Nothing from the database is echoed raw.
@@ -51,8 +51,8 @@ flawless: it is what to check, and where a mistake would most likely be.
   server with no rules for it cannot hand it out. The bundled `.htaccess` adds the same refusals on
   Apache for anything else that ends up in the folder, such as a `.git` directory from a clone.
 - **No shell, `eval()`, `unserialize()` or dynamic code execution** anywhere in the plugin.
-- **Ownership and capability are checked on the action, not the page.** Landing, cargo transfers,
-  recalling fighters and reading mail all verify that the pilot owns the thing; admin functions
+- **Ownership and capability are checked on the action, not the page.** Entering buildings, Leave and Take,
+  taking back security forces and reading mail all verify that the hacker owns the thing; admin functions
   require `manage_options` plus their own nonce. Hiding a link is never treated as a control.
 - **Redirects are validated** with `wp_validate_redirect()`, so a crafted form cannot bounce a
   player off-site.
@@ -71,30 +71,25 @@ and editor leftovers, and an `index.php` in every directory so nothing can be li
 
 ## What has been tested
 
-The input handling above is not just a description of intent: the plugin is probed against it.
-The current release was checked by pushing cross-site-scripting, SQL injection, path traversal,
-null-byte and template-injection payloads through every stored text field (pilot alias, ship name,
-planet name, team name, message subject and body) and every query parameter the game reads, then
-rendering each page that displays them and confirming nothing came back executable and every table
-was still standing. Alongside that: forged POSTs with no nonce, a junk nonce and a nonce minted for
-another action, each confirmed to change nothing while the same request with a valid nonce
-succeeded; attacks on another pilot across sector boundaries, recalls of someone else's fighters,
-deletions of someone else's mail, negative and overflowing quantities, commodity names aimed at
-database columns, and spending credits and turns that do not exist — all refused. Finally, the
-plugin's own files were requested over HTTP to confirm that none of them return anything.
+Imperial Hackers Online shares its engine, and this input handling, with Imperial Barons Online.
+That game was probed by pushing cross-site-scripting, SQL injection, path traversal, null-byte and
+template-injection payloads through every stored text field and query parameter, forging POSTs
+with missing or wrong nonces, attacking across boundaries, and requesting the plugin's own files
+over HTTP. **Those checks have not yet been repeated for Imperial Hackers Online**, whose new code
+(the ledger, raids, building earnings and the reworked pages) has been reviewed and played through
+but not probed the same way. Treat this version as less tested than Imperial Barons Online until it has.
 
-This is a hobby project, not an audited product, and a clean run of these checks is evidence rather
-than proof. Please still report anything you find.
+This is a hobby project, not an audited product. Please report anything you find.
 
 ## In scope
 
 Anything in this plugin's own code, for example:
 
-- a player action that works without being signed in, or without the right pilot, team or ownership
-- one player affecting another's ship, planets, credits or messages when the rules should not allow it
+- a player action that works without being signed in, or without the right hacker or ownership
+- one player affecting another's computer, buildings, credits or messages when the rules should not allow it
 - SQL injection, cross-site scripting, cross-site request forgery, or a missing capability check
 - an administrator-only function reachable by someone who is not an administrator
-- a way to gain turns, credits or cargo that the game's rules do not permit
+- a way to gain turns, credits or data that the game's rules do not permit
 
 ## Out of scope
 
