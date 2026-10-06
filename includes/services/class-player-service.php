@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
  *
  * The engine still calls a hacker a player, a computer a ship and storage cargo holds. The
  * Room is the player's fighters (security forces), shield_points (honeypots), colonists
- * (scammers) and worldseeds (BuildingSeeds) columns: none of it takes up storage.
+ * (scammers) and worldseeds (Shell Companies) columns: none of it takes up storage.
  */
 class IH_Player {
     /** Integer columns that may be changed with add(). */

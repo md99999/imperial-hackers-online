@@ -314,7 +314,7 @@ class IH_Ports {
 
     /**
      * What the shops sell. Storage goes into the computer, up to its type's limit; security forces,
-     * honeypots and BuildingSeeds go into the Room.
+     * honeypots and Shell Companies go into the Room.
      *
      * @return array item => [label, unit price or null, max purchasable]
      */
@@ -328,7 +328,7 @@ class IH_Ports {
             'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
         if ((int) $port->port_class === self::SHIPYARD) {
-            $items['worldseed'] = ['BuildingSeeds', $s['price_worldseed'], max(0, self::MAX_WORLDSEEDS_CARRIED - $p->worldseeds)];
+            $items['worldseed'] = ['Shell Companies', $s['price_worldseed'], max(0, self::MAX_WORLDSEEDS_CARRIED - $p->worldseeds)];
         }
         return $items;
     }
@@ -342,7 +342,7 @@ class IH_Ports {
         list($label, $unit, $max) = $catalog[$item];
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', IH_Game::fmt($max)));
-        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more BuildingSeeds.', IH_Game::fmt($max)));
+        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more Shell Companies.', IH_Game::fmt($max)));
         if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', IH_Game::fmt($max), strtolower($label)));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;

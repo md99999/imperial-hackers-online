@@ -156,7 +156,7 @@ class IH_Game {
     /** Names players see for the engine's Room columns. */
     const LEDGER_LABELS = [
         'colonists' => 'Scammers', 'fighters' => 'Security forces', 'shield_points' => 'Honeypots',
-        'worldseeds' => 'BuildingSeeds', 'cargo_holds' => 'Storage',
+        'worldseeds' => 'Shell Companies', 'cargo_holds' => 'Storage',
     ];
 
     /** Display name for a storage/Room column key. */

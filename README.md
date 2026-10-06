@@ -85,7 +85,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
   and finally Imperial Hacker. Selling data earns the most.
 - **Explore the Cryptara Prime net:** chart subnets, systems and routes to find the most valuable
   data and the best places to sell it.
-- **Build a hacked empire:** claim or seed buildings, staff them with scammers who earn credits,
+- **Build a hacked empire:** claim buildings or set up Shell Companies, staff them with scammers who earn credits,
   and fortify them with a Security Stack, security forces and honeypots.
 - **Command the routes:** deploy security forces to hold territory, and defeat Colonial Defenders defences,
   Federal Security Forces raids and rival hackers.
@@ -414,7 +414,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 
 - **Turns.** Only three actions cost turns: following a route to another subnet (1 a hop),
   connecting to a system (1, charged once, after which spending, selling and haggling are free until
-  you leave) and attacking (1). Entering buildings, Assign and Remove, Security Stack levels, BuildingSeeds, the
+  you leave) and attacking (1). Entering buildings, Assign and Remove, Security Stack levels, Shell Companies, the
   Scanner, the Map and messages are all free. Turns reset at midnight (site time) and do not carry
   over; every game page shows a bar with the turns you have left.
 - **Data classes.** Data is the commerce, and it takes up storage. From lowest to highest value:
@@ -436,10 +436,10 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells storage, security
   forces, honeypots and network charts, and recruits scammers (so does **Aurelia Prime**, the Crown
   building in the same subnet, if you enter it). The **Imperial Network Building** also sells seven
-  computer system types, from the Scrapdeck 386 to the Quantum Throne, and BuildingSeeds; Imperial
+  computer system types, from the Scrapdeck 386 to the Quantum Throne, and Shell Companies; Imperial
   Hacker News gives its location.
 - **Your Room.** Every hacker has a Room at Aurelia Prime. Scammers, security forces, honeypots
-  and BuildingSeeds wait there until they are dropped in a building: they take no storage, but they
+  and Shell Companies wait there until they are dropped in a building: they take no storage, but they
   cost credits, count toward net worth at their price, and losing them takes that value away. Inside
   a building you own, **Assign** sends them from the Room to the building and **Remove** sends them
   back; a computer has no transport, so the assignment is made from the Room. Your computer runs up
@@ -459,7 +459,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **The Scanner.** The planning page: route to any subnet and see the path and its risk before you
   commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
   check where your security forces are deployed.
-- **Buildings.** Claim unowned buildings or raise new ones with BuildingSeeds. Scammers earn credits
+- **Buildings.** Claim unowned buildings or set up new ones with Shell Companies. Scammers earn credits
   every hour, paid into the building's vault, turn up the three data classes from their exploits
   (stored in the building until you Download them into storage, as Barons planets stockpiled goods),
   and recruit security forces; a crew grows 5% a day up
@@ -568,7 +568,7 @@ uses the hacker names.
 | `colonists` | scammers |
 | `fighters` (player, planet, fleet) | security forces |
 | `shield_points` | honeypots |
-| `worldseeds` | BuildingSeeds |
+| `worldseeds` | Shell Companies |
 | nebula | zone of the net (network charts) |
 | faction, fleet with owner 0 | Colonial Defenders defence group |
 | Universe Forge, `IH_Universe_Forge` | network founding |

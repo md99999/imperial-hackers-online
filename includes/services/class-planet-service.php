@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 /**
  * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the Room
- * is kept), BuildingSeed-raised and pre-placed buildings, scammer earnings and Security Stack levels.
+ * is kept), Shell Company and pre-placed buildings, scammer earnings and Security Stack levels.
  *
  * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
  * never ride in a computer's storage. Bought or recruited, they sit in the hacker's Room until
@@ -264,7 +264,7 @@ class IH_Planets {
 
     public static function launch_worldseed($p, $name) {
         global $wpdb;
-        if ((int) $p->worldseeds < 1) throw new IH_Game_Exception('You have no BuildingSeeds.');
+        if ((int) $p->worldseeds < 1) throw new IH_Game_Exception('You have no Shell Companies.');
         if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Imperial law forbids new buildings in the Imperial Core.');
         if (count(self::in_sector($p->sector_id)) >= self::MAX_PER_SECTOR) throw new IH_Game_Exception('This subnet has no room for another building.');
         $name = trim(sanitize_text_field($name));
@@ -275,8 +275,8 @@ class IH_Planets {
             'sector_id' => $p->sector_id, 'planet_name' => substr($name, 0, 100), 'planet_class' => $class,
             'owner_player_id' => $p->id, 'created_at' => current_time('mysql'),
         ]);
-        IH_Log::news('worldseed', sprintf('%s raised a new %s, %s, in subnet %s.', $p->alias_name, self::class_name($class), $name, IH_Game::subnet($p->sector_id)));
-        return sprintf('The BuildingSeed unpacks... a new %s, %s, is wired into the net!', self::class_name($class), $name);
+        IH_Log::news('worldseed', sprintf('%s set up a Shell Company, a new %s called %s, in subnet %s.', $p->alias_name, self::class_name($class), $name, IH_Game::subnet($p->sector_id)));
+        return sprintf('Your Shell Company opens its doors: a new %s, %s, is wired into the net!', self::class_name($class), $name);
     }
 
     /**

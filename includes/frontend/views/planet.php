@@ -22,14 +22,14 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
 
     <?php if ((int) $p->worldseeds > 0) : ?>
     <div class="ih-panel">
-        <h3>BuildingSeed</h3>
+        <h3>Shell Company</h3>
         <?php if (IH_Game::is_core($p->sector_id)) : ?>
-            <p class="ih-dim">BuildingSeeds may not be used in the Imperial Core.</p>
+            <p class="ih-dim">Shell Companies may not be set up in the Imperial Core.</p>
         <?php else : ?>
-            <p>Your Room holds <?php echo (int) $p->worldseeds; ?> BuildingSeed(s). Use one to raise a new building in this subnet.</p>
+            <p>Your Room holds <?php echo (int) $p->worldseeds; ?> Shell Compan<?php echo (int) $p->worldseeds === 1 ? 'y' : 'ies'; ?>. Set one up to open a new building in this subnet.</p>
             <?php echo IH_UI::form_open('launch_worldseed', 'ih-inline'); ?>
                 <label>Building name <input type="text" name="name" maxlength="100" required></label>
-                <button type="submit" class="ih-btn" data-confirm="Use a BuildingSeed here?">Raise building</button>
+                <button type="submit" class="ih-btn" data-confirm="Set up a Shell Company here?">Set up a Shell Company</button>
             </form>
         <?php endif; ?>
     </div>
@@ -38,7 +38,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <div class="ih-panel">
         <h3>Your buildings</h3>
         <?php if (!$mine) : ?>
-            <p class="ih-dim">You don't own any buildings yet. Claim an unowned building or buy a BuildingSeed at the Imperial Network Building.</p>
+            <p class="ih-dim">You don't own any buildings yet. Claim an unowned building or buy a Shell Company at the Imperial Network Building.</p>
         <?php else :
             // One search of the route map answers "how far is each of my buildings?" for the whole table.
             $dist = IH_Pathfinder::distances(null, (int) $p->sector_id);
@@ -98,12 +98,12 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <div class="ih-panel">
         <h2>Aurelia Prime, the Crown building</h2>
         <p>Headquarters of the Imperium Hackers Group. The lobby is full of scammers looking for work, and your Room is kept
-            in the basement: every security force, honeypot, scammer and BuildingSeed you have not placed waits here.</p>
+            in the basement: every security force, honeypot, scammer and Shell Company you have not placed waits here.</p>
         <table class="ih-table ih-kv">
             <tr><th>Scammers in your Room</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
             <tr><th>Security forces in your Room</th><td><?php echo IH_Game::fmt($p->fighters); ?></td></tr>
             <tr><th>Honeypots in your Room</th><td><?php echo IH_Game::fmt($p->shield_points); ?></td></tr>
-            <tr><th>BuildingSeeds in your Room</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
+            <tr><th>Shell Companies in your Room</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
         <p>Scammers sign on for <?php echo $price; ?> credits each and go straight into your Room.</p>
         <?php if ($afford > 0) : ?>

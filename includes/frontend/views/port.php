@@ -21,7 +21,7 @@ $kind = IH_Ports::kind($port);
     <?php if ($class === IH_Ports::ARMORY) : ?>
         <p>The Computer Store: storage, security forces, honeypots and network charts, and a back room where scammers sign on.</p>
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
-        <p>The Imperial Network Building: computer system types, hardware, network charts and BuildingSeeds.</p>
+        <p>The Imperial Network Building: computer system types, hardware, network charts and Shell Companies.</p>
     <?php elseif ($kind === 'DataHouse') : ?>
         <p>A <strong>DataHouse</strong>: it does not sell, it has data available to be taken. Connect and Hack, then Take it for a fixed cost effort in credits. No haggling.</p>
     <?php else : ?>
@@ -166,7 +166,7 @@ $kind = IH_Ports::kind($port);
         </tbody>
     </table>
     <p class="ih-small ih-dim">Storage is installed in your computer, up to <?php echo (int) $ship['max_holds']; ?> on a <?php echo esc_html($ship['name']); ?>.
-        Security forces, honeypots and BuildingSeeds go into your Room. Your computer runs up to
+        Security forces, honeypots and Shell Companies go into your Room. Your computer runs up to
         <?php echo IH_Game::fmt($ship['max_fighters']); ?> security forces and <?php echo IH_Game::fmt($ship['max_shields']); ?> honeypots from it
         (now <?php echo IH_Game::fmt($forces); ?> and <?php echo IH_Game::fmt($pots); ?>); the rest wait at Aurelia Prime.</p>
 </div>

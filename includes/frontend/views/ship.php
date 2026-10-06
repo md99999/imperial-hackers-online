@@ -72,7 +72,7 @@ list($forces, $pots) = IH_Player::defense($p);
                 <?php if ((int) $p->fighters > $forces) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($forces); ?>)</span><?php endif; ?></td></tr>
             <tr><th>Honeypots</th><td><?php echo IH_Game::fmt($p->shield_points); ?>
                 <?php if ((int) $p->shield_points > $pots) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($pots); ?>)</span><?php endif; ?></td></tr>
-            <tr><th>BuildingSeeds</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
+            <tr><th>Shell Companies</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
         <p class="ih-small ih-dim">If your computer is lost, so is everything in the Room. Assign what you want to keep to a building.</p>
     </div>

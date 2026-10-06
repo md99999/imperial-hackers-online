@@ -246,7 +246,7 @@ class IH_UI {
             : '<strong>No turns left today.</strong> You can still trade while connected, manage buildings, and use the Scanner, Map and Messages.';
         $html .= ' <span class="ih-dim">Costs a turn:</span> ' . implode(', ', $costs) . '.';
         $html .= ' <span class="ih-dim">Free:</span> spending and selling while connected, haggling, disconnecting, entering buildings,'
-            . ' Assign and Remove, BuildingSeeds, the Scanner, messages and rankings.';
+            . ' Assign and Remove, Shell Companies, the Scanner, messages and rankings.';
         if ((int) $p->docked_port_id) {
             $html .= ' <span class="ih-good">You are connected: trade as often as you like, for no turns, until you route away.</span>';
         }

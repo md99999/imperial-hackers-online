@@ -16,7 +16,7 @@ All tables use the site's table prefix (shown here as `wp_`). The schema lives i
 The columns keep the engine's names (see *Engine vocabulary* in the README): `ore` = Private Data,
 `organics` = Consortium Secrets, `equipment` = Imperial Data, `isotopes` = Crypto Vaults,
 `cargo_holds` = storage, `colonists` = scammers, `fighters` = security forces, `shield_points` =
-honeypots, `worldseeds` = BuildingSeeds.
+honeypots, `worldseeds` = Shell Companies.
 
 Game settings are stored in the `ih_settings` option rather than a table.
 Other options: `ih_universe` (last network founding summary), `ih_page_ids`, `ih_db_version`, `ih_last_hourly`, `ih_last_daily`, `ih_cron_log` (the Cron Maintenance Log: the last 10 days of scheduled-job runs, shown on the Maintenance page).
