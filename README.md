@@ -442,7 +442,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
   check where your security forces are deployed.
 - **Buildings.** Claim unowned buildings or raise new ones with BuildingSeeds. Scammers earn credits
-  every hour, paid into the building's vault, and recruit security forces; a crew grows 5% a day up
+  every hour, paid into the building's vault, turn up the three data classes from their exploits
+  (stored in the building until you Take them into storage, as Barons planets stockpiled goods),
+  and recruit security forces; a crew grows 5% a day up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
   output** setting, 300% by default, plus 10% for every bastion level. Your scammers build bastions
   (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and

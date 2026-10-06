@@ -12,23 +12,28 @@ if (!defined('ABSPATH')) exit;
 class IH_Planets {
     const CROWN_WORLD = 'C';
     const MAX_PER_SECTOR = 3;
-    const TRANSFERABLE = ['colonists', 'fighters', 'shield_points'];
+    const TRANSFERABLE = ['colonists', 'fighters', 'shield_points', 'ore', 'organics', 'equipment'];
+
+    /** The data classes scammers turn up from their exploits. Data moves between a building and storage, not the Room. */
+    const DATA = ['ore', 'organics', 'equipment'];
 
     /**
      * Earnings are per 1,000 scammers per day, at the base rate (so at the default 300% output, 1,000
      * scammers bought for 5,000 credits earn back their cost in two to four days): credits, paid into the building's
-     * vault, and security forces recruited into its defences. What a building actually makes is this
+     * vault; datacrons of the three data classes from their exploits (ore = Private Data, organics =
+     * Consortium Secrets, equipment = Imperial Data), stored in the building until you Take them,
+     * as Barons planets stockpiled goods; and security forces recruited into its defences. What a building actually makes is this
      * scaled by output_multiplier(): the site's Building output setting, plus 10% a bastion level.
      */
     const CLASSES = [
-        'T' => ['name' => 'Tenement Block', 'credits' => 500, 'fighters' => 10, 'max_colonists' => 30000],
-        'O' => ['name' => 'Office Tower',   'credits' => 400, 'fighters' => 15, 'max_colonists' => 25000],
-        'W' => ['name' => 'Warehouse',      'credits' => 300, 'fighters' => 20, 'max_colonists' => 40000],
-        'K' => ['name' => 'Call Center',    'credits' => 800, 'fighters' => 5,  'max_colonists' => 20000],
-        'P' => ['name' => 'Pawn Shop',      'credits' => 650, 'fighters' => 10, 'max_colonists' => 12000],
-        'D' => ['name' => 'Data Center',    'credits' => 400, 'fighters' => 25, 'max_colonists' => 15000],
-        'R' => ['name' => 'Rooftop Relay',  'credits' => 250, 'fighters' => 30, 'max_colonists' => 10000],
-        'C' => ['name' => 'Crown Building', 'credits' => 0,    'fighters' => 0,  'max_colonists' => 0],
+        'T' => ['name' => 'Tenement Block', 'credits' => 500, 'ore' => 20, 'organics' => 10, 'equipment' => 5,  'fighters' => 10, 'max_colonists' => 30000],
+        'O' => ['name' => 'Office Tower',   'credits' => 400, 'ore' => 10, 'organics' => 20, 'equipment' => 10, 'fighters' => 15, 'max_colonists' => 25000],
+        'W' => ['name' => 'Warehouse',      'credits' => 300, 'ore' => 30, 'organics' => 10, 'equipment' => 5,  'fighters' => 20, 'max_colonists' => 40000],
+        'K' => ['name' => 'Call Center',    'credits' => 800, 'ore' => 15, 'organics' => 15, 'equipment' => 5,  'fighters' => 5,  'max_colonists' => 20000],
+        'P' => ['name' => 'Pawn Shop',      'credits' => 650, 'ore' => 10, 'organics' => 10, 'equipment' => 15, 'fighters' => 10, 'max_colonists' => 12000],
+        'D' => ['name' => 'Data Center',    'credits' => 400, 'ore' => 5,  'organics' => 15, 'equipment' => 20, 'fighters' => 25, 'max_colonists' => 15000],
+        'R' => ['name' => 'Rooftop Relay',  'credits' => 250, 'ore' => 10, 'organics' => 10, 'equipment' => 10, 'fighters' => 30, 'max_colonists' => 10000],
+        'C' => ['name' => 'Crown Building', 'credits' => 0,   'ore' => 0,  'organics' => 0,  'equipment' => 0,  'fighters' => 0,  'max_colonists' => 0],
     ];
 
     /** Cost of building each bastion level: credits from the hacker, and enough scammers in the building to build it. */
@@ -139,8 +144,8 @@ class IH_Planets {
     }
 
     /**
-     * Leave moves scammers, security forces or honeypots from the Room into the building;
-     * Take moves them back to the Room. $dir is 'take' or 'leave'.
+     * Leave moves scammers, security forces or honeypots from the Room into the building, or data
+     * from storage; Take moves them back. $dir is 'take' or 'leave'.
      */
     public static function transfer($p, $what, $dir, $qty) {
         global $wpdb;
@@ -150,22 +155,33 @@ class IH_Planets {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         $t = IH_DB::t('planets');
         $label = IH_Game::label($what);
+        $data = in_array($what, self::DATA, true);
+        $where = $data ? 'storage' : 'your Room';
 
         if ($dir === 'take') {
+            if ($data && $qty > IH_Player::holds_free($p)) {
+                throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', IH_Game::fmt(IH_Player::holds_free($p))));
+            }
             $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what - %d WHERE id = %d AND $what >= %d", $qty, $planet->id, $qty));
-            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', strtolower($label)));
+            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? $label : strtolower($label)));
             IH_Player::add($p, [$what => $qty]);
-            return sprintf('Took %s %s back into your Room.', IH_Game::fmt($qty), strtolower($label));
+            return $data
+                ? sprintf('Took %s datacrons of %s into storage.', IH_Game::fmt($qty), $label)
+                : sprintf('Took %s %s back into your Room.', IH_Game::fmt($qty), strtolower($label));
         }
 
-        if ($qty > (int) $p->$what) throw new IH_Game_Exception(sprintf('Your Room only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
+        if ($qty > (int) $p->$what) {
+            throw new IH_Game_Exception($data
+                ? sprintf('Your storage only holds %s datacrons of %s.', IH_Game::fmt($p->$what), $label)
+                : sprintf('Your Room only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
+        }
         if ($what === 'colonists') {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
             if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
         }
         IH_Player::add($p, [$what => -$qty]);
         $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what + %d WHERE id = %d", $qty, $planet->id));
-        return sprintf('Left %s %s in %s.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
+        return sprintf('Left %s %s in %s.', IH_Game::fmt($qty), $data ? 'datacrons of ' . $label : strtolower($label), $planet->planet_name);
     }
 
     public static function build_bastion($p) {
@@ -272,7 +288,9 @@ class IH_Planets {
     public static function output_rates($planet) {
         $def = isset(self::CLASSES[$planet->planet_class]) ? self::CLASSES[$planet->planet_class] : self::CLASSES['T'];
         $multiplier = self::output_multiplier($planet);
-        return ['credits' => $def['credits'] * $multiplier, 'fighters' => $def['fighters'] * $multiplier];
+        $rates = [];
+        foreach (['credits', 'ore', 'organics', 'equipment', 'fighters'] as $k) $rates[$k] = $def[$k] * $multiplier;
+        return $rates;
     }
 
     /** Rounds fractional production up or down at random so small crews still produce over time. */
@@ -281,19 +299,20 @@ class IH_Planets {
         return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
     }
 
-    /** Hourly: scammers pay credits into the vault and recruit security forces. */
+    /** Hourly: scammers pay credits into the vault, pile up data from their exploits and recruit security forces. */
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');
         $planets = $wpdb->get_results("SELECT id, planet_class, colonists, bastion_level FROM $t WHERE colonists > 0 AND planet_class <> 'C'");
         foreach ($planets as $pl) {
             $rates = self::output_rates($pl);
-            $credits = self::random_round($pl->colonists / 1000 * $rates['credits'] / 24);
-            $fighters = self::random_round($pl->colonists / 1000 * $rates['fighters'] / 24);
-            if ($credits + $fighters === 0) continue;
+            $gain = [];
+            foreach ($rates as $k => $rate) $gain[$k] = self::random_round($pl->colonists / 1000 * $rate / 24);
+            if (array_sum($gain) === 0) continue;
             $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET bastion_vault = bastion_vault + %d, fighters = fighters + %d WHERE id = %d",
-                $credits, $fighters, $pl->id
+                "UPDATE $t SET bastion_vault = bastion_vault + %d, ore = ore + %d, organics = organics + %d,
+                    equipment = equipment + %d, fighters = fighters + %d WHERE id = %d",
+                $gain['credits'], $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $pl->id
             ));
         }
         return count($planets);

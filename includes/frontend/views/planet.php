@@ -129,17 +129,23 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             <tr><th>Defences</th><td><?php echo IH_Game::fmt($planet->fighters); ?> security forces, <?php echo IH_Game::fmt($planet->shield_points); ?> honeypots</td></tr>
             <tr><th>Bastion</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
             <?php if ($friendly) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
-            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits and %s security forces',
-                    IH_Game::fmt(round($rates['credits'])), IH_Game::fmt(round($rates['fighters'], 1))); ?>
+            <tr><th>Data stored here</th><td><?php printf('%s Private Data, %s Consortium Secrets, %s Imperial Data (datacrons)',
+                    IH_Game::fmt($planet->ore), IH_Game::fmt($planet->organics), IH_Game::fmt($planet->equipment)); ?></td></tr>
+            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits; %s Private Data, %s Consortium Secrets, %s Imperial Data; %s security forces',
+                    IH_Game::fmt(round($rates['credits'])), IH_Game::fmt(round($rates['ore'], 1)), IH_Game::fmt(round($rates['organics'], 1)),
+                    IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1))); ?>
                 <?php if ($level) : ?>
                     <span class="ih-good ih-small">includes +<?php echo 10 * $level; ?>% from the bastion</span>
                 <?php endif; ?>
                 <span class="ih-dim ih-small">(base rate for a <?php echo esc_html($def['name']); ?>:
-                    <?php echo IH_Game::fmt($def['credits']); ?> credits + <?php echo (int) $def['fighters']; ?> security forces)</span></td></tr>
+                    <?php echo IH_Game::fmt($def['credits']); ?> credits, <?php echo (int) $def['ore']; ?>/<?php echo (int) $def['organics']; ?>/<?php echo (int) $def['equipment']; ?> data,
+                    <?php echo (int) $def['fighters']; ?> security forces)</span></td></tr>
             <?php if ((int) $planet->colonists > 0) :
                 $share = $planet->colonists / 1000; ?>
-                <tr><th>At this crew's size</th><td><?php printf('%s credits and %s security forces a day',
-                    IH_Game::fmt(round($rates['credits'] * $share)), IH_Game::fmt(round($rates['fighters'] * $share, 1))); ?>
+                <tr><th>At this crew's size</th><td><?php printf('%s credits, %s datacrons of data and %s security forces a day',
+                    IH_Game::fmt(round($rates['credits'] * $share)),
+                    IH_Game::fmt(round(($rates['ore'] + $rates['organics'] + $rates['equipment']) * $share, 1)),
+                    IH_Game::fmt(round($rates['fighters'] * $share, 1))); ?>
                     <span class="ih-dim">(the crew also grows 5% a day on its own; earnings go into the vault)</span></td></tr>
             <?php endif; ?>
         </table>
@@ -156,10 +162,11 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <div class="ih-panel">
         <h3>Leave and Take</h3>
         <p class="ih-small ih-dim"><strong>Leave</strong> moves scammers, security forces or honeypots from your Room into this
-            building. <strong>Take</strong> moves them back to your Room, where they wait at Aurelia Prime.</p>
+            building. <strong>Take</strong> moves them back to your Room, where they wait at Aurelia Prime. Data your scammers
+            turn up is stored here until you <strong>Take</strong> it into your computer's storage to sell.</p>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Item</th><th>In building</th><th>In your Room</th><th>Take</th><th>Leave</th></tr></thead>
+            <thead><tr><th>Item</th><th>In building</th><th>In your Room / storage</th><th>Take</th><th>Leave</th></tr></thead>
             <tbody>
             <?php foreach (IH_Planets::TRANSFERABLE as $what) : ?>
                 <tr>

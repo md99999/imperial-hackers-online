@@ -392,12 +392,14 @@ class IH_Player {
         foreach (IH_Game::COMMODITIES as $key => $def) $worth += (int) $p->$key * $def['base'];
         $planets = $wpdb->get_row($wpdb->prepare(
             'SELECT COALESCE(SUM(bastion_vault),0) cr, COALESCE(SUM(fighters),0) f, COALESCE(SUM(colonists),0) col,
-                    COALESCE(SUM(shield_points),0) hp
+                    COALESCE(SUM(shield_points),0) hp, COALESCE(SUM(ore),0) o, COALESCE(SUM(organics),0) g,
+                    COALESCE(SUM(equipment),0) e
              FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d', $p->id
         ));
         if ($planets) {
             $worth += $planets->cr + $planets->f * $s['price_fighter'] + $planets->col * $s['price_colonist']
-                + $planets->hp * $s['price_shield'];
+                + $planets->hp * $s['price_shield'] + $planets->o * IH_Game::COMMODITIES['ore']['base']
+                + $planets->g * IH_Game::COMMODITIES['organics']['base'] + $planets->e * IH_Game::COMMODITIES['equipment']['base'];
         }
         return $worth;
     }
