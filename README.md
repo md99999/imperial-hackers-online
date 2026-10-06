@@ -27,7 +27,16 @@ ship between ports in sectors, a hacker routes a computer between systems in sub
 Both games draw their inspiration from **Trade Wars 2002**, the classic BBS "door" game, but each is
 a **completely new game** with its own setting, names, rules and code. Neither contains code, text or
 artwork from Trade Wars 2002, and neither is affiliated with or endorsed by its creators or rights
-holders. *Trade Wars* is a trademark of its respective owner.
+holders. *Trade Wars* is a trademark of its respective owner.   
+
+**This game is totally new!** 
+Similar to trading games, it has new style of play and rules.  A modernized approach using 
+Cyber Security Engineering terms for Red Team offensives, and Blue Team type defenses.
+This is a turn based game, so a player only gets so many turns a day to decide
+to build up their player skills,  hack on a subnet for data bounty, or hack another player 
+to get some of their wealth.      A Team Play allows players to team up and go after other teams
+as a group.
+
 
 ---
 
@@ -455,6 +464,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
   level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
+- **Two kinds of security.** The Colonial Defenders are private security, hired to guard the
+  systems; the Federal Security Forces are the law, and they come to seize your computer.
 - **Colonial Defenders detection.** Outside the Imperial Core, a Colonial Defenders defensive tool (an
   Intrusion Detection Sentinel, a Packet Sniffer, a Canary Token and others) can spot you on any
   connection or route hop. You are kicked off at once: the turn is lost, nothing is gained, and a
