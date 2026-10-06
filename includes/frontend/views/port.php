@@ -44,7 +44,7 @@ $kind = IH_Ports::kind($port);
     <h3>Data market</h3>
     <div class="ih-table-wrap">
     <table class="ih-table ih-trade">
-        <thead><tr><th>Data class</th><th>System</th><th>Units</th><th>Price/unit</th><th>In storage</th><?php if ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
+        <thead><tr><th>Data class</th><th>System</th><th>Datacrons</th><th>Price/unit</th><th>In storage</th><?php if ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ports::goods($port) as $key) :
             $c = IH_Game::COMMODITIES[$key];

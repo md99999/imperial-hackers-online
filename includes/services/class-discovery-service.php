@@ -57,8 +57,8 @@ class IH_Discovery {
             return sprintf('You stumble on %s. Your storage is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
         }
         IH_Player::add($p, [$commodity => $qty]);
-        self::report($p, sprintf('copied %d units of %s out of %s.', $qty, IH_Game::label($commodity), $dump));
-        return sprintf('You stumble on %s and copy %d units of %s.', $dump, $qty, IH_Game::label($commodity));
+        self::report($p, sprintf('copied %d datacrons of %s out of %s.', $qty, IH_Game::label($commodity), $dump));
+        return sprintf('You stumble on %s and copy %d datacrons of %s.', $dump, $qty, IH_Game::label($commodity));
     }
 
     private static function find_cache($p) {
@@ -106,7 +106,7 @@ class IH_Discovery {
         $commodity = $carried[array_rand($carried)];
         $lost = max(1, (int) round((int) $p->$commodity * mt_rand(10, 35) / 100));
         IH_Player::add($p, [$commodity => -$lost]);
-        self::report($p, sprintf('lost %d units of %s to an intrusion detection system.', $lost, IH_Game::label($commodity)));
+        self::report($p, sprintf('lost %d datacrons of %s to an intrusion detection system.', $lost, IH_Game::label($commodity)));
         return sprintf('An intrusion detection system catches you mid-copy and wipes %d datacrons of %s from storage.',
             $lost, IH_Game::label($commodity));
     }

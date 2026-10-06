@@ -199,7 +199,7 @@ class IH_Ports {
         $list = self::price($port, $commodity);
 
         if ($mode === 'selling') {
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s units of %s to hack.', IH_Game::fmt($stock), $label));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s to hack.', IH_Game::fmt($stock), $label));
             if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
             if ($qty > (int) $p->hack_left) {
                 $tool = self::TOOLS[(int) $p->hack_tool]['name'] ?? 'your tool';
@@ -208,8 +208,8 @@ class IH_Ports {
                     : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', $tool));
             }
         } else {
-            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d units of %s.', $p->$commodity, $label));
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more units of %s.', IH_Game::fmt($stock), $label));
+            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d datacrons of %s.', $p->$commodity, $label));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', IH_Game::fmt($stock), $label));
         }
 
         list($unit, $exp) = self::haggle($p, $port, $commodity, $mode, $list, (int) $offer);
@@ -229,15 +229,15 @@ class IH_Ports {
                 throw $e;
             }
             IH_Player::add($p, [$commodity => $qty, 'hack_left' => -$qty, 'experience' => 1 + $exp]);
-            $msg = sprintf('You hacked %s units of %s at %s cr each, spending %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
+            $msg = sprintf('You hacked %s datacrons of %s at %s cr each, spending %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         } else {
             // Selling is what climbs the ranks, so a sale is worth more experience than a hack.
             IH_Player::add($p, [$commodity => -$qty, 'credits' => $total, 'experience' => 2 + $exp]);
-            $msg = sprintf('You sold %s units of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
+            $msg = sprintf('You sold %s datacrons of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         }
         if ($exp > 1) $msg .= ' "Fine, you drive a hard bargain, hacker." (+' . $exp . ' experience)';
         if ($total >= self::NEWSWORTHY_TRADE) {
-            IH_Log::news('trade', sprintf('%s %s %s %s units of %s at %s for %s credits.',
+            IH_Log::news('trade', sprintf('%s %s %s %s datacrons of %s at %s for %s credits.',
                 IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? 'hacked' : 'sold',
                 IH_Game::fmt($qty), $label, $port->port_name, IH_Game::fmt($total)));
         }

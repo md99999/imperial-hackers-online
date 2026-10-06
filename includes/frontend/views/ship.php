@@ -40,7 +40,7 @@ list($forces, $pots) = IH_Player::defense($p);
     <div class="ih-panel">
         <h3>Storage</h3>
         <table class="ih-table">
-            <thead><tr><th>Data class</th><th>Units</th><th>Wipe</th></tr></thead>
+            <thead><tr><th>Data class</th><th>Datacrons</th><th>Wipe</th></tr></thead>
             <tbody>
             <?php foreach (IH_Game::COMMODITIES as $key => $c) : ?>
                 <tr>

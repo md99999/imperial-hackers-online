@@ -23,7 +23,7 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
         <table class="ih-table">
             <thead><tr>
                 <th><?php echo $ih_carrying ? 'Sell' : 'Hack'; ?></th>
-                <th>System</th><th>Subnet</th><th>Price</th><th>Units</th>
+                <th>System</th><th>Subnet</th><th>Price</th><th>Datacrons</th>
                 <th><?php echo $ih_carrying ? 'Pays' : 'Costs'; ?></th><th>Turns</th><th></th>
             </tr></thead>
             <tbody>

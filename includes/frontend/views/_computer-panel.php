@@ -52,7 +52,7 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
         <?php else : ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Units</th><th>Price</th><th>Turns</th><th></th></tr></thead>
+                <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Datacrons</th><th>Price</th><th>Turns</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($ih_matches as $m) : ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
