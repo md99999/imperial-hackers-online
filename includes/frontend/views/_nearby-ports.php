@@ -28,7 +28,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Hops</th><th>Turns</th><th>Risk</th><th></th></tr></thead>
+            <thead><tr><th>Subnet</th><th>System</th><th>Type</th><th>Class</th><th>Hops</th><th>Turns</th><th>Risk</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($ih_nearby as $ih_row) :
                 list($ih_port, $ih_hops) = $ih_row;
@@ -38,6 +38,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
                 <tr<?php echo $ih_reachable ? '' : ' class="ih-dim"'; ?>>
                     <td><?php echo IH_UI::fly_to($p, $ih_port->sector_id, $ih_turns, null, true); ?></td>
                     <td><?php echo esc_html($ih_port->port_name); ?></td>
+                    <td><?php echo IH_UI::kind_cell($ih_port); ?></td>
                     <td><?php echo IH_UI::pattern($ih_port); ?></td>
                     <td><?php echo (int) $ih_hops; ?></td>
                     <td><?php echo (int) $ih_turns; ?></td>

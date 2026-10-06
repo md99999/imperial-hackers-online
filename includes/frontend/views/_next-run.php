@@ -23,7 +23,7 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
         <table class="ih-table">
             <thead><tr>
                 <th><?php echo $ih_carrying ? 'Sell' : 'Hack'; ?></th>
-                <th>System</th><th>Subnet</th><th>Price</th><th>Datacrons</th>
+                <th>System</th><th>Type</th><th>Subnet</th><th>Price</th><th>Datacrons</th>
                 <th><?php echo $ih_carrying ? 'Pays' : 'Costs'; ?></th><th>Turns</th><th></th>
             </tr></thead>
             <tbody>
@@ -32,6 +32,7 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
                     <td><?php echo esc_html(IH_Game::label($run['commodity'])); ?>
                         <?php if (IH_Game::is_specialist($run['commodity'])) : ?><span class="ih-special" title="Rare find">+R</span><?php endif; ?></td>
                     <td><?php echo esc_html($run['port']->port_name); ?> <?php echo IH_UI::pattern($run['port']); ?></td>
+                    <td><?php echo IH_UI::kind_cell($run['port']); ?></td>
                     <td><?php echo IH_UI::fly_to($p, $run['port']->sector_id, $run['turns'], null, true); ?></td>
                     <td><?php echo IH_Game::fmt($run['price']); ?></td>
                     <td><?php echo IH_Game::fmt($run['units']); ?></td>

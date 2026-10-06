@@ -52,12 +52,13 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
         <?php else : ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Datacrons</th><th>Price</th><th>Turns</th><th></th></tr></thead>
+                <thead><tr><th>Subnet</th><th>System</th><th>Type</th><th>Class</th><th>Datacrons</th><th>Price</th><th>Turns</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($ih_matches as $m) : ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
                         <td><?php echo IH_UI::fly_to($p, $m['port']->sector_id, $m['turns'], null, true); ?></td>
                         <td><?php echo esc_html($m['port']->port_name); ?></td>
+                        <td><?php echo IH_UI::kind_cell($m['port']); ?></td>
                         <td><?php echo IH_UI::pattern($m['port']); ?></td>
                         <td><?php echo IH_Game::fmt($m['units']); ?></td>
                         <td><?php echo IH_Game::fmt($m['price']); ?></td>

@@ -323,6 +323,12 @@ class IH_UI {
             . '">+R</span>';
     }
 
+    /** A table cell's worth: the DataHouse/Syndicate tag, or the shop's name for the two shops. */
+    public static function kind_cell($port) {
+        $badge = self::kind_badge($port);
+        return $badge !== '' ? $badge : '<span class="ih-dim">' . esc_html(IH_Ports::kind($port)) . '</span>';
+    }
+
     /** "DataHouse" or "Syndicate", for a system name. */
     public static function kind_badge($port) {
         if (!$port || !IH_Ports::is_trading_port($port)) return '';

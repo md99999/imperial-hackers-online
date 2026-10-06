@@ -83,12 +83,13 @@ usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; })
         <?php else : ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Datacrons</th><th>Price</th><th>Hops</th><th>Turns</th><th></th></tr></thead>
+                <thead><tr><th>Subnet</th><th>System</th><th>Type</th><th>Class</th><th>Datacrons</th><th>Price</th><th>Hops</th><th>Turns</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($matches as $m) : $port = $m['port']; ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
                         <td><?php echo IH_UI::fly_to($p, $port->sector_id, $m['turns'], null, true); ?></td>
                         <td><?php echo esc_html($port->port_name); ?></td>
+                        <td><?php echo IH_UI::kind_cell($port); ?></td>
                         <td><?php echo IH_UI::pattern($port); ?></td>
                         <td><?php echo IH_Game::fmt($m['units']); ?></td>
                         <td><?php echo IH_Game::fmt($m['price']); ?></td>
@@ -118,13 +119,14 @@ usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; })
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Class 1</th><th>Class 2</th><th>Class 3</th><th>Crypto Vaults</th><th>Hops</th></tr></thead>
+            <thead><tr><th>Subnet</th><th>System</th><th>Type</th><th>Class</th><th>Class 1</th><th>Class 2</th><th>Class 3</th><th>Crypto Vaults</th><th>Hops</th></tr></thead>
             <tbody>
             <?php foreach (array_slice($known_ports, 0, 60) as $port) : ?>
                 <tr>
                     <td><?php echo IH_UI::fly_to($p, $port->sector_id, (int) $port->distance * $move_cost + (int) IH_Settings::get('dock_turn_cost'), null, true); ?>
                         <a class="ih-small ih-dim" href="<?php echo esc_url(IH_UI::url('computer', ['target' => $port->sector_id])); ?>">route</a></td>
                     <td><?php echo esc_html($port->port_name); ?></td>
+                        <td><?php echo IH_UI::kind_cell($port); ?></td>
                     <td><?php echo IH_UI::pattern($port); ?></td>
                     <?php foreach (IH_Game::commodities() as $key) : ?>
                         <td><?php echo IH_Ports::is_trading_port($port) ? IH_Game::fmt(IH_Ports::price($port, $key)) : '-'; ?></td>
