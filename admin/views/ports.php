@@ -14,7 +14,7 @@ $base = admin_url('admin.php?page=ih_ports');
     <label>Class
         <select name="class">
             <option value="">All</option>
-            <?php foreach ([0 => 'Computer Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SSB', 5 => 'SBS', 6 => 'BSS', 7 => 'SSS', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
+            <?php foreach ([0 => 'Computer Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SS- DataHouse', 5 => 'S-S DataHouse', 6 => '-SS DataHouse', 7 => 'SSS DataHouse', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
                 <option value="<?php echo $c; ?>" <?php selected($class, $c); ?>><?php echo $c . ' - ' . esc_html($label); ?></option>
             <?php endforeach; ?>
         </select>
@@ -36,7 +36,7 @@ $base = admin_url('admin.php?page=ih_ports');
             <td><?php echo esc_html($port->port_name); ?></td>
             <td><?php echo (int) $port->port_class; ?> (<?php echo esc_html(IH_Ports::class_code($port->port_class)); ?>) <?php echo esc_html(IH_Ports::kind($port)); ?></td>
             <?php foreach (IH_Game::commodities() as $key) : ?>
-                <td><?php if (IH_Ports::is_trading_port($port)) : ?>
+                <td><?php if (IH_Ports::is_trading_port($port) && IH_Ports::mode($port, $key)) : ?>
                     <?php echo IH_Ports::mode($port, $key) === 'selling' ? 'S' : 'B'; ?>
                     <?php echo IH_Game::fmt(IH_Ports::qty($port, $key)); ?>/<?php echo IH_Game::fmt(IH_Ports::max($port, $key)); ?>
                     @ <?php echo IH_Ports::price($port, $key); ?>

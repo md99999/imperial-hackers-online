@@ -39,7 +39,9 @@ class IH_Ports {
         $class = (int) $class;
         if ($class === self::ARMORY) return 'Store';
         if ($class === self::SHIPYARD) return 'Network';
-        return isset(self::CLASSES[$class]) ? self::CLASSES[$class] : '???';
+        if (!isset(self::CLASSES[$class])) return '???';
+        // A DataHouse buys nothing, so the classes it lacks show as a dash: BSS reads -SS.
+        return self::kind($class) === 'DataHouse' ? str_replace('B', '-', self::CLASSES[$class]) : self::CLASSES[$class];
     }
 
     /** 'DataHouse' for a system that mostly sells data, 'Syndicate' for one that mostly buys it. */
