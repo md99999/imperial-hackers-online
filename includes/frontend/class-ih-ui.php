@@ -213,7 +213,7 @@ class IH_UI {
             'Turns' => '<span class="' . ((int) $p->turns_remaining ? 'ih-good' : 'ih-bad') . '">' . (int) $p->turns_remaining
                 . '</span> of ' . (int) IH_Settings::get('turns_per_day'),
             'Credits' => IH_Game::fmt($p->credits),
-            'Memory' => IH_Player::holds_used($p) . '/' . (int) $p->cargo_holds,
+            'Storage' => IH_Player::holds_used($p) . '/' . (int) $p->cargo_holds,
             'Security' => IH_Game::fmt($p->fighters),
             'Honeypots' => IH_Game::fmt($p->shield_points),
             'Computer' => esc_html($ship['name']),

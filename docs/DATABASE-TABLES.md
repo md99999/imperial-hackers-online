@@ -2,7 +2,7 @@ All tables use the site's table prefix (shown here as `wp_`). The schema lives i
 
 | Table | Contents |
 |---|---|
-| wp_ih_players | one row per hacker, linked to a WordPress user: subnet, computer, memory and data, ledger, credits, turns, experience, alignment |
+| wp_ih_players | one row per hacker, linked to a WordPress user: subnet, computer, storage and data, Room, credits, turns, experience, alignment |
 | wp_ih_sectors | subnets: id, map x/y, zone name (`nebula`), Imperial Core flag (`is_core`), banner |
 | wp_ih_warps | directed routes (from_sector, to_sector) |
 | wp_ih_ports | one system per subnet: class 0-9, per-data-class quantity and maximum, Crypto Vaults (`spec_*`) |
@@ -15,7 +15,7 @@ All tables use the site's table prefix (shown here as `wp_`). The schema lives i
 
 The columns keep the engine's names (see *Engine vocabulary* in the README): `ore` = Private Data,
 `organics` = Consortium Secrets, `equipment` = Imperial Data, `isotopes` = Crypto Vaults,
-`cargo_holds` = memory, `colonists` = scammers, `fighters` = security forces, `shield_points` =
+`cargo_holds` = storage, `colonists` = scammers, `fighters` = security forces, `shield_points` =
 honeypots, `worldseeds` = BuildingSeeds.
 
 Game settings are stored in the `ih_settings` option rather than a table.

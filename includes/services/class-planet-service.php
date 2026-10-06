@@ -2,12 +2,12 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the ledger
+ * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the Room
  * is kept), BuildingSeed-raised and pre-placed buildings, scammer earnings and bastions.
  *
  * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
- * never ride in a computer's memory. Bought or recruited, they sit in the hacker's ledger until
- * they are left in a building, and Take moves them back to the ledger.
+ * never ride in a computer's storage. Bought or recruited, they sit in the hacker's Room until
+ * they are left in a building, and Take moves them back to the Room.
  */
 class IH_Planets {
     const CROWN_WORLD = 'C';
@@ -139,8 +139,8 @@ class IH_Planets {
     }
 
     /**
-     * Leave moves scammers, security forces or honeypots from the ledger into the building;
-     * Take moves them back to the ledger. $dir is 'take' or 'leave'.
+     * Leave moves scammers, security forces or honeypots from the Room into the building;
+     * Take moves them back to the Room. $dir is 'take' or 'leave'.
      */
     public static function transfer($p, $what, $dir, $qty) {
         global $wpdb;
@@ -155,10 +155,10 @@ class IH_Planets {
             $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what - %d WHERE id = %d AND $what >= %d", $qty, $planet->id, $qty));
             if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', strtolower($label)));
             IH_Player::add($p, [$what => $qty]);
-            return sprintf('Took %s %s back into your ledger.', IH_Game::fmt($qty), strtolower($label));
+            return sprintf('Took %s %s back into your Room.', IH_Game::fmt($qty), strtolower($label));
         }
 
-        if ($qty > (int) $p->$what) throw new IH_Game_Exception(sprintf('Your ledger only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
+        if ($qty > (int) $p->$what) throw new IH_Game_Exception(sprintf('Your Room only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
         if ($what === 'colonists') {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
             if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
@@ -218,7 +218,7 @@ class IH_Planets {
     }
 
     /**
-     * Recruit scammers into the ledger: either inside Aurelia Prime, or connected to the Computer
+     * Recruit scammers into the Room: either inside Aurelia Prime, or connected to the Computer
      * Store, whose back room is where most hackers find them.
      */
     public static function buy_colonists($p, $qty) {
@@ -236,7 +236,7 @@ class IH_Planets {
         $cost = $qty * (int) IH_Settings::get('price_colonist');
         IH_Player::spend_credits($p, $cost);
         IH_Player::add($p, ['colonists' => $qty]);
-        return sprintf('%s scammers sign on and wait in your ledger at Aurelia Prime (%s credits in signing fees).',
+        return sprintf('%s scammers sign on and wait in your Room at Aurelia Prime (%s credits in signing fees).',
             IH_Game::fmt($qty), IH_Game::fmt($cost));
     }
 

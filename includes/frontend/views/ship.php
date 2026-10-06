@@ -9,7 +9,7 @@ list($forces, $pots) = IH_Player::defense($p);
         <h2><?php echo esc_html($p->ship_name); ?></h2>
         <p class="ih-dim"><?php echo esc_html($ship['name']); ?> &middot; <?php echo esc_html($ship['desc']); ?></p>
         <table class="ih-table ih-kv">
-            <tr><th>Memory</th><td><?php echo (int) $p->cargo_holds; ?> of <?php echo (int) $ship['max_holds']; ?> max (<?php echo IH_Player::holds_free($p); ?> free)</td></tr>
+            <tr><th>Storage</th><td><?php echo (int) $p->cargo_holds; ?> of <?php echo (int) $ship['max_holds']; ?> max (<?php echo IH_Player::holds_free($p); ?> free)</td></tr>
             <tr><th>Security forces it runs</th><td><?php echo IH_Game::fmt($forces); ?> of <?php echo IH_Game::fmt($ship['max_fighters']); ?></td></tr>
             <tr><th>Honeypots it runs</th><td><?php echo IH_Game::fmt($pots); ?> of <?php echo IH_Game::fmt($ship['max_shields']); ?></td></tr>
             <tr><th>Combat odds</th><td>Offence <?php echo esc_html($ship['off']); ?> &middot; Defence <?php echo esc_html($ship['def']); ?></td></tr>
@@ -38,7 +38,7 @@ list($forces, $pots) = IH_Player::defense($p);
 
 <div class="ih-grid">
     <div class="ih-panel">
-        <h3>Memory</h3>
+        <h3>Storage</h3>
         <table class="ih-table">
             <thead><tr><th>Data class</th><th>Units</th><th>Wipe</th></tr></thead>
             <tbody>
@@ -51,7 +51,7 @@ list($forces, $pots) = IH_Player::defense($p);
                             <?php echo IH_UI::form_open('jettison', 'ih-inline'); ?>
                                 <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                                 <input type="number" name="qty" min="1" max="<?php echo (int) $p->$key; ?>" value="<?php echo (int) $p->$key; ?>" class="ih-num" aria-label="Units to wipe">
-                                <button type="submit" class="ih-btn ih-btn-small ih-btn-danger" data-confirm="Wipe this data from memory?">Wipe</button>
+                                <button type="submit" class="ih-btn ih-btn-small ih-btn-danger" data-confirm="Wipe this data from storage?">Wipe</button>
                             </form>
                         <?php endif; ?>
                     </td>
@@ -60,12 +60,12 @@ list($forces, $pots) = IH_Player::defense($p);
             <tr><th>Total</th><th><?php echo IH_Player::holds_used($p); ?> / <?php echo (int) $p->cargo_holds; ?></th><td></td></tr>
             </tbody>
         </table>
-        <p class="ih-small ih-dim">Buy more memory at the Computer Store or the Imperial Network Building. New computers are sold at the Imperial Network Building.</p>
+        <p class="ih-small ih-dim">Buy more storage at the Computer Store or the Imperial Network Building. New computers are sold at the Imperial Network Building.</p>
     </div>
 
     <div class="ih-panel">
-        <h3>Ledger</h3>
-        <p class="ih-small">Kept at Aurelia Prime. None of it takes up memory; Leave it in a building you own.</p>
+        <h3>Your Room at Aurelia Prime</h3>
+        <p class="ih-small">Kept at Aurelia Prime. None of it takes up storage; Leave it in a building you own.</p>
         <table class="ih-table ih-kv">
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
             <tr><th>Security forces</th><td><?php echo IH_Game::fmt($p->fighters); ?>
@@ -74,6 +74,6 @@ list($forces, $pots) = IH_Player::defense($p);
                 <?php if ((int) $p->shield_points > $pots) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($pots); ?>)</span><?php endif; ?></td></tr>
             <tr><th>BuildingSeeds</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
-        <p class="ih-small ih-dim">If your computer is lost, so is everything in the ledger. Leave what you want to keep in a building.</p>
+        <p class="ih-small ih-dim">If your computer is lost, so is everything in the Room. Leave what you want to keep in a building.</p>
     </div>
 </div>

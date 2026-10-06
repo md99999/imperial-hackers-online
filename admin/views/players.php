@@ -23,7 +23,7 @@ $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER B
                     <input type="number" name="sector_id" value="<?php echo (int) $pl->sector_id; ?>" class="small-text" min="1" title="Subnet">
                     <input type="number" name="turns_remaining" value="<?php echo (int) $pl->turns_remaining; ?>" class="small-text" min="0" title="Turns">
                     <input type="number" name="credits" value="<?php echo (int) $pl->credits; ?>" class="small-text" min="0" title="Credits">
-                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Security forces in ledger">
+                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Security forces in Room">
                     <button class="button button-small">Save</button>
                 </form>
             </td>

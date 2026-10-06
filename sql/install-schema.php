@@ -20,6 +20,8 @@ CREATE TABLE {prefix}ih_players (
   sector_id int(11) NOT NULL DEFAULT 1,
   prev_sector_id int(11) NOT NULL DEFAULT 0,
   docked_port_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  hack_tool tinyint(3) NOT NULL DEFAULT 0,
+  hack_left int(11) NOT NULL DEFAULT 0,
   landed_planet_id bigint(20) unsigned NOT NULL DEFAULT 0,
   fighters int(11) NOT NULL DEFAULT 0,
   shield_points int(11) NOT NULL DEFAULT 0,

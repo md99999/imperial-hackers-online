@@ -54,7 +54,7 @@ class IH_Discovery {
         $qty = min(mt_rand(5, 25), IH_Player::holds_free($p));
         if ($qty <= 0) {
             $credits = self::credit_find($p, 50, 150);
-            return sprintf('You stumble on %s. Your memory is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
+            return sprintf('You stumble on %s. Your storage is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
         }
         IH_Player::add($p, [$commodity => $qty]);
         self::report($p, sprintf('copied %d units of %s out of %s.', $qty, IH_Game::label($commodity), $dump));
@@ -71,7 +71,7 @@ class IH_Discovery {
         $qty = mt_rand(5, 30);
         IH_Player::add($p, ['fighters' => $qty]);
         self::report($p, sprintf('took over %d abandoned security forces.', $qty));
-        return sprintf('%d abandoned security forces, still running default credentials, now answer to you. They join your ledger.', $qty);
+        return sprintf('%d abandoned security forces, still running default credentials, now answer to you. They join your Room.', $qty);
     }
 
     private static function find_beacon($p) {
@@ -101,13 +101,13 @@ class IH_Discovery {
             if ((int) $p->$key > 0) $carried[] = $key;
         }
         if (!$carried) {
-            return 'An intrusion detection system flags your connection. With nothing in memory, there is nothing for it to wipe.';
+            return 'An intrusion detection system flags your connection. With nothing in storage, there is nothing for it to wipe.';
         }
         $commodity = $carried[array_rand($carried)];
         $lost = max(1, (int) round((int) $p->$commodity * mt_rand(10, 35) / 100));
         IH_Player::add($p, [$commodity => -$lost]);
         self::report($p, sprintf('lost %d units of %s to an intrusion detection system.', $lost, IH_Game::label($commodity)));
-        return sprintf('An intrusion detection system catches you mid-copy and wipes %d units of %s from memory.',
+        return sprintf('An intrusion detection system catches you mid-copy and wipes %d datacrons of %s from storage.',
             $lost, IH_Game::label($commodity));
     }
 

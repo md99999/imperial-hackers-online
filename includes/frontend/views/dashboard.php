@@ -12,7 +12,7 @@ $news = IH_Messages::news(12);
         <?php echo IH_UI::form_open('register', 'ih-stack'); ?>
             <label>Hacker name <input type="text" name="alias" maxlength="41" required></label>
             <label>Computer name <input type="text" name="ship_name" maxlength="41" placeholder="Optional"></label>
-            <button type="submit" class="ih-btn">Jack in</button>
+            <button type="submit" class="ih-btn">Start hacking</button>
         </form>
     </div>
 <?php else :

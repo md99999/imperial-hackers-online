@@ -150,13 +150,13 @@ class IH_Game {
         15000 => 'Duke', 30000 => 'Grand Duke of Data', 65000 => 'Archon of the Net', 130000 => 'Imperial Hacker',
     ];
 
-    /** Names players see for the engine's ledger columns. */
+    /** Names players see for the engine's Room columns. */
     const LEDGER_LABELS = [
         'colonists' => 'Scammers', 'fighters' => 'Security forces', 'shield_points' => 'Honeypots',
-        'worldseeds' => 'BuildingSeeds', 'cargo_holds' => 'Memory',
+        'worldseeds' => 'BuildingSeeds', 'cargo_holds' => 'Storage',
     ];
 
-    /** Display name for a memory/ledger column key. */
+    /** Display name for a storage/Room column key. */
     public static function label($key) {
         if (isset(self::COMMODITIES[$key])) return self::COMMODITIES[$key]['label'];
         if (isset(self::LEDGER_LABELS[$key])) return self::LEDGER_LABELS[$key];

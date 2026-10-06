@@ -1,6 +1,6 @@
 <?php
 /**
- * "Where next": the systems that will buy what is in memory, or, when memory is empty, the
+ * "Where next": the systems that will buy what is in storage, or, when storage is empty, the
  * nearest ones selling. Each row routes there and connects in a single click, which is the
  * whole data run without leaving the page.
  *
@@ -49,7 +49,7 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
         </div>
         <p class="ih-small ih-dim"><?php echo $ih_carrying
             ? 'Best payout first, counting only what each system can actually take and what you can reach today.'
-            : 'Cheapest first, sized to your free memory and credits.'; ?>
+            : 'Cheapest first, sized to your free storage and credits.'; ?>
             <strong>Route &amp; Connect</strong> routes you there and connects when you arrive; it stops early
             on hostile contact, a raid, or when the turns run out.</p>
     <?php endif; ?>

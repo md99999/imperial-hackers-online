@@ -4,9 +4,9 @@ if (!defined('ABSPATH')) exit;
 /**
  * Computer system types, sold at the Imperial Network Building.
  *
- * A computer is a hacker's ship: its memory (the engine's cargo holds) caps how much data it
+ * A computer is a hacker's ship: its storage (the engine's cargo holds) caps how much data it
  * carries. max_fighters and max_shields cap how many security forces and honeypots from the
- * ledger can defend it; anything beyond that waits at Aurelia Prime. off/def are combat odds
+ * Room can defend it; anything beyond that waits at Aurelia Prime. off/def are combat odds
  * multipliers applied to security forces.
  */
 class IH_Ships {
@@ -24,7 +24,7 @@ class IH_Ships {
                 'name' => 'Alley Rig', 'base_holds' => 40, 'max_holds' => 100,
                 'max_fighters' => 1500, 'max_shields' => 500, 'price' => 30000,
                 'off' => 0.9, 'def' => 1.0,
-                'desc' => 'Salvaged parts in a milk crate, but there is room for more memory.',
+                'desc' => 'Salvaged parts in a milk crate, but there is room for more storage.',
             ],
             'packetmule_workstation' => [
                 'name' => 'Packetmule Workstation', 'base_holds' => 60, 'max_holds' => 150,
@@ -36,7 +36,7 @@ class IH_Ships {
                 'name' => 'Darkfiber Server', 'base_holds' => 80, 'max_holds' => 250,
                 'max_fighters' => 1000, 'max_shields' => 600, 'price' => 75000,
                 'off' => 0.6, 'def' => 1.0,
-                'desc' => 'Racks of memory on a private fibre line. The biggest hauls, the thinnest defences.',
+                'desc' => 'Racks of storage on a private fibre line. The biggest hauls, the thinnest defences.',
             ],
             'blackice_sentinel' => [
                 'name' => 'Blackice Sentinel', 'base_holds' => 30, 'max_holds' => 80,

@@ -2,17 +2,17 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Hackers: their computer, memory, ledger, turns, movement along routes and raids.
+ * Hackers: their computer, storage, Room, turns, movement along routes and raids.
  *
- * The engine still calls a hacker a player, a computer a ship and memory cargo holds. The
- * ledger is the player's fighters (security forces), shield_points (honeypots), colonists
- * (scammers) and worldseeds (BuildingSeeds) columns: none of it takes up memory.
+ * The engine still calls a hacker a player, a computer a ship and storage cargo holds. The
+ * Room is the player's fighters (security forces), shield_points (honeypots), colonists
+ * (scammers) and worldseeds (BuildingSeeds) columns: none of it takes up storage.
  */
 class IH_Player {
     /** Integer columns that may be changed with add(). */
     const COUNTERS = ['fighters', 'shield_points', 'cargo_holds', 'ore', 'organics', 'equipment',
                       'isotopes', 'colonists', 'worldseeds', 'credits', 'experience', 'alignment',
-                      'turns_remaining', 'kills', 'deaths'];
+                      'turns_remaining', 'kills', 'deaths', 'hack_left'];
 
     private static $current = false;
 
@@ -96,7 +96,7 @@ class IH_Player {
         $id = (int) $wpdb->insert_id;
         self::mark_visited($id, 1);
         self::chart($id, self::warps_from(1));
-        IH_Log::news('new_player', sprintf('%s has jacked into the Cryptara Prime net as a new hacker.', $alias));
+        IH_Log::news('new_player', sprintf('%s has logged on to the Cryptara Prime net as a new hacker.', $alias));
         IH_Messages::system($id, 'Welcome to Cryptara Prime',
             "Welcome, $alias!\n\nYou begin in Aurelia (subnet 001), home of the Imperium Hackers Group. Hack low, sell high: " .
             "connect to a DataHouse that sells a data class cheaply, then route to a Syndicate that buys it. Use the Scanner to " .
@@ -335,17 +335,17 @@ class IH_Player {
         IH_Ports::dock($p);
         foreach ($p->raid_messages as $m) $msgs[] = ['warning', $m];
         if (!empty($p->destroyed)) return [$msgs, 'sector'];
-        $msgs[] = ['success', sprintf('Connected to %s.', $port->port_name)];
+        $msgs[] = ['success', IH_Ports::tool_message($p, $port)];
         return [$msgs, 'port'];
     }
 
-    /** Wipes data from memory. */
+    /** Wipes data from storage. */
     public static function jettison($p, $commodity, $qty) {
         if (!isset(IH_Game::COMMODITIES[$commodity])) throw new IH_Game_Exception('Invalid data class.');
         $qty = min((int) $qty, (int) $p->$commodity);
         if ($qty <= 0) throw new IH_Game_Exception('Nothing to wipe.');
         self::add($p, [$commodity => -$qty]);
-        return sprintf('Wiped %s units of %s from memory.', IH_Game::fmt($qty), IH_Game::label($commodity));
+        return sprintf('Wiped %s datacrons of %s from storage.', IH_Game::fmt($qty), IH_Game::label($commodity));
     }
 
     public static function rename_ship($p, $name) {
@@ -360,7 +360,7 @@ class IH_Player {
     }
 
     /**
-     * What actually defends the computer: the ledger's security forces and honeypots, up to the
+     * What actually defends the computer: the Room's security forces and honeypots, up to the
      * computer type's limits. Anything above the limit waits at Aurelia Prime.
      *
      * @return array [security forces, honeypots]
@@ -370,7 +370,7 @@ class IH_Player {
         return [min((int) $p->fighters, (int) $ship['max_fighters']), min((int) $p->shield_points, (int) $ship['max_shields'])];
     }
 
-    /** Memory in use: only data takes memory; the ledger takes none. */
+    /** Storage in use: only data takes storage; the Room takes none. */
     public static function holds_used($p) {
         $used = 0;
         foreach (array_keys(IH_Game::COMMODITIES) as $key) $used += (int) $p->$key;
@@ -405,7 +405,7 @@ class IH_Player {
     /**
      * Computer lost, to a raid, a rival or a blue team: exactly like a ship loss in Imperial
      * Barons. The hacker is back in Aurelia on a fresh Scrapdeck 386 and grounded for the day,
-     * having lost the computer, its data and the ledger. Credits, rank, buildings and everything
+     * having lost the computer, its data and the Room. Credits, rank, buildings and everything
      * in them, vaults included, are kept.
      */
     public static function destroy($p, $reason) {
@@ -420,7 +420,7 @@ class IH_Player {
         self::add($p, ['deaths' => 1]);
         IH_Messages::system($p->id, 'Your computer was lost',
             "$reason\n\nYou slipped away and made it back to Aurelia, where the Imperium Hackers Group set you up with a fresh " .
-            "Scrapdeck 386. The data in memory and everything in your ledger were lost; your credits, buildings and vaults are safe. " .
+            "Scrapdeck 386. The data in storage and everything in your Room were lost; your credits, buildings and vaults are safe. " .
             "You can hack again tomorrow.");
         IH_Log::news('destroyed', sprintf('%s lost their computer. %s', $p->alias_name, $reason));
     }

@@ -38,7 +38,7 @@ $has_universe = IH_Game::universe_exists();
         <div class="ih-panel">
             <h3>Leading hackers</h3>
             <?php if (!$leaders) : ?>
-                <p class="ih-dim">No hackers have jacked in yet. The first name on this board could be yours.</p>
+                <p class="ih-dim">No hackers have logged on yet. The first name on this board could be yours.</p>
             <?php else : ?>
                 <table class="ih-table">
                     <thead><tr><th>#</th><th>Hacker</th><th>Experience</th><th>Net worth</th></tr></thead>

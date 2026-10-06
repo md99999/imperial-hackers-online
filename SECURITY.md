@@ -76,7 +76,7 @@ That game was probed by pushing cross-site-scripting, SQL injection, path traver
 template-injection payloads through every stored text field and query parameter, forging POSTs
 with missing or wrong nonces, attacking across boundaries, and requesting the plugin's own files
 over HTTP. **Those checks have not yet been repeated for Imperial Hackers Online**, whose new code
-(the ledger, raids, building earnings and the reworked pages) has been reviewed and played through
+(the Room, raids, building earnings and the reworked pages) has been reviewed and played through
 but not probed the same way. Treat this version as less tested than Imperial Barons Online until it has.
 
 This is a hobby project, not an audited product. Please report anything you find.

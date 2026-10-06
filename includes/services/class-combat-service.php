@@ -45,14 +45,14 @@ class IH_Combat {
         ];
     }
 
-    /** Commits security forces from the ledger, up to what the computer can run. */
+    /** Commits security forces from the Room, up to what the computer can run. */
     private static function prepare_attack($p, $fighters) {
         if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Attacks are forbidden in the Imperial Core.');
         $fighters = (int) $fighters;
         if ($fighters <= 0) throw new IH_Game_Exception('Commit at least one security force.');
         list($usable) = IH_Player::defense($p);
         if ($fighters > $usable) {
-            throw new IH_Game_Exception(sprintf('Your computer can direct %s security forces (your ledger holds %s, and a %s runs up to %s).',
+            throw new IH_Game_Exception(sprintf('Your computer can direct %s security forces (your Room holds %s, and a %s runs up to %s).',
                 IH_Game::fmt($usable), IH_Game::fmt($p->fighters), IH_Player::ship($p)['name'], IH_Game::fmt(IH_Player::ship($p)['max_fighters'])));
         }
         IH_Player::spend_turns($p, (int) IH_Settings::get('attack_turn_cost'));
@@ -312,7 +312,7 @@ class IH_Combat {
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > (int) $p->fighters) throw new IH_Game_Exception(sprintf('Your ledger only holds %s security forces.', IH_Game::fmt($p->fighters)));
+        if ($qty > (int) $p->fighters) throw new IH_Game_Exception(sprintf('Your Room only holds %s security forces.', IH_Game::fmt($p->fighters)));
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile security forces hold this subnet. Defeat them first.');
@@ -346,7 +346,7 @@ class IH_Combat {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         self::reduce_fleet($fleet, $qty);
         IH_Player::add($p, ['fighters' => $qty]);
-        return sprintf('Took %s security forces back into your ledger.', IH_Game::fmt($qty));
+        return sprintf('Took %s security forces back into your Room.', IH_Game::fmt($qty));
     }
 
     /**

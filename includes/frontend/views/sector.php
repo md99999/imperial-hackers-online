@@ -189,7 +189,7 @@ list($usable) = IH_Player::defense($p);
 
     <?php if (!$fed && (int) $p->fighters > 0 && !$hostile_fleets) : ?>
         <?php echo IH_UI::form_open('deploy', 'ih-inline ih-deploy'); ?>
-            <label>Leave <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your ledger as</label>
+            <label>Leave <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your Room as</label>
             <select name="mode" aria-label="Security force mode">
                 <option value="defensive">Defensive (guard only)</option>
                 <option value="offensive">Offensive (attack intruders)</option>

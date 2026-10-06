@@ -9,7 +9,7 @@ and climb from humble Vagrant to Imperial Hacker.
 
 Imperial Hackers Online is played entirely in the web browser through ordinary WordPress pages.
 There is nothing to download and no terminal emulator to configure: players sign in to your
-WordPress site and jack in.
+WordPress site and play.
 
 ---
 
@@ -58,13 +58,13 @@ for what to include and what happens next.
 ## The goal
 
 You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a Scrapdeck 386 with
-30 units of memory, and a few thousand credits. Your aim is to rise through the ranks to
+30 datacrons of storage, and a few thousand credits. Your aim is to rise through the ranks to
 **Imperial Hacker** and become the most powerful hacker on the planet.
 
 ### Objectives
 
 - **Build a fortune:** follow the routes between subnets, hack data out of DataHouses and sell it
-  to Syndicates. **Net worth**, which counts your credits, vaults, computer, data, ledger and
+  to Syndicates. **Net worth**, which counts your credits, vaults, computer, data, Room and
   buildings, is the main measure of success.
 - **Earn your title:** gain experience by hacking, selling, haggling, exploring and fighting, and
   climb the ranks: Vagrant, Script Kiddie, Zapper, Lurker, Phreaker, Packet Rat, Cracker, PC Baron,
@@ -134,7 +134,7 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
 7. **Set up cron** so the hourly and daily game jobs run on time. See
    [Scheduled maintenance (cron)](#scheduled-maintenance-cron) below.
 8. **Optional: tune the game** under **Imperial Hackers Online → Settings**: turns per day, turn
-   costs, starting credits and memory, prices, system regeneration, raid chance and more.
+   costs, starting credits and storage, prices, system regeneration, raid chance and more.
 
 ### Game pages
 
@@ -403,36 +403,40 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   you leave) and attacking (1). Entering buildings, Leave and Take, bastions, BuildingSeeds, the
   Scanner, the Map and messages are all free. Turns reset at midnight (site time) and do not carry
   over; every game page shows a bar with the turns you have left.
-- **Data classes.** Data is the commerce, and it takes up memory. From lowest to highest value:
+- **Data classes.** Data is the commerce, and it takes up storage. From lowest to highest value:
   **Class 1, Private Data**; **Class 2, Consortium Secrets**; **Class 3, Imperial Data**.
   **Crypto Vaults** are the rare find, worth several times Imperial Data, with small stocks; they are
   scarce near Aurelia and more common on the frontier.
 - **Systems: DataHouses and Syndicates.** A system's class is three letters for Data Classes 1, 2
   and 3: **S** where it sells (you *Connect and Hack*, spending credits to load the data into
-  memory) and **B** where it buys (you *Connect and Sell*). A system that mostly sells is a
+  storage) and **B** where it buys (you *Connect and Sell*). A system that mostly sells is a
   **DataHouse**, one that mostly buys is a **Syndicate**, and a **+R** after the letters means it
   also deals in Crypto Vaults, as in *System Salted Hash Exchange BSB +R*. Every system has a
   random cyber-security in-joke for a name. Prices follow stock, several Syndicates may compete for
   the same data, and systems restock every hour.
 - **Haggling.** Offer a better price than the system lists. The sysop may accept (bonus
   experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
-- **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells memory, security
+- **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells storage, security
   forces, honeypots and network charts, and recruits scammers (so does **Aurelia Prime**, the Crown
   building in the same subnet, if you enter it). The **Imperial Network Building** also sells seven
   computer system types, from the Scrapdeck 386 to the Quantum Throne, and BuildingSeeds; Imperial
   Hacker News gives its location.
-- **The ledger.** There is no van for people or hardware, so scammers, security forces, honeypots
-  and BuildingSeeds never take up memory: whatever you buy or recruit is recorded in your ledger and
-  waits at Aurelia Prime. Inside a building you own, **Leave** moves them into it and **Take** moves
-  them back. Your computer runs up to its type's limit of security forces and honeypots from the
-  ledger to defend itself.
+- **Your Room.** Every hacker has a Room at Aurelia Prime. Scammers, security forces, honeypots
+  and BuildingSeeds wait there until they are dropped in a building: they take no storage, but they
+  cost credits, count toward net worth at their price, and losing them takes that value away. Inside
+  a building you own, **Leave** moves them into it and **Take** moves them back. Your computer runs up
+  to its type's limit of security forces and honeypots from the Room to defend itself.
+- **Hacking tools.** Each time you connect to a system with data to take, a tool is rolled: the
+  **System Scanner** (most often) lets you fill half your storage on that connection, the **MD
+  Exploit Tool** three quarters, and the rare **RE Shell** all of it, plus bonus experience. Storage
+  is measured in **datacrons**: one datacron holds one unit of data.
 - **Exploring.** Your computer scans every neighbouring subnet as you arrive. First visits beyond the
   Imperial Core earn experience and may turn up an unsecured data dump, a forgotten crypto wallet,
   abandoned security forces or an old network map, or cost you: an intrusion detection system wipes
   data, an Imperial auditor takes the Imperium's cut, and a juicy-looking server can be a blue team
   honeypot. Network charts reveal whole zones of the net.
 - **Running data.** On the Systems page, **Where to sell this data** lists the charted systems that
-  buy what is in memory, best payout first, with the turns the trip costs; **Route & Connect** routes
+  buy what is in storage, best payout first, with the turns the trip costs; **Route & Connect** routes
   you there and connects when you arrive. The subnet number does the same wherever a system is listed.
 - **The Scanner.** The planning page: route to any subnet and see the path and its risk before you
   commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
@@ -451,7 +455,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   Wardens, Aegis Watch, Sentinel Corps, Script Sentinels, White Hat Institute and Bug Bounty League)
   as well as rival hackers. If your computer is destroyed or seized you return to Aurelia on a fresh
   Scrapdeck 386 and cannot hack until tomorrow, exactly like a ship loss in Imperial Barons: the
-  computer, its data and your ledger are lost; credits, rank, buildings and vaults are kept.
+  computer, its data and your Room are lost; credits, rank, buildings and vaults are kept.
 - **Imperial Hacker News.** A public news page, readable without an account: hackers joining,
   buildings claimed and fortified, big scores, computers bought and lost, raids fought off, blue teams
   broken, promotions, and what befalls hackers on the frontier. Its masthead is the `IH_GAZETTE_NAME`
@@ -527,7 +531,7 @@ uses the hacker names.
 | port class 0 / 9 (`ARMORY` / `SHIPYARD`) | Computer Store / Imperial Network Building |
 | dock / undock | connect / disconnect |
 | ship, `ship_type`, `IH_Ships` | computer system type |
-| `cargo_holds` | memory |
+| `cargo_holds` | storage |
 | `ore`, `organics`, `equipment`, `isotopes` | Private Data, Consortium Secrets, Imperial Data, Crypto Vaults |
 | planet, `IH_Planets` | building |
 | `colonists` | scammers |

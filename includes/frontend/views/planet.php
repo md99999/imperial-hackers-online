@@ -26,7 +26,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <?php if (IH_Game::is_core($p->sector_id)) : ?>
             <p class="ih-dim">BuildingSeeds may not be used in the Imperial Core.</p>
         <?php else : ?>
-            <p>Your ledger holds <?php echo (int) $p->worldseeds; ?> BuildingSeed(s). Use one to raise a new building in this subnet.</p>
+            <p>Your Room holds <?php echo (int) $p->worldseeds; ?> BuildingSeed(s). Use one to raise a new building in this subnet.</p>
             <?php echo IH_UI::form_open('launch_worldseed', 'ih-inline'); ?>
                 <label>Building name <input type="text" name="name" maxlength="100" required></label>
                 <button type="submit" class="ih-btn" data-confirm="Use a BuildingSeed here?">Raise building</button>
@@ -97,15 +97,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     $afford = (int) floor((int) $p->credits / max(1, $price)); ?>
     <div class="ih-panel">
         <h2>Aurelia Prime, the Crown building</h2>
-        <p>Headquarters of the Imperium Hackers Group. The lobby is full of scammers looking for work, and your ledger is kept
+        <p>Headquarters of the Imperium Hackers Group. The lobby is full of scammers looking for work, and your Room is kept
             in the basement: every security force, honeypot, scammer and BuildingSeed you have not placed waits here.</p>
         <table class="ih-table ih-kv">
-            <tr><th>Scammers in your ledger</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
-            <tr><th>Security forces in your ledger</th><td><?php echo IH_Game::fmt($p->fighters); ?></td></tr>
-            <tr><th>Honeypots in your ledger</th><td><?php echo IH_Game::fmt($p->shield_points); ?></td></tr>
-            <tr><th>BuildingSeeds in your ledger</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
+            <tr><th>Scammers in your Room</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
+            <tr><th>Security forces in your Room</th><td><?php echo IH_Game::fmt($p->fighters); ?></td></tr>
+            <tr><th>Honeypots in your Room</th><td><?php echo IH_Game::fmt($p->shield_points); ?></td></tr>
+            <tr><th>BuildingSeeds in your Room</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
-        <p>Scammers sign on for <?php echo $price; ?> credits each and go straight into your ledger.</p>
+        <p>Scammers sign on for <?php echo $price; ?> credits each and go straight into your Room.</p>
         <?php if ($afford > 0) : ?>
             <?php echo IH_UI::form_open('buy_colonists', 'ih-inline'); ?>
                 <input type="number" name="qty" min="1" max="<?php echo $afford; ?>" value="<?php echo min($afford, 1000); ?>" class="ih-num" aria-label="Scammers">
@@ -155,11 +155,11 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <?php if ($friendly) : ?>
     <div class="ih-panel">
         <h3>Leave and Take</h3>
-        <p class="ih-small ih-dim"><strong>Leave</strong> moves scammers, security forces or honeypots from your ledger into this
-            building. <strong>Take</strong> moves them back to your ledger, where they wait at Aurelia Prime.</p>
+        <p class="ih-small ih-dim"><strong>Leave</strong> moves scammers, security forces or honeypots from your Room into this
+            building. <strong>Take</strong> moves them back to your Room, where they wait at Aurelia Prime.</p>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Item</th><th>In building</th><th>In ledger</th><th>Take</th><th>Leave</th></tr></thead>
+            <thead><tr><th>Item</th><th>In building</th><th>In your Room</th><th>Take</th><th>Leave</th></tr></thead>
             <tbody>
             <?php foreach (IH_Planets::TRANSFERABLE as $what) : ?>
                 <tr>

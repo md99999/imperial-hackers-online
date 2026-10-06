@@ -20,7 +20,19 @@ class IH_Ports {
     const SHIPYARD = 9;
     const MAX_WORLDSEEDS_CARRIED = 5;
 
-    /** A single trade worth at least this many credits is reported in the Gazette. */
+    /**
+     * Hacking tools, rolled each time a hacker connects to a system with data to take. The tool
+     * sets how much of the computer's storage can be filled on that connection. The System
+     * Scanner turns up most often; the RE Shell, which takes the most, is the hard one to land.
+     * weight = relative chance, share = fraction of storage that can be filled, exp = bonus experience.
+     */
+    const TOOLS = [
+        1 => ['name' => 'System Scanner',  'weight' => 65, 'share' => 0.5,  'exp' => 0],
+        2 => ['name' => 'MD Exploit Tool', 'weight' => 28, 'share' => 0.75, 'exp' => 1],
+        3 => ['name' => 'RE Shell',        'weight' => 7,  'share' => 1.0,  'exp' => 3],
+    ];
+
+    /** A single trade worth at least this many credits is reported in the news. */
     const NEWSWORTHY_TRADE = 10000;
 
     public static function class_code($class) {
@@ -119,9 +131,38 @@ class IH_Ports {
         if (!$port) throw new IH_Game_Exception('There is no system in this subnet.');
         if ((int) $p->docked_port_id === (int) $port->id) return $port;
         IH_Player::spend_turns($p, (int) IH_Settings::get('dock_turn_cost'));
-        IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0]);
+        $tool = self::sells_data($port) ? self::roll_tool() : 0;
+        $left = $tool ? (int) floor((int) $p->cargo_holds * self::TOOLS[$tool]['share']) : 0;
+        IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0, 'hack_tool' => $tool, 'hack_left' => $left]);
+        if ($tool && self::TOOLS[$tool]['exp']) IH_Player::add($p, ['experience' => self::TOOLS[$tool]['exp']]);
         $p->raid_messages = IH_Combat::raid($p);
         return $port;
+    }
+
+    /** True when the system sells at least one data class, so there is something to hack. */
+    public static function sells_data($port) {
+        foreach (self::goods($port) as $key) {
+            if (self::mode($port, $key) === 'selling') return true;
+        }
+        return false;
+    }
+
+    private static function roll_tool() {
+        $roll = mt_rand(1, array_sum(array_column(self::TOOLS, 'weight')));
+        foreach (self::TOOLS as $id => $tool) {
+            if (($roll -= $tool['weight']) <= 0) return $id;
+        }
+        return 1;
+    }
+
+    /** "You connected to X and used the System Scanner: ..." for the connection just made. */
+    public static function tool_message($p, $port) {
+        $tool = (int) $p->hack_tool;
+        if (!$tool || !isset(self::TOOLS[$tool])) return sprintf('Connected to %s.', $port->port_name);
+        $t = self::TOOLS[$tool];
+        return sprintf('You connected to %s and used the %s: you can take up to %s datacrons of data on this connection.%s',
+            $port->port_name, $t['name'], IH_Game::fmt($p->hack_left),
+            $t['exp'] ? sprintf(' (+%d experience)', $t['exp']) : '');
     }
 
     public static function require_docked($p) {
@@ -152,7 +193,13 @@ class IH_Ports {
 
         if ($mode === 'selling') {
             if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s units of %s to hack.', IH_Game::fmt($stock), $label));
-            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d units of free memory.', IH_Player::holds_free($p)));
+            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
+            if ($qty > (int) $p->hack_left) {
+                $tool = self::TOOLS[(int) $p->hack_tool]['name'] ?? 'your tool';
+                throw new IH_Game_Exception((int) $p->hack_left > 0
+                    ? sprintf('Your %s can only take %s more datacrons on this connection.', $tool, IH_Game::fmt($p->hack_left))
+                    : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', $tool));
+            }
         } else {
             if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d units of %s.', $p->$commodity, $label));
             if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more units of %s.', IH_Game::fmt($stock), $label));
@@ -174,7 +221,7 @@ class IH_Ports {
                 $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET $col = $col + %d WHERE id = %d", $qty, $port->id));
                 throw $e;
             }
-            IH_Player::add($p, [$commodity => $qty, 'experience' => 1 + $exp]);
+            IH_Player::add($p, [$commodity => $qty, 'hack_left' => -$qty, 'experience' => 1 + $exp]);
             $msg = sprintf('You hacked %s units of %s at %s cr each, spending %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         } else {
             // Selling is what climbs the ranks, so a sale is worth more experience than a hack.
@@ -239,15 +286,15 @@ class IH_Ports {
         ), 'warning');
     }
 
-    /** Price of buying $n more memory when the computer already has $current. Each unit costs a little more. */
+    /** Price of buying $n more storage when the computer already has $current. Each unit costs a little more. */
     public static function hold_cost($current, $n) {
         $base = (int) IH_Settings::get('price_hold_base');
         return (int) ($n * $base + 5 * ($n * $current + $n * ($n - 1) / 2));
     }
 
     /**
-     * What the shops sell. Memory goes into the computer, up to its type's limit; security forces,
-     * honeypots and BuildingSeeds go into the ledger.
+     * What the shops sell. Storage goes into the computer, up to its type's limit; security forces,
+     * honeypots and BuildingSeeds go into the Room.
      *
      * @return array item => [label, unit price or null, max purchasable]
      */
@@ -256,7 +303,7 @@ class IH_Ports {
         $ship = IH_Player::ship($p);
         $afford = function ($price) use ($p) { return max(0, (int) floor((int) $p->credits / max(1, (int) $price))); };
         $items = [
-            'holds'    => ['Memory', null, max(0, $ship['max_holds'] - $p->cargo_holds)],
+            'holds'    => ['Storage', null, max(0, $ship['max_holds'] - $p->cargo_holds)],
             'fighters' => ['Security forces', $s['price_fighter'], $afford($s['price_fighter'])],
             'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
@@ -274,14 +321,14 @@ class IH_Ports {
         $qty = (int) $qty;
         list($label, $unit, $max) = $catalog[$item];
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more memory.', IH_Game::fmt($max)));
-        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your ledger can only hold %s more BuildingSeeds.', IH_Game::fmt($max)));
+        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', IH_Game::fmt($max)));
+        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more BuildingSeeds.', IH_Game::fmt($max)));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);
         $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds'][$item];
         IH_Player::add($p, [$col => $qty]);
-        $where = $item === 'holds' ? 'installed in your computer' : 'added to your ledger';
+        $where = $item === 'holds' ? 'installed in your computer' : 'added to your Room';
         return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), $item === 'worldseed' ? $label : strtolower($label), IH_Game::fmt($cost), $where);
     }
 
@@ -301,8 +348,8 @@ class IH_Ports {
         $cost = max(0, $new['price'] - self::trade_in_value($p));
         IH_Player::spend_credits($p, $cost);
 
-        // Memory carries over up to the new model's limit. Data that will not fit is wiped, the
-        // lowest class first; the ledger is untouched, as it never lived in the old machine.
+        // Storage carries over up to the new model's limit. Data that will not fit is wiped, the
+        // lowest class first; the Room is untouched, as it never lived in the old machine.
         $holds = max($new['base_holds'], min((int) $p->cargo_holds, $new['max_holds']));
         $data = [];
         foreach (array_keys(IH_Game::COMMODITIES) as $k) $data[$k] = (int) $p->$k;

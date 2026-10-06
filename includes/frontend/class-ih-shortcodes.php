@@ -65,7 +65,7 @@ class IH_Shortcodes {
                 include IH_PATH . 'includes/frontend/views/' . ($key === 'dashboard' ? '_welcome' : $key) . '.php';
                 echo IH_UI::footer_bar(null);
             } else {
-                echo '<div class="ih-panel"><p>Hackers must sign in to jack in.</p><p><a class="ih-btn" href="' . esc_url(wp_login_url(get_permalink())) . '">Sign in</a>';
+                echo '<div class="ih-panel"><p>Hackers must sign in to play.</p><p><a class="ih-btn" href="' . esc_url(wp_login_url(get_permalink())) . '">Sign in</a>';
                 if (get_option('users_can_register')) echo ' <a class="ih-btn ih-btn-alt" href="' . esc_url(wp_registration_url()) . '">Create an account</a>';
                 echo ' <a class="ih-btn ih-btn-alt" href="' . esc_url(IH_UI::url('dashboard')) . '">How to play</a></p></div>';
             }
