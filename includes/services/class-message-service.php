@@ -5,6 +5,8 @@ if (!defined('ABSPATH')) exit;
  * Private encrypted messages between hackers, plus system notices (sender 0).
  */
 class IH_Messages {
+    /** The longest message body accepted; the compose box enforces the same limit. */
+    const MAX_LENGTH = 5000;
 
     public static function send($p, $recipient_id, $subject, $text) {
         global $wpdb;
@@ -14,6 +16,7 @@ class IH_Messages {
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
         $wpdb->insert(IH_DB::t('messages'), [
             'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
             'subject' => substr($subject !== '' ? $subject : '(no subject)', 0, 120),
@@ -51,7 +54,8 @@ class IH_Messages {
 
     public static function delete($p, $message_id) {
         global $wpdb;
-        $wpdb->delete(IH_DB::t('messages'), ['id' => (int) $message_id, 'recipient_player_id' => $p->id]);
+        $deleted = $wpdb->delete(IH_DB::t('messages'), ['id' => (int) $message_id, 'recipient_player_id' => $p->id]);
+        if (!$deleted) throw new IH_Game_Exception('That message is not in your inbox.');
         return 'Message deleted.';
     }
 

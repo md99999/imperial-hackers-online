@@ -330,6 +330,7 @@ class IH_Ports {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', IH_Game::fmt($max)));
         if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more BuildingSeeds.', IH_Game::fmt($max)));
+        if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', IH_Game::fmt($max), strtolower($label)));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);

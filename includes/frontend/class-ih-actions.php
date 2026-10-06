@@ -13,7 +13,7 @@ class IH_Actions {
         // Where to go afterwards for actions that keep the player on the same page: the page the
         // form was submitted from. wp_get_referer() is no help here, as it returns false when the
         // referring page is the same URL as the request, which these self-posting forms always are.
-        $return = isset($_POST['ih_return']) ? wp_unslash($_POST['ih_return']) : '';
+        $return = isset($_POST['ih_return']) && is_string($_POST['ih_return']) ? wp_unslash($_POST['ih_return']) : '';
         $redirect = $return
             ? wp_validate_redirect($return, IH_UI::url('dashboard'))
             : (wp_get_raw_referer() ?: IH_UI::url('dashboard'));
@@ -49,9 +49,18 @@ class IH_Actions {
         return wp_unslash((string) $_POST[$name]);
     }
 
+    /**
+     * A posted whole number, clamped to what the game's database columns hold. Without the clamp a
+     * quantity of 99999999999999999999 becomes PHP_INT_MAX, and arithmetic on it overflows.
+     */
     private static function int($name) {
-        return (int) self::field($name, 0);
+        $raw = self::field($name, 0);
+        if (!is_numeric($raw)) return 0;
+        return (int) max(-self::MAX_INT, min(self::MAX_INT, (float) $raw));
     }
+
+    /** The largest value a signed 32-bit INT column holds. */
+    const MAX_INT = 2147483647;
 
     private static function text($name) {
         return sanitize_text_field(self::field($name));

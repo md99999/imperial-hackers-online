@@ -71,15 +71,22 @@ and editor leftovers, and an `index.php` in every directory so nothing can be li
 
 ## What has been tested
 
-Imperial Hackers Online shares its engine, and this input handling, with Imperial Barons Online.
-That game was probed by pushing cross-site-scripting, SQL injection, path traversal, null-byte and
-template-injection payloads through every stored text field and query parameter, forging POSTs
-with missing or wrong nonces, attacking across boundaries, and requesting the plugin's own files
-over HTTP. **Those checks have not yet been repeated for Imperial Hackers Online**, whose new code
-(the Room, raids, building earnings and the reworked pages) has been reviewed and played through
-but not probed the same way. Treat this version as less tested than Imperial Barons Online until it has.
+Version 0.1.0 was probed on a local WordPress through the game's own form handler. The probes
+included oversized and negative quantities, column names and SQL fragments posted in place of a data
+class or item, path fragments such as `../../wp-config`, arrays posted where strings are expected,
+script and HTML payloads in hacker, computer and message fields, oversized message bodies, and
+attacks, recalls, vault withdrawals and message deletions aimed at things the hacker does not own.
+Each page was then rendered to confirm no payload came back unescaped.
 
-This is a hobby project, not an audited product. Please report anything you find.
+That probing found and fixed one serious bug: a huge purchase quantity overflowed the price
+arithmetic, so security forces and scammers could be bought for nothing. Posted numbers are now
+clamped to what the database holds, every shop purchase is capped at what the hacker can afford,
+and an unpayable price is refused. It also fixed three smaller gaps: an array posted as the return
+address caused a server error, message bodies had no server-side length limit, and deleting a
+message that was not yours reported success (it never deleted anything).
+
+This is a hobby project, not an audited product, and a clean run of these checks is evidence rather
+than proof. Please still report anything you find.
 
 ## In scope
 

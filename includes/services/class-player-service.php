@@ -126,8 +126,15 @@ class IH_Player {
         }
     }
 
-    /** Atomically deducts credits or throws. */
+    /**
+     * Atomically deducts credits or throws. A price is quantity times unit cost, so a huge quantity
+     * can push it past what an integer holds; casting that float back to int would wrap it to
+     * zero or below and make the purchase free. Anything that large is refused outright.
+     */
     public static function spend_credits($p, $amount) {
+        if (!is_numeric($amount) || !is_finite((float) $amount) || (float) $amount >= PHP_INT_MAX) {
+            throw new IH_Game_Exception('That costs more credits than exist on Cryptara Prime.');
+        }
         $amount = (int) ceil($amount);
         if ($amount <= 0) return;
         global $wpdb;

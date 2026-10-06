@@ -253,6 +253,8 @@ class IH_Planets {
         }
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
+        $afford = (int) floor((int) $p->credits / max(1, (int) IH_Settings::get('price_colonist')));
+        if ($qty > $afford) throw new IH_Game_Exception(sprintf('You can afford %s scammers.', IH_Game::fmt($afford)));
         $cost = $qty * (int) IH_Settings::get('price_colonist');
         IH_Player::spend_credits($p, $cost);
         IH_Player::add($p, ['colonists' => $qty]);
