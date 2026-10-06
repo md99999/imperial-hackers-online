@@ -45,7 +45,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             $move_cost = (int) IH_Settings::get('move_turn_cost'); ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Vault</th><th>Bastion</th><th></th></tr></thead>
+                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($mine as $pl) :
                     $here = (int) $pl->sector_id === (int) $p->sector_id;
@@ -127,7 +127,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             <tr><th>Owner</th><td><?php echo esc_html(IH_Planets::owner_label($planet)); ?></td></tr>
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($planet->colonists); ?> / <?php echo IH_Game::fmt($def['max_colonists']); ?></td></tr>
             <tr><th>Defences</th><td><?php echo IH_Game::fmt($planet->fighters); ?> security forces, <?php echo IH_Game::fmt($planet->shield_points); ?> honeypots</td></tr>
-            <tr><th>Bastion</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
+            <tr><th>Security Stack</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
             <?php if ($friendly) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
             <tr><th>Data stored here</th><td><?php printf('%s Private Data, %s Consortium Secrets, %s Imperial Data (datacrons)',
                     IH_Game::fmt($planet->ore), IH_Game::fmt($planet->organics), IH_Game::fmt($planet->equipment)); ?></td></tr>
@@ -135,7 +135,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                     IH_Game::fmt(round($rates['credits'])), IH_Game::fmt(round($rates['ore'], 1)), IH_Game::fmt(round($rates['organics'], 1)),
                     IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1))); ?>
                 <?php if ($level) : ?>
-                    <span class="ih-good ih-small">includes +<?php echo 10 * $level; ?>% from the bastion</span>
+                    <span class="ih-good ih-small">includes +<?php echo 10 * $level; ?>% from the Security Stack</span>
                 <?php endif; ?>
                 <span class="ih-dim ih-small">(base rate for a <?php echo esc_html($def['name']); ?>:
                     <?php echo IH_Game::fmt($def['credits']); ?> credits, <?php echo (int) $def['ore']; ?>/<?php echo (int) $def['organics']; ?>/<?php echo (int) $def['equipment']; ?> data,
@@ -198,14 +198,14 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
 
     <div class="ih-grid">
         <div class="ih-panel">
-            <h3>Bastion</h3>
+            <h3>Security Stack</h3>
             <?php if ($next) : ?>
                 <p>Next: <strong>Level <?php echo $level + 1; ?> - <?php echo esc_html($next['name']); ?></strong></p>
                 <p class="ih-small">Costs <?php echo IH_Game::fmt($next['credits']); ?> credits from you, and needs
                     <?php echo IH_Game::fmt($next['colonists']); ?> scammers in the building to build it.</p>
                 <?php echo IH_UI::button('build_bastion', 'Build'); ?>
             <?php else : ?>
-                <p>The bastion is fully built.</p>
+                <p>The Security Stack is fully built.</p>
             <?php endif; ?>
             <p class="ih-small ih-dim">Level 1 adds a vault you can deposit credits in. Each level makes the building's security
                 forces fight harder and raises scammer earnings by 10%. Level 3+ adds a counter-hack turret that strikes hostile
@@ -228,7 +228,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                     <button type="submit" class="ih-btn">Deposit</button>
                 </form>
             <?php elseif (!$level) : ?>
-                <p class="ih-dim ih-small">Build a level 1 bastion to deposit your own credits here.</p>
+                <p class="ih-dim ih-small">Build Security Stack level 1 to deposit your own credits here.</p>
             <?php endif; ?>
             <?php if ((int) $planet->owner_player_id === (int) $p->id) : ?>
                 <h3>Rename</h3>

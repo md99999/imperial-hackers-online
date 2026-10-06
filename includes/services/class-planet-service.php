@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 /**
  * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the Room
- * is kept), BuildingSeed-raised and pre-placed buildings, scammer earnings and bastions.
+ * is kept), BuildingSeed-raised and pre-placed buildings, scammer earnings and Security Stack levels.
  *
  * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
  * never ride in a computer's storage. Bought or recruited, they sit in the hacker's Room until
@@ -23,7 +23,7 @@ class IH_Planets {
      * vault; datacrons of the three data classes from their exploits (ore = Private Data, organics =
      * Consortium Secrets, equipment = Imperial Data), stored in the building until you Take them,
      * as Barons planets stockpiled goods; and security forces recruited into its defences. What a building actually makes is this
-     * scaled by output_multiplier(): the site's Building output setting, plus 10% a bastion level.
+     * scaled by output_multiplier(): the site's Building output setting, plus 10% a Security Stack level.
      */
     const CLASSES = [
         'T' => ['name' => 'Tenement Block', 'credits' => 500, 'ore' => 20, 'organics' => 10, 'equipment' => 5,  'fighters' => 10, 'max_colonists' => 30000],
@@ -36,7 +36,7 @@ class IH_Planets {
         'C' => ['name' => 'Crown Building', 'credits' => 0,   'ore' => 0,  'organics' => 0,  'equipment' => 0,  'fighters' => 0,  'max_colonists' => 0],
     ];
 
-    /** Cost of building each bastion level: credits from the hacker, and enough scammers in the building to build it. */
+    /** Cost of building each Security Stack level: credits from the hacker, and enough scammers in the building to build it. */
     const BASTION = [
         1 => ['name' => 'Firewall & Vault',      'credits' => 5000,   'colonists' => 100],
         2 => ['name' => 'Ops Room',              'credits' => 15000,  'colonists' => 300],
@@ -50,7 +50,7 @@ class IH_Planets {
         return isset(self::CLASSES[$class]) ? self::CLASSES[$class]['name'] : 'Unknown';
     }
 
-    /** Security forces defending a building fight at better odds for each bastion level. */
+    /** Security forces defending a building fight at better odds for each Security Stack level. */
     public static function defense_odds($planet) {
         return 1 + 0.25 * (int) $planet->bastion_level;
     }
@@ -188,7 +188,7 @@ class IH_Planets {
         global $wpdb;
         $planet = self::require_friendly($p);
         $next = (int) $planet->bastion_level + 1;
-        if (!isset(self::BASTION[$next])) throw new IH_Game_Exception('The bastion is already at its maximum level.');
+        if (!isset(self::BASTION[$next])) throw new IH_Game_Exception('The Security Stack is already at its maximum level.');
         $req = self::BASTION[$next];
         if ((int) $planet->colonists < $req['colonists']) {
             throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', $next, IH_Game::fmt($req['colonists']), IH_Game::fmt($planet->colonists)));
@@ -196,14 +196,14 @@ class IH_Planets {
         IH_Player::spend_credits($p, $req['credits']);
         $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_level = %d WHERE id = %d', $next, $planet->id));
         IH_Player::add($p, ['experience' => 10 * $next]);
-        IH_Log::news('bastion', sprintf('%s completed a level %d bastion (%s) at %s in subnet %s.',
+        IH_Log::news('bastion', sprintf('%s completed Security Stack level %d (%s) at %s in subnet %s.',
             $p->alias_name, $next, $req['name'], $planet->planet_name, IH_Game::subnet($planet->sector_id)));
-        return sprintf('Your scammers finish the job: %s now has a level %d bastion (%s).', $planet->planet_name, $next, $req['name']);
+        return sprintf('Your scammers finish the job: %s now has Security Stack level %d (%s).', $planet->planet_name, $next, $req['name']);
     }
 
     /**
      * $dir is 'deposit' or 'withdraw'. Scammer earnings land in the vault on their own, so
-     * withdrawing is always open to the owner; depositing your own credits needs a bastion.
+     * withdrawing is always open to the owner; depositing your own credits needs a Security Stack.
      */
     public static function vault($p, $dir, $amount) {
         global $wpdb;
@@ -212,7 +212,7 @@ class IH_Planets {
         if ($amount <= 0) throw new IH_Game_Exception('Enter an amount greater than zero.');
         $t = IH_DB::t('planets');
         if ($dir === 'deposit') {
-            if ((int) $planet->bastion_level < 1) throw new IH_Game_Exception('Build a level 1 bastion (Firewall & Vault) before you deposit credits here.');
+            if ((int) $planet->bastion_level < 1) throw new IH_Game_Exception('Build Security Stack level 1 (Firewall & Vault) before you deposit credits here.');
             IH_Player::spend_credits($p, $amount);
             $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault + %d WHERE id = %d", $amount, $planet->id));
             return sprintf('Deposited %s credits in the vault.', IH_Game::fmt($amount));
@@ -275,7 +275,7 @@ class IH_Planets {
 
     /**
      * How much a building makes against the base rates: the site's Building output setting (300% by
-     * default), and a further 10% for each level of bastion, which gives fortifying a building a
+     * default), and a further 10% for each Security Stack level, which gives fortifying a building a
      * return beyond defending it.
      */
     public static function output_multiplier($planet) {

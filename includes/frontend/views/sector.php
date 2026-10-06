@@ -113,7 +113,7 @@ list($usable) = IH_Player::defense($p);
                     <span class="ih-dim">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span><br>
                     <span class="ih-small">Owner: <?php echo esc_html(IH_Planets::owner_label($pl)); ?>
                         <?php if ($hostile) : ?> &middot; <span class="ih-bad"><?php echo IH_Game::fmt($pl->fighters); ?> security forces</span><?php endif; ?>
-                        <?php if ((int) $pl->bastion_level) : ?> &middot; Bastion L<?php echo (int) $pl->bastion_level; ?><?php endif; ?>
+                        <?php if ((int) $pl->bastion_level) : ?> &middot; Security Stack L<?php echo (int) $pl->bastion_level; ?><?php endif; ?>
                     </span>
                 </div>
                 <div>

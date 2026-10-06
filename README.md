@@ -77,7 +77,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
 - **Explore the Cryptara Prime net:** chart subnets, systems and routes to find the most valuable
   data and the best places to sell it.
 - **Build a hacked empire:** claim or seed buildings, staff them with scammers who earn credits,
-  and fortify them with bastions, security forces and honeypots.
+  and fortify them with a Security Stack, security forces and honeypots.
 - **Command the routes:** deploy security forces to hold territory, and defeat blue team defences,
   Federal Security Forces raids and rival hackers.
 
@@ -405,7 +405,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 
 - **Turns.** Only three actions cost turns: following a route to another subnet (1 a hop),
   connecting to a system (1, charged once, after which spending, selling and haggling are free until
-  you leave) and attacking (1). Entering buildings, Leave and Take, bastions, BuildingSeeds, the
+  you leave) and attacking (1). Entering buildings, Leave and Take, Security Stack levels, BuildingSeeds, the
   Scanner, the Map and messages are all free. Turns reset at midnight (site time) and do not carry
   over; every game page shows a bar with the turns you have left.
 - **Data classes.** Data is the commerce, and it takes up storage. From lowest to highest value:
@@ -451,8 +451,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   (stored in the building until you Take them into storage, as Barons planets stockpiled goods),
   and recruit security forces; a crew grows 5% a day up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
-  output** setting, 300% by default, plus 10% for every bastion level. Your scammers build bastions
-  (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
+  output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
+  **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
   level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
 - **Colonial Defenders detection.** Outside the Imperial Core, a blue team defensive tool (an
   Intrusion Detection Sentinel, a Packet Sniffer, a Canary Token and others) can spot you on any

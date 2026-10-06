@@ -6,7 +6,7 @@ All tables use the site's table prefix (shown here as `wp_`). The schema lives i
 | wp_ih_sectors | subnets: id, map x/y, zone name (`nebula`), Imperial Core flag (`is_core`), banner |
 | wp_ih_warps | directed routes (from_sector, to_sector) |
 | wp_ih_ports | one system per subnet: class 0-9, per-data-class quantity and maximum, Crypto Vaults (`spec_*`) |
-| wp_ih_planets | buildings: type, owner, scammers, security forces, honeypots, bastion level, vault |
+| wp_ih_planets | buildings: type, owner, scammers, security forces, honeypots, Security Stack level, vault |
 | wp_ih_messages | private messages between hackers, and system notices |
 | wp_ih_fleets | deployed security forces: hacker-owned, or blue teams (owner 0) |
 | wp_ih_explored | which subnets each hacker has charted or visited (drives the map and scanner) |

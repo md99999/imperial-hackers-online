@@ -26,7 +26,7 @@ $fields = [
         'price_hold_base' => ['Storage base price', 'Each additional datacron costs 5 credits more than the last.'],
         'price_worldseed' => ['BuildingSeed price', ''],
         'price_colonist' => ['Scammer signing fee', ''],
-        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 300 the default; each bastion level adds a further 10%.'],
+        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 300 the default; each Security Stack level adds a further 10%.'],
         'price_nebula_chart' => ['Network chart price', 'Charts every subnet in one zone of the net.'],
     ],
     'Exploration' => [

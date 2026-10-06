@@ -5,7 +5,7 @@ $planets = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' ORDER B
 ?>
 <p>Owned buildings are listed first (up to 500).</p>
 <table class="widefat striped">
-    <thead><tr><th>Subnet</th><th>Name</th><th>Type</th><th>Owner</th><th>Scammers</th><th>Data (1/2/3)</th><th>Security forces</th><th>Honeypots</th><th>Bastion</th><th>Vault</th></tr></thead>
+    <thead><tr><th>Subnet</th><th>Name</th><th>Type</th><th>Owner</th><th>Scammers</th><th>Data (1/2/3)</th><th>Security forces</th><th>Honeypots</th><th>Security Stack</th><th>Vault</th></tr></thead>
     <tbody>
     <?php foreach ($planets as $pl) : ?>
         <tr>
