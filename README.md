@@ -99,9 +99,8 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
 
 ## Installation
 
-> Standing up a whole board rather than adding one game to an existing site? The Imperial Barons
-> Online repository's *Setting up WordPress for a BBS Experience* guide covers it end to end, and
-> applies to this game unchanged.
+> Standing up a whole board rather than adding one game to an existing site?
+> [Setting up WordPress for a BBS Experience](docs/setup-bbs-on-wordpress.md) covers it end to end.
 
 1. **Install the plugin.** Copy the `imperial-hackers-online` folder into your site's
    `wp-content/plugins/` directory, or zip the folder and upload it under
