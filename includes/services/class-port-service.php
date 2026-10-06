@@ -77,19 +77,27 @@ class IH_Ports {
         $goods = IH_Game::commodities();
         $special = self::specialty($port);
         if ($special) $goods[] = $special;
-        return $goods;
+        // Leave out what the system does not deal in at all, such as the classes a DataHouse lacks.
+        return array_values(array_filter($goods, function ($key) use ($port) { return self::mode($port, $key) !== null; }));
     }
 
-    /** @return 'selling'|'buying'|null from the port's perspective */
+    /**
+     * @return 'selling'|'buying'|null from the system's perspective. A DataHouse never buys: data
+     * there is only ever available to take, and its B letters mean "not dealt in here". Buying and
+     * selling data happen only at Syndicates.
+     */
     public static function mode($port, $commodity) {
         if (!self::is_trading_port($port)) return null;
         if (IH_Game::is_specialist($commodity)) {
             if (self::specialty($port) !== $commodity) return null;
-            return $port->spec_mode === 'S' ? 'selling' : 'buying';
+            $mode = $port->spec_mode === 'S' ? 'selling' : 'buying';
+        } else {
+            $idx = array_search($commodity, IH_Game::commodities(), true);
+            if ($idx === false) return null;
+            $mode = self::CLASSES[(int) $port->port_class][$idx] === 'S' ? 'selling' : 'buying';
         }
-        $idx = array_search($commodity, IH_Game::commodities(), true);
-        if ($idx === false) return null;
-        return self::CLASSES[(int) $port->port_class][$idx] === 'S' ? 'selling' : 'buying';
+        if ($mode === 'buying' && self::kind($port) === 'DataHouse') return null;
+        return $mode;
     }
 
     /** Column prefix: the staple's own prefix, or 'spec' for the port's specialist good. */

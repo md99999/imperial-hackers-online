@@ -93,7 +93,7 @@ list($usable) = IH_Player::defense($p);
         <?php if ($port) : ?>
             <p><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?> <?php echo IH_UI::kind_badge($port); ?></p>
             <?php if ((int) $p->docked_port_id === (int) $port->id) : ?>
-                <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('port')); ?>">Trade</a>
+                <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('port')); ?>">Visit</a>
             <?php else : ?>
                 <?php echo IH_UI::button('dock', 'Connect (' . $dock_cost . ' turn)'); ?>
             <?php endif; ?>

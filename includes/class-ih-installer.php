@@ -32,6 +32,8 @@ class IH_Installer {
             $sql
         );
         dbDelta($sql);
+        // DataHouses (classes 4-7) never buy, so any Crypto Vaults they deal in are available, not wanted.
+        $wpdb->query('UPDATE ' . IH_DB::t('ports') . " SET spec_mode = 'S' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> ''");
         update_option('ih_db_version', IH_DB_VERSION);
     }
 

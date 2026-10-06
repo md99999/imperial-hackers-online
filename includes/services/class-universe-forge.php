@@ -363,7 +363,8 @@ class IH_Universe_Forge {
                 $spec_max = mt_rand(8, 40) * 10;
                 $row = array_merge($row, [
                     $specialists[array_rand($specialists)],
-                    mt_rand(0, 1) ? 'S' : 'B',
+                    // A DataHouse only ever has Crypto Vaults available; only Syndicates buy them.
+                    IH_Ports::kind($class) === 'DataHouse' || mt_rand(0, 1) ? 'S' : 'B',
                     (int) ($spec_max * mt_rand(40, 100) / 100),
                     $spec_max,
                 ]);

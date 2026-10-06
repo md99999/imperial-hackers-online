@@ -307,7 +307,13 @@ class IH_UI {
     public static function pattern($port) {
         if (!IH_Ports::is_trading_port($port)) return self::port_badge($port);
         $out = '';
+        $datahouse = IH_Ports::kind($port) === 'DataHouse';
         foreach (str_split(IH_Ports::CLASSES[(int) $port->port_class]) as $ch) {
+            if ($ch === 'B' && $datahouse) {
+                // A DataHouse buys nothing: a class it does not have is shown as a dash.
+                $out .= '<span class="ih-dim" title="Not available here">-</span>';
+                continue;
+            }
             $out .= '<span class="' . ($ch === 'B' ? 'ih-buy' : 'ih-sell') . '">' . $ch . '</span>';
         }
         return '<span class="ih-port-code">' . $out . '</span>' . self::specialist_chip($port);

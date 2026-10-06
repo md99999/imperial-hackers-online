@@ -429,7 +429,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   random cyber-security in-joke for a name. Prices follow stock, several Syndicates may compete for
   the same data, and systems restock every hour.
 - **DataHouses do not trade.** A DataHouse's S classes are **Available**: data waiting to be
-  stolen. You **Take** it for a fixed **cost effort** in credits, with no haggling, as much as your
+  stolen. It never buys anything, so the classes it does not have show as a dash (`SS-`).
+  Buying and selling data happen only at Syndicates. You **Take** it for a fixed **cost effort** in credits, with no haggling, as much as your
   hacking tool allows. Syndicates are the real market, where data is bought, sold and haggled over.
 - **Haggling.** Only Syndicates haggle. Offer a better price than the system lists. The sysop may accept (bonus
   experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
