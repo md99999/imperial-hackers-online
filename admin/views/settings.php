@@ -11,6 +11,7 @@ $fields = [
         'move_turn_cost' => ['Route to an adjacent subnet', ''],
         'dock_turn_cost' => ['Connect to a system', 'Trading while connected is free.'],
         'attack_turn_cost' => ['Attack', ''],
+        'loot_percent' => ['Loot when you take down a hacker (%)', 'Share of the loser\'s credits on hand and of the data in their storage that the winner takes. Storage limits how much data fits. 0 turns looting off.'],
     ],
     'New hackers' => [
         'starting_credits' => ['Starting credits', ''],
@@ -37,7 +38,7 @@ $fields = [
         'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid. 100 is the default.'],
     ],
     'Colonial Defenders detection' => [
-        'detect_chance' => ['Detection chance %', 'Chance that a blue team defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost and you pay a fine. 0 turns detection off.'],
+        'detect_chance' => ['Detection chance %', 'Chance that a Colonial Defenders defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost and you pay a fine. 0 turns detection off.'],
         'detect_penalty_percent' => ['Fine (% of credits on hand)', 'What a detection costs, at least 25 credits.'],
     ],
     'Network' => [

@@ -80,8 +80,11 @@ class IH_Combat {
                 'experience' => 50 + (int) ($target->experience / 20),
                 'alignment' => (int) $target->alignment >= 0 ? -25 : 25,
             ]);
-            IH_Player::destroy($target, sprintf('Taken down by %s in subnet %s.', $p->alias_name, IH_Game::subnet($p->sector_id)));
-            return $summary . sprintf(' %s\'s computer crashes for good. Blue screen!', $target->alias_name);
+            $loot = self::loot($p, $target);
+            IH_Player::destroy($target, sprintf('Taken down by %s in subnet %s.%s', $p->alias_name, IH_Game::subnet($p->sector_id),
+                $loot ? ' They took ' . $loot . '.' : ''));
+            return $summary . sprintf(' %s\'s computer crashes for good. Blue screen!', $target->alias_name)
+                . ($loot ? ' You loot ' . $loot . '.' : '');
         }
         IH_Log::news('combat', sprintf('%s %s attacked %s in subnet %s; both computers survived the exchange.',
             IH_Game::rank_title($p->experience), $p->alias_name, $target->alias_name, IH_Game::subnet($p->sector_id)));
@@ -90,6 +93,40 @@ class IH_Combat {
             $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
         ));
         return $summary . ' Their computer survived.';
+    }
+
+    /**
+     * Going further than Barons: the winner of a hacker-against-hacker fight takes a share of the
+     * loser's credits on hand and of the data in their storage, as far as the winner's free storage
+     * allows. Credits in vaults are out of reach. Called before the loser's computer is destroyed.
+     *
+     * @return string what was taken, for the messages, or '' for nothing
+     */
+    private static function loot($p, $target) {
+        $pct = max(0, min(100, (int) IH_Settings::get('loot_percent'))) / 100;
+        if ($pct <= 0) return '';
+        $taken = [];
+        $credits = (int) floor((int) $target->credits * $pct);
+        $deltas_p = [];
+        $deltas_t = [];
+        if ($credits > 0) {
+            $deltas_p['credits'] = $credits;
+            $deltas_t['credits'] = -$credits;
+            $taken[] = IH_Game::fmt($credits) . ' credits';
+        }
+        $room = IH_Player::holds_free($p);
+        foreach (array_keys(IH_Game::COMMODITIES) as $key) {
+            $n = min($room, (int) floor((int) $target->$key * $pct));
+            if ($n < 1) continue;
+            $room -= $n;
+            $deltas_p[$key] = $n;
+            $deltas_t[$key] = -$n;
+            $taken[] = IH_Game::fmt($n) . ' datacrons of ' . IH_Game::label($key);
+        }
+        if (!$taken) return '';
+        IH_Player::add($target, $deltas_t);
+        IH_Player::add($p, $deltas_p);
+        return implode(', ', $taken);
     }
 
     public static function fleets_in_sector($sector_id) {

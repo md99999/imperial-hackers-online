@@ -44,7 +44,7 @@ $labels = [
     <h2><?php echo esc_html(IH_GAZETTE_NAME); ?></h2>
     <p class="ih-small ih-dim">Dispatches from across the net: hackers logging on and using their last turn of the day,
         buildings claimed, raised and fortified, big scores hacked and sold, computers bought and lost, raids fought off,
-        blue teams broken, titles won, and what befalls hackers out on the frontier.
+        the Colonial Defenders broken, titles won, and what befalls hackers out on the frontier.
         Showing the last <?php echo (int) $limit; ?> dispatches;
         <?php echo (int) IH_Settings::get('news_retention_days'); ?> days of news are kept.</p>
 

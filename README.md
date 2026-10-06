@@ -78,7 +78,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
   data and the best places to sell it.
 - **Build a hacked empire:** claim or seed buildings, staff them with scammers who earn credits,
   and fortify them with a Security Stack, security forces and honeypots.
-- **Command the routes:** deploy security forces to hold territory, and defeat blue team defences,
+- **Command the routes:** deploy security forces to hold territory, and defeat Colonial Defenders defences,
   Federal Security Forces raids and rival hackers.
 
 The **Rankings** page shows who leads the net in net worth, experience and combat. Each hacker
@@ -181,7 +181,7 @@ The game relies on two scheduled jobs:
 
 | Job | When | Does |
 |---|---|---|
-| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces, blue teams regenerate and roam |
+| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces, the Colonial Defenders regenerate and roam |
 | Daily | midnight (site timezone) | turns reset, scammer crews grow, old news and read mail are purged |
 
 #### Why a real cron job is needed
@@ -439,7 +439,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Exploring.** Your computer scans every neighbouring subnet as you arrive. First visits beyond the
   Imperial Core earn experience and may turn up an unsecured data dump, a forgotten crypto wallet,
   abandoned security forces or an old network map, or cost you: an intrusion detection system wipes
-  data, an Imperial auditor takes the Imperium's cut, and a juicy-looking server can be a blue team
+  data, an Imperial auditor takes the Imperium's cut, and a juicy-looking server can be a Colonial Defenders
   honeypot. Network charts reveal whole zones of the net.
 - **Running data.** On the Systems page, **Where to sell this data** lists the charted systems that
   buy what is in storage, best payout first, with the turns the trip costs; **Route & Connect** routes
@@ -455,7 +455,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
   level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
-- **Colonial Defenders detection.** Outside the Imperial Core, a blue team defensive tool (an
+- **Colonial Defenders detection.** Outside the Imperial Core, a Colonial Defenders defensive tool (an
   Intrusion Detection Sentinel, a Packet Sniffer, a Canary Token and others) can spot you on any
   connection or route hop. You are kicked off at once: the turn is lost, nothing is gained, and a
   fine of a few percent of your credits on hand is taken (5% chance and 3% fine by default).
@@ -463,13 +463,18 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   or connection can draw a raid, more often the further you are from Aurelia. Honeypots are decoys
   that send the raid after fake computers, so the more you carry, the better your chance to slip away
   untouched. If they find you, your security forces fight; lose, and your computer is seized.
-- **Danger.** The Imperial Core (subnets 001–010) is safe. Beyond it roam six blue teams (the Cobalt
+- **Hacker against hacker.** Outside the Imperial Core you can attack a rival's computer or
+  building. Taking down a computer loots a share (25% by default) of the credits they carry and of
+  the data in their storage, as far as your storage allows; vaults are out of reach. That goes
+  further than Barons, where destroying a ship paid nothing. Breaking a building's defences lets you
+  claim it with its vault, scammers, data and Security Stack.
+- **Danger.** The Imperial Core (subnets 001–010) is safe. Beyond it roam six Colonial Defenders divisions (the Cobalt
   Wardens, Aegis Watch, Sentinel Corps, Script Sentinels, White Hat Institute and Bug Bounty League)
   as well as rival hackers. If your computer is destroyed or seized you return to Aurelia on a fresh
   Scrapdeck 386 and cannot hack until tomorrow, exactly like a ship loss in Imperial Barons: the
   computer, its data and your Room are lost; credits, rank, buildings and vaults are kept.
 - **Imperial Hacker News.** A public news page, readable without an account: hackers joining,
-  buildings claimed and fortified, big scores, computers bought and lost, raids fought off, blue teams
+  buildings claimed and fortified, big scores, computers bought and lost, raids fought off, the Colonial Defenders
   broken, promotions, and what befalls hackers on the frontier. Its masthead is the `IH_GAZETTE_NAME`
   constant in the plugin's main file. The feed can go anywhere with its shortcode:
 
@@ -520,7 +525,7 @@ includes/class-ih-core.php    settings, table names, logging, data classes, rank
 includes/class-ih-health.php  warns if the install came from a clone or a branch-named zip
 includes/data/                computer system catalogue
 includes/services/            game rules: hackers, systems, buildings, combat and raids, discovery,
-                              messages, network founding, pathfinder, blue teams, maintenance
+                              messages, network founding, pathfinder, the Colonial Defenders, maintenance
 includes/frontend/            shortcodes, form action dispatcher, UI helpers, page views
 admin/                        wp-admin screens
 assets/                       stylesheet and JavaScript (confirmations, network map pan and zoom)
@@ -551,7 +556,7 @@ uses the hacker names.
 | `shield_points` | honeypots |
 | `worldseeds` | BuildingSeeds |
 | nebula | zone of the net (network charts) |
-| faction, fleet with owner 0 | blue team defence group |
+| faction, fleet with owner 0 | Colonial Defenders defence group |
 | Universe Forge, `IH_Universe_Forge` | network founding |
 | Gazette | Imperial Hacker News |
 | land / leave planet | enter / leave a building |

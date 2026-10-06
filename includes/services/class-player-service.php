@@ -411,7 +411,7 @@ class IH_Player {
     }
 
     /**
-     * Computer lost, to a raid, a rival or a blue team: exactly like a ship loss in Imperial
+     * Computer lost, to a raid, a rival or the Colonial Defenders: exactly like a ship loss in Imperial
      * Barons. The hacker is back in Aurelia on a fresh Scrapdeck 386 and grounded for the day,
      * having lost the computer, its data and the Room. Credits, rank, buildings and everything
      * in them, vaults included, are kept.
@@ -428,7 +428,7 @@ class IH_Player {
         self::add($p, ['deaths' => 1]);
         IH_Messages::system($p->id, 'Your computer was lost',
             "$reason\n\nYou slipped away and made it back to Aurelia, where the Imperium Hackers Group set you up with a fresh " .
-            "Scrapdeck 386. The data in storage and everything in your Room were lost; your credits, buildings and vaults are safe. " .
+            "Scrapdeck 386. The data in storage and everything in your Room were lost; the credits you still hold, your buildings and your vaults are safe. " .
             "You can hack again tomorrow.");
         IH_Log::news('destroyed', sprintf('%s lost their computer. %s', $p->alias_name, $reason));
     }

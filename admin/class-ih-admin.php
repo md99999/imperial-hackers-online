@@ -230,7 +230,7 @@ class IH_Admin {
             'seed' => (int) self::post('seed', 0),
         ]);
         self::notice('success', sprintf(
-            'Cryptara Prime is online: %s subnets, %s routes (%d one-way), %d systems, %d buildings, %d blue team groups. Imperial Network Building in subnet %s. Took %ss.',
+            'Cryptara Prime is online: %s subnets, %s routes (%d one-way), %d systems, %d buildings, %d Colonial Defenders groups. Imperial Network Building in subnet %s. Took %ss.',
             IH_Game::fmt($summary['sectors']), IH_Game::fmt($summary['warps']), $summary['one_way'], $summary['ports'],
             $summary['planets'], $summary['fleets'], IH_Game::subnet($summary['drydock']), $summary['seconds']
         ));

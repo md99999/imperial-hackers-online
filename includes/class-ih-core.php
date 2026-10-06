@@ -54,6 +54,7 @@ class IH_Settings {
             'discovery_chance'     => 30,
             'raid_chance'          => 3,
             'detect_chance'        => 5,
+            'loot_percent'         => 25,
             'detect_penalty_percent' => 3,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,

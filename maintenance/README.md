@@ -4,7 +4,7 @@ Command-line scripts for running the game's scheduled jobs from a real (system) 
 
 | Script | Schedule | Does |
 |---|---|---|
-| `hourly_maintenance.php` | every hour | systems restock, scammers pay into vaults and recruit security forces, blue teams regenerate and roam |
+| `hourly_maintenance.php` | every hour | systems restock, scammers pay into vaults and recruit security forces, the Colonial Defenders regenerate and roam |
 | `daily_maintenance.php` | once a day at the site's midnight | turns reset, scammer crews grow, old news and read mail purged |
 
 Each script finds and loads WordPress by itself, so it can be run from any directory:

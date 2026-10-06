@@ -38,7 +38,7 @@ $validate = !empty($_GET['validate']);
     <h2>Found the network of Cryptara Prime</h2>
     <p>Creates a new random network: subnets linked by 1-6 routes, the Computer Store and the Crown building Aurelia Prime in subnet 001,
         the Imperial Core around it, DataHouses and Syndicates (system classes 1-8) with a random mix of data, the Imperial Network
-        Building, unclaimed buildings and blue team defence groups.</p>
+        Building, unclaimed buildings and Colonial Defenders defence groups.</p>
     <div class="ih-danger">
         <strong>Warning:</strong> founding the network permanently erases the existing network <em>and all hacker data</em>: hackers, buildings, messages and news.
         Hackers must create new characters afterwards. There is no undo: take a database backup first if the current
@@ -55,9 +55,9 @@ $validate = !empty($_GET['validate']);
             <tr><th><label for="ih-pl">Building density %</label></th>
                 <td><input id="ih-pl" type="number" name="planet_density" value="<?php echo (int) $d['planet_density']; ?>" min="0" max="50" class="small-text">
                     <p class="description">Share of subnets with an unclaimed building.</p></td></tr>
-            <tr><th><label for="ih-fs">Blue team strength %</label></th>
+            <tr><th><label for="ih-fs">Colonial Defenders strength %</label></th>
                 <td><input id="ih-fs" type="number" name="faction_strength" value="<?php echo (int) $d['faction_strength']; ?>" min="0" max="500" class="small-text">
-                    <p class="description">Scales how many blue team groups are seeded. 0 disables most of them.</p></td></tr>
+                    <p class="description">Scales how many Colonial Defenders groups are seeded. 0 disables most of them.</p></td></tr>
             <tr><th><label for="ih-ow">One-way routes %</label></th>
                 <td><input id="ih-ow" type="number" name="oneway_percent" value="<?php echo (int) $d['oneway_percent']; ?>" min="0" max="20" class="small-text">
                     <p class="description">Routes made one-way. Every subnet always keeps a way to and from Aurelia.</p></td></tr>

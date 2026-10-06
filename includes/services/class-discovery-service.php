@@ -90,7 +90,7 @@ class IH_Discovery {
             'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
         ]);
-        self::report($p, 'walked into a blue team honeypot and woke the Sentinel Corps.');
+        self::report($p, 'walked into a Colonial Defenders honeypot and woke the Sentinel Corps.');
         return 'A juicy-looking server with "passwords.xlsx" on the desktop... it is a honeypot! The Sentinel Corps lock onto you.';
     }
 

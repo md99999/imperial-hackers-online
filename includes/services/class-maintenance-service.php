@@ -78,7 +78,7 @@ class IH_Maintenance {
     }
 
     /**
-     * Systems restock, buildings earn, blue teams regenerate and roam.
+     * Systems restock, buildings earn, the Colonial Defenders regenerate and roam.
      * Skips itself if it ran within the last 50 minutes; $force (the admin "Run now" button)
      * overrides that, but still waits for the lock rather than running alongside another tick.
      * Every start is written to the Cron Maintenance Log, whether it did the work or stood down.
@@ -106,7 +106,7 @@ class IH_Maintenance {
             $moved = IH_Factions::tick();
             update_option('ih_last_hourly', current_time('mysql'), false);
             return self::log_run('hourly', $today, $source, sprintf(
-                'Hourly maintenance: %d systems restocked, %d buildings earned, %d blue team groups moved.',
+                'Hourly maintenance: %d systems restocked, %d buildings earned, %d Colonial Defenders groups moved.',
                 (int) $ports, $planets, $moved), true);
         } finally {
             self::unlock('hourly');

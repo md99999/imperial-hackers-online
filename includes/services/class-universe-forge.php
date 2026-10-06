@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Founds the network of Cryptara Prime: subnets, routes, systems, buildings and blue teams.
+ * Founds the network of Cryptara Prime: subnets, routes, systems, buildings and the Colonial Defenders.
  *
  * Subnets (the engine's sectors) are scattered across a 1000x1000 plane (which gives the Map its
  * layout) and linked to their nearest neighbours by 1-6 routes each. The graph is made fully
@@ -75,7 +75,7 @@ class IH_Universe_Forge {
         ];
         update_option('ih_universe', $summary, false);
         IH_Log::news('forge', sprintf('The Imperium Hackers Group has opened Cryptara Prime! A new network of %s subnets is online. The Imperial Network Building lies in subnet %s.', IH_Game::fmt($n), IH_Game::subnet($drydock)));
-        IH_Log::admin('forge', sprintf('Network founded: %d subnets, %d routes, %d systems, %d buildings, %d blue team groups (seed %d).', $n, $warp_count, $ports, $planets, $fleets, $seed));
+        IH_Log::admin('forge', sprintf('Network founded: %d subnets, %d routes, %d systems, %d buildings, %d Colonial Defenders groups (seed %d).', $n, $warp_count, $ports, $planets, $fleets, $seed));
         return $summary;
     }
 

@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Blue teams: the security outfits defending Cryptara Prime. Their security forces live in
+ * The Colonial Defenders: the blue team defending Cryptara Prime, in six divisions. Their security forces live in
  * ih_fleets with owner_player_id = 0. (The constants keep the engine's original faction slots.)
  *
  * behavior: 'static' groups hold their subnet, 'roam' groups drift each hour.
@@ -24,7 +24,7 @@ class IH_Factions {
             self::VRAXORI_SYNDICATE => [
                 'name' => 'Cobalt Wardens', 'behavior' => 'static', 'mode' => 'offensive',
                 'odds' => 1.2, 'bounty' => 12, 'alignment' => 1,
-                'desc' => 'An elite blue team dug in around a remote cluster of subnets. Their defences regenerate.',
+                'desc' => 'An elite Colonial Defenders division dug in around a remote cluster of subnets. Their defences regenerate.',
             ],
             self::GORVATH_CLANS => [
                 'name' => 'Aegis Watch', 'behavior' => 'static', 'mode' => 'defensive',
@@ -65,7 +65,7 @@ class IH_Factions {
     }
 
     /**
-     * Seeds blue team defence groups into a freshly founded network.
+     * Seeds Colonial Defenders defence groups into a freshly founded network.
      *
      * @param int[] $sector_ids   non-Imperial Core subnets
      * @param int   $home_sector  Cobalt Wardens home subnet (far from Aurelia)
@@ -108,7 +108,7 @@ class IH_Factions {
         return count($rows);
     }
 
-    /** Hourly AI: regenerate the Cobalt Wardens and move roaming blue teams to a neighbouring non-Core subnet. */
+    /** Hourly AI: regenerate the Cobalt Wardens and move roaming Colonial Defenders divisions to a neighbouring non-Core subnet. */
     public static function tick() {
         global $wpdb;
         $fleets = IH_DB::t('fleets');
