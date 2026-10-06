@@ -1,25 +1,25 @@
 /*
- * Imperial Hackers Online: an ANSI-terminal flavoured skin, scoped to .ih-game so it doesn't disturb the theme.
+ * Imperial Hackers Online: a green-screen terminal skin, scoped to .ih-game so it doesn't disturb the theme.
  *
  * Colour and font rules repeat the wrapper class (.ih-game.ih-game) to outrank theme rules such as
  * Twenty Twenty-Five's ".wp-block-post-content p", which would otherwise paint the game's text in the
  * theme's dark grey. Utility classes repeat it too, so they still win inside the game.
  */
 .ih-game {
-  --ih-bg: #05070d;
-  --ih-panel: #0c1220;
-  --ih-border: #1f3355;
-  --ih-text: #e4eaf4;
-  --ih-dim: #a7b6ca;
+  --ih-bg: #020604;
+  --ih-panel: #07110b;
+  --ih-border: #1d4a2c;
+  --ih-text: #d6f5df;
+  --ih-dim: #8fb79b;
   --ih-cyan: #7ffbff;
   --ih-yellow: #ffef6b;
   --ih-green: #7dff7d;
   --ih-magenta: #ff8bff;
   --ih-red: #ff8080;
   --ih-blue: #86bcff;
-  --ih-ink: #04070d;
-  --ih-field: #111b2e;
-  --ih-field-border: #6c9bd8;
+  --ih-ink: #020604;
+  --ih-field: #0b1a10;
+  --ih-field-border: #3fbf6a;
   --ih-font: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* How far the game breaks out of the theme's content column, each side. */
@@ -216,14 +216,14 @@
 .ih-map-wrap { border: 1px solid var(--ih-border); background: #000; border-radius: 3px; }
 .ih-map { display: block; width: 100%; height: min(70vh, 640px); cursor: grab; touch-action: none; user-select: none; }
 .ih-map.ih-dragging { cursor: grabbing; }
-.ih-map .ih-e { stroke: #3d63a0; stroke-width: 1; }
+.ih-map .ih-e { stroke: #2f7a4a; stroke-width: 1; }
 .ih-map .ih-e-oneway { stroke: var(--ih-magenta); stroke-width: 1; stroke-dasharray: 3 2; }
 .ih-map .ih-arrow { fill: var(--ih-magenta); }
-.ih-map .ih-n { fill: #b6c5d8; stroke: #000; stroke-width: 1; }
+.ih-map .ih-n { fill: #b9e8c6; stroke: #000; stroke-width: 1; }
 .ih-map .ih-n-fed { fill: var(--ih-green); }
 .ih-map .ih-n-port { fill: var(--ih-cyan); }
 .ih-map .ih-n-special { fill: var(--ih-magenta); }
-.ih-map .ih-n-unexplored { fill: #0b1320; stroke: #8494ab; stroke-width: 1; }
+.ih-map .ih-n-unexplored { fill: #08140c; stroke: #6f9a7c; stroke-width: 1; }
 .ih-map .ih-n-charted { stroke: #fff; stroke-width: 1; stroke-dasharray: 2 1.5; fill-opacity: .55; }
 .ih-map .ih-n-current { fill: var(--ih-yellow); stroke: #fff; stroke-width: 1.5; }
 .ih-map .ih-ring { fill: none; stroke-width: 1.2; }
@@ -233,12 +233,12 @@
 .ih-map.ih-zoomed-out .ih-lbl { display: none; }
 .ih-map a:hover .ih-n { stroke: var(--ih-yellow); stroke-width: 2; }
 .ih-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 10px 0 0; font-size: .85em; }
-.ih-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; background: #b6c5d8; border: 1px solid #000; }
+.ih-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; background: #b9e8c6; border: 1px solid #000; }
 .ih-key.ih-n-current { background: var(--ih-yellow); }
 .ih-key.ih-n-fed { background: var(--ih-green); }
 .ih-key.ih-n-port { background: var(--ih-cyan); }
 .ih-key.ih-n-special { background: var(--ih-magenta); }
-.ih-key.ih-n-unexplored { background: #0b1320; border-color: #8494ab; }
+.ih-key.ih-n-unexplored { background: #08140c; border-color: #6f9a7c; }
 .ih-key.ih-n-charted { background: rgba(127, 251, 255, .45); border: 1px dashed #fff; }
 .ih-key.ih-ring-mine { background: transparent; border: 2px solid var(--ih-green); }
 .ih-key.ih-ring-other { background: transparent; border: 2px solid var(--ih-red); }
@@ -263,3 +263,8 @@
   .ih-game.ih-game select, .ih-game.ih-game textarea { font-size: 16px; min-height: 44px; }
   .ih-game.ih-game .ih-btn { min-height: 40px; padding: 9px 14px; }
 }
+
+/* DataHouse / Syndicate tag beside a system's class code. */
+.ih-game .ih-kind { display: inline-block; padding: 0 6px; border: 1px solid var(--ih-border); border-radius: 3px; font-size: 12px; }
+.ih-game .ih-kind-datahouse { color: var(--ih-cyan); }
+.ih-game .ih-kind-syndicate { color: var(--ih-green); }

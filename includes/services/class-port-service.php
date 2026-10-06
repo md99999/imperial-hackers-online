@@ -282,7 +282,7 @@ class IH_Ports {
         $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds'][$item];
         IH_Player::add($p, [$col => $qty]);
         $where = $item === 'holds' ? 'installed in your computer' : 'added to your ledger';
-        return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), strtolower($label), IH_Game::fmt($cost), $where);
+        return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), $item === 'worldseed' ? $label : strtolower($label), IH_Game::fmt($cost), $where);
     }
 
     public static function trade_in_value($p) {

@@ -15,18 +15,19 @@ class IH_Planets {
     const TRANSFERABLE = ['colonists', 'fighters', 'shield_points'];
 
     /**
-     * Earnings are per 1,000 scammers per day, at the base rate: credits, paid into the building's
+     * Earnings are per 1,000 scammers per day, at the base rate (so at the default 300% output, 1,000
+     * scammers bought for 5,000 credits earn back their cost in two to four days): credits, paid into the building's
      * vault, and security forces recruited into its defences. What a building actually makes is this
      * scaled by output_multiplier(): the site's Building output setting, plus 10% a bastion level.
      */
     const CLASSES = [
-        'T' => ['name' => 'Tenement Block', 'credits' => 3000, 'fighters' => 10, 'max_colonists' => 30000],
-        'O' => ['name' => 'Office Tower',   'credits' => 2500, 'fighters' => 15, 'max_colonists' => 25000],
-        'W' => ['name' => 'Warehouse',      'credits' => 2000, 'fighters' => 20, 'max_colonists' => 40000],
-        'K' => ['name' => 'Call Center',    'credits' => 4000, 'fighters' => 5,  'max_colonists' => 20000],
-        'P' => ['name' => 'Pawn Shop',      'credits' => 3500, 'fighters' => 10, 'max_colonists' => 12000],
-        'D' => ['name' => 'Data Center',    'credits' => 2500, 'fighters' => 25, 'max_colonists' => 15000],
-        'R' => ['name' => 'Rooftop Relay',  'credits' => 1500, 'fighters' => 30, 'max_colonists' => 10000],
+        'T' => ['name' => 'Tenement Block', 'credits' => 500, 'fighters' => 10, 'max_colonists' => 30000],
+        'O' => ['name' => 'Office Tower',   'credits' => 400, 'fighters' => 15, 'max_colonists' => 25000],
+        'W' => ['name' => 'Warehouse',      'credits' => 300, 'fighters' => 20, 'max_colonists' => 40000],
+        'K' => ['name' => 'Call Center',    'credits' => 800, 'fighters' => 5,  'max_colonists' => 20000],
+        'P' => ['name' => 'Pawn Shop',      'credits' => 650, 'fighters' => 10, 'max_colonists' => 12000],
+        'D' => ['name' => 'Data Center',    'credits' => 400, 'fighters' => 25, 'max_colonists' => 15000],
+        'R' => ['name' => 'Rooftop Relay',  'credits' => 250, 'fighters' => 30, 'max_colonists' => 10000],
         'C' => ['name' => 'Crown Building', 'credits' => 0,    'fighters' => 0,  'max_colonists' => 0],
     ];
 

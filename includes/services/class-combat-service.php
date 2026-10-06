@@ -271,7 +271,7 @@ class IH_Combat {
         if (mt_rand(1, 1000) > (int) round($odds * 10)) return [];
 
         $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
-        $strength = max(5, (int) round(mt_rand(20, 50 + 10 * $hops) * $scale));
+        $strength = max(5, (int) round(mt_rand(10, 20 + 5 * $hops) * $scale));
         list($forces, $pots) = IH_Player::defense($p);
         $where = IH_Game::subnet($p->sector_id);
         $msgs = [sprintf('Federal Security Forces raid! A team of %s agents is tracing you in subnet %s.', IH_Game::fmt($strength), $where)];

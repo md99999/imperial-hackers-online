@@ -34,7 +34,7 @@ class IH_Settings {
             'turns_per_day'        => 25,
             'starting_credits'     => 5000,
             'starting_fighters'    => 30,
-            'starting_shields'     => 0,
+            'starting_shields'     => 25,
             'starting_holds'       => 30,
             'move_turn_cost'       => 1,
             'dock_turn_cost'       => 1,
@@ -52,7 +52,7 @@ class IH_Settings {
             'planet_output_percent' => 300,
             'price_nebula_chart'   => 1500,
             'discovery_chance'     => 30,
-            'raid_chance'          => 4,
+            'raid_chance'          => 3,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];
