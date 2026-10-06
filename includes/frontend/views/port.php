@@ -45,7 +45,7 @@ $kind = IH_Ports::kind($port);
     <h3><?php echo $ih_dh ? 'Data available' : 'Data market'; ?></h3>
     <div class="ih-table-wrap">
     <table class="ih-table ih-trade">
-        <thead><tr><th>Data class</th><th>Status</th><th>Datacrons</th><th><?php echo $ih_dh ? 'Cost effort/datacron' : 'Price/datacron'; ?></th><th>In storage</th><?php if ($docked) : ?><th><?php echo $ih_dh ? 'Hack' : 'Trade'; ?></th><?php endif; ?></tr></thead>
+        <thead><tr><th>Data class</th><th>Status</th><th>Datacrons</th><th><?php echo $ih_dh ? 'Cost effort/datacron' : 'Price/datacron'; ?></th><th>In storage</th><?php if ($docked && $ih_dh) : ?><th>Hack</th><th>Cost effort</th><th>Take</th><?php elseif ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ports::goods($port) as $key) :
             $c = IH_Game::COMMODITIES[$key];
@@ -68,21 +68,32 @@ $kind = IH_Ports::kind($port);
                 <td><?php echo IH_Game::fmt($qty); ?> <span class="ih-dim">(<?php echo $pct; ?>%)</span></td>
                 <td><?php echo IH_Game::fmt($price); ?></td>
                 <td><?php echo (int) $p->$key; ?></td>
-                <?php if ($docked) : ?>
+                <?php if ($docked && $ih_dh) :
+                    // A DataHouse row spreads one form over three cells: Hack (how much), Cost effort, Take.
+                    $ih_form = 'ih-take-' . $key; ?>
+                    <?php if ($suggest > 0) : ?>
+                        <td><label class="ih-small">Qty <input type="number" name="qty" form="<?php echo esc_attr($ih_form); ?>" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label></td>
+                        <td class="ih-small">Cost <?php echo IH_Game::fmt($price); ?></td>
+                        <td>
+                            <?php echo str_replace('<form ', '<form id="' . esc_attr($ih_form) . '" ', IH_UI::form_open('trade', 'ih-inline ih-trade-form')); ?>
+                                <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
+                                <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Take' : 'Sell'; ?></button>
+                            </form>
+                        </td>
+                    <?php else : ?>
+                        <td colspan="3"><span class="ih-dim ih-small"><?php echo $mode === 'selling' ? 'No storage, tool allowance, credits or data left' : 'Nothing to sell'; ?></span></td>
+                    <?php endif; ?>
+                <?php elseif ($docked) : ?>
                 <td>
                     <?php if ($suggest > 0) : ?>
                         <?php echo IH_UI::form_open('trade', 'ih-inline ih-trade-form'); ?>
                             <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                             <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label>
-                            <?php if ($ih_dh) : ?>
-                                <span class="ih-small">Cost effort <?php echo IH_Game::fmt($price); ?> each</span>
-                            <?php else : ?>
-                                <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per datacron. Haggle for a better deal."></label>
-                            <?php endif; ?>
-                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? ($ih_dh ? 'Take' : 'Buy') : 'Sell'; ?></button>
+                            <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per datacron. Haggle for a better deal."></label>
+                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Buy' : 'Sell'; ?></button>
                         </form>
                     <?php else : ?>
-                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? ($ih_dh ? 'No storage, tool allowance, credits or data left' : 'No storage, credits or stock') : 'Nothing to sell'; ?></span>
+                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? 'No storage, credits or stock' : 'Nothing to sell'; ?></span>
                     <?php endif; ?>
                 </td>
                 <?php endif; ?>
