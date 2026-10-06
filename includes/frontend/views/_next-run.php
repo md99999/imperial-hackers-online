@@ -12,7 +12,7 @@ $ih_runs = IH_Ports::runs_for($p, 8);
 $ih_carrying = IH_Player::holds_used($p) > 0;
 ?>
 <div class="ih-panel">
-    <h3><?php echo $ih_carrying ? 'Where to sell this data' : 'What to hack next'; ?></h3>
+    <h3><?php echo $ih_carrying ? 'Where to sell this data' : 'What to hack or sell next'; ?></h3>
 
     <?php if (!$ih_runs) : ?>
         <p class="ih-dim"><?php echo $ih_carrying
