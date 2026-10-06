@@ -14,6 +14,9 @@ class IH_Player {
                       'isotopes', 'colonists', 'worldseeds', 'credits', 'experience', 'alignment',
                       'turns_remaining', 'kills', 'deaths', 'hack_left'];
 
+    /** How far around Aurelia a new hacker's map reaches. */
+    const STARTING_CHART_HOPS = 3;
+
     private static $current = false;
 
     /** The logged-in user's hacker, or null. Applies the daily turn reset. */
@@ -95,7 +98,9 @@ class IH_Player {
         ]);
         $id = (int) $wpdb->insert_id;
         self::mark_visited($id, 1);
-        self::chart($id, self::warps_from(1));
+        // New hackers know the neighbourhood: everything within three hops of Aurelia, so the
+        // nearest DataHouses and Syndicates are on their map from the start.
+        self::chart($id, array_keys(IH_Pathfinder::distances(null, 1, self::STARTING_CHART_HOPS)));
         IH_Log::news('new_player', sprintf('%s has logged on to the Cryptara Prime net as a new hacker.', $alias));
         IH_Messages::system($id, 'Welcome to Cryptara Prime',
             "Welcome, $alias!\n\nYou begin in Aurelia (subnet 001), home of the Imperium Hackers Group. Hack low, sell high: " .

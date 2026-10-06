@@ -342,9 +342,15 @@ class IH_Universe_Forge {
         $this->specialist_ports = 0;
         $used_names = [];
 
+        // A new hacker needs somewhere to start hacking, so the Imperial Core always holds at least
+        // two DataHouses (classes 4-7 sell two or more data classes), whatever the dice say.
+        $fed = max(1, min((int) IH_Settings::get('core_sectors'), count($sectors)));
+        $core_datahouses = 0;
         foreach (array_keys($sectors) as $id) {
-            if ($id === 1 || $id === $drydock || mt_rand(1, 100) > $density) continue;
-            $class = $this->weighted($class_weights);
+            $seed_core = $id > 1 && $id <= $fed && $id !== $drydock && $core_datahouses < 2;
+            if ($id === 1 || $id === $drydock || (!$seed_core && mt_rand(1, 100) > $density)) continue;
+            $class = $seed_core ? mt_rand(4, 7) : $this->weighted($class_weights);
+            if ($id <= $fed && IH_Ports::kind($class) === 'DataHouse') $core_datahouses++;
             $row = [$id, self::port_name($class, $used_names), $class];
             for ($i = 0; $i < 3; $i++) {
                 $max = mt_rand(100, 350) * 10;
