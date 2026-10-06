@@ -31,7 +31,7 @@ $kind = IH_Ports::kind($port);
     <?php if (!$docked) : ?>
         <p><?php echo IH_UI::button('dock', 'Connect (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
     <?php else : ?>
-        <p class="ih-good">Connected. Transactions are free while you stay connected. <?php echo IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'); ?></p>
+        <p class="ih-good">Connected. Transactions are free turns while you stay connected. <?php echo IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'); ?></p>
         <?php if ((int) $p->hack_tool && isset(IH_Ports::TOOLS[(int) $p->hack_tool])) : ?>
             <p>Tool: <strong class="ih-special"><?php echo esc_html(IH_Ports::TOOLS[(int) $p->hack_tool]['name']); ?></strong>
                 &middot; you can take <?php echo IH_Game::fmt($p->hack_left); ?> more datacrons on this connection.</p>
