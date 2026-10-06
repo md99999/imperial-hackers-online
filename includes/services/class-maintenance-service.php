@@ -78,7 +78,7 @@ class IH_Maintenance {
     }
 
     /**
-     * Ports restock, planets produce, alien fleets regenerate and roam.
+     * Systems restock, buildings earn, blue teams regenerate and roam.
      * Skips itself if it ran within the last 50 minutes; $force (the admin "Run now" button)
      * overrides that, but still waits for the lock rather than running alongside another tick.
      * Every start is written to the Cron Maintenance Log, whether it did the work or stood down.
@@ -86,7 +86,7 @@ class IH_Maintenance {
     public static function hourly($force = false, $source = null) {
         $source = self::source($source);
         $today = IH_Game::today();
-        if (!IH_Game::universe_exists()) return self::log_run('hourly', $today, $source, 'No universe.', false);
+        if (!IH_Game::universe_exists()) return self::log_run('hourly', $today, $source, 'No network.', false);
         if (!$force && self::ran_within('ih_last_hourly', 50 * MINUTE_IN_SECONDS)) {
             return self::log_run('hourly', $today, $source,
                 'Hourly maintenance skipped: it already ran at ' . get_option('ih_last_hourly') . '.', false);
@@ -106,7 +106,7 @@ class IH_Maintenance {
             $moved = IH_Factions::tick();
             update_option('ih_last_hourly', current_time('mysql'), false);
             return self::log_run('hourly', $today, $source, sprintf(
-                'Hourly maintenance: %d ports restocked, %d planets produced, %d alien fleets moved.',
+                'Hourly maintenance: %d systems restocked, %d buildings earned, %d blue team groups moved.',
                 (int) $ports, $planets, $moved), true);
         } finally {
             self::unlock('hourly');
@@ -114,7 +114,7 @@ class IH_Maintenance {
     }
 
     /**
-     * Turns reset, colonies grow, old news and read mail are cleaned up.
+     * Turns reset, scammer crews grow, old news and read mail are cleaned up.
      * Runs at most once per calendar day (site timezone) unless $force is set.
      * Every start is written to the Cron Maintenance Log, whether it did the work or stood down.
      *
@@ -124,7 +124,7 @@ class IH_Maintenance {
     public static function daily($force = false, $source = null) {
         $source = self::source($source);
         $today = IH_Game::today();
-        if (!IH_Game::universe_exists()) return self::log_run('daily', $today, $source, 'No universe.', false);
+        if (!IH_Game::universe_exists()) return self::log_run('daily', $today, $source, 'No network.', false);
         if (!$force && substr((string) get_option('ih_last_daily'), 0, 10) === $today) {
             return self::log_run('daily', $today, $source,
                 'Daily maintenance skipped: it already ran today at ' . get_option('ih_last_daily') . '.', false);
@@ -228,6 +228,6 @@ class IH_Maintenance {
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
         update_option('ih_last_daily', current_time('mysql'), false);
-        return 'Daily maintenance: turns reset, colonies grew, old news and mail purged.';
+        return 'Daily maintenance: turns reset, scammer crews grew, old news and mail purged.';
     }
 }

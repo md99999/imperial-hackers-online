@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * and the How to Play guide also render for visitors who are not signed in.
  */
 class IH_Shortcodes {
-    /** Pages readable without signing in or having a pilot. */
+    /** Pages readable without signing in or having a hacker. */
     const PUBLIC_PAGES = ['dashboard', 'howto', 'gazette'];
 
     /** Attributes the current shortcode was called with; views read them through atts(). */
@@ -65,14 +65,14 @@ class IH_Shortcodes {
                 include IH_PATH . 'includes/frontend/views/' . ($key === 'dashboard' ? '_welcome' : $key) . '.php';
                 echo IH_UI::footer_bar(null);
             } else {
-                echo '<div class="ih-panel"><p>Pilots must sign in to fly.</p><p><a class="ih-btn" href="' . esc_url(wp_login_url(get_permalink())) . '">Sign in</a>';
+                echo '<div class="ih-panel"><p>Hackers must sign in to jack in.</p><p><a class="ih-btn" href="' . esc_url(wp_login_url(get_permalink())) . '">Sign in</a>';
                 if (get_option('users_can_register')) echo ' <a class="ih-btn ih-btn-alt" href="' . esc_url(wp_registration_url()) . '">Create an account</a>';
                 echo ' <a class="ih-btn ih-btn-alt" href="' . esc_url(IH_UI::url('dashboard')) . '">How to play</a></p></div>';
             }
         } elseif (!IH_Game::universe_exists()) {
-            echo '<div class="ih-panel"><p>The universe has not been created yet.</p>';
+            echo '<div class="ih-panel"><p>The network has not been founded yet.</p>';
             if (current_user_can('manage_options')) {
-                echo '<p><a class="ih-btn" href="' . esc_url(admin_url('admin.php?page=ih_universe')) . '">Forge the universe</a></p>';
+                echo '<p><a class="ih-btn" href="' . esc_url(admin_url('admin.php?page=ih_universe')) . '">Found the network</a></p>';
             }
             echo '</div>';
         } else {
@@ -84,7 +84,7 @@ class IH_Shortcodes {
             }
             echo IH_UI::render_flashes();
             if (!$p && !in_array($key, self::PUBLIC_PAGES, true)) {
-                echo '<div class="ih-panel"><p>You need a pilot before you can fly.</p><p><a class="ih-btn" href="' . esc_url(IH_UI::url('dashboard')) . '">Create a pilot</a></p></div>';
+                echo '<div class="ih-panel"><p>You need a hacker before you can play.</p><p><a class="ih-btn" href="' . esc_url(IH_UI::url('dashboard')) . '">Create a hacker</a></p></div>';
             } else {
                 include IH_PATH . 'includes/frontend/views/' . $key . '.php';
             }

@@ -2,40 +2,39 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * wp-admin screens: dashboard, universe management (Universe Forge), settings,
- * players, teams, ports, planets, maintenance and logs.
+ * wp-admin screens: dashboard, network founding, settings, hackers, systems, buildings,
+ * maintenance and logs. (The screen slugs keep the engine's names.)
  */
 class IH_Admin {
     const CAP = 'manage_options';
 
     const SCREENS = [
         'ih_dashboard'   => ['Dashboard', 'dashboard'],
-        'ih_universe'    => ['Universe Management', 'universe'],
+        'ih_universe'    => ['Network Founding', 'universe'],
         'ih_settings'    => ['Settings', 'settings'],
-        'ih_players'     => ['Players', 'players'],
-        'ih_teams'       => ['Teams', 'teams'],
-        'ih_ports'       => ['Ports', 'ports'],
-        'ih_planets'     => ['Planets', 'planets'],
+        'ih_players'     => ['Hackers', 'players'],
+        'ih_ports'       => ['Systems', 'ports'],
+        'ih_planets'     => ['Buildings', 'planets'],
         'ih_maintenance' => ['Maintenance', 'maintenance'],
         'ih_logs'        => ['Logs', 'logs'],
     ];
 
     const POST_ACTIONS = ['setup_pages', 'forge', 'reset_universe', 'export', 'save_settings', 'player_update',
-                          'player_delete', 'team_disband', 'ports_restock', 'run_maintenance'];
+                          'player_delete', 'ports_restock', 'run_maintenance'];
 
     public static function init() {
         add_action('admin_menu', [__CLASS__, 'menu']);
         add_action('admin_notices', ['IH_Health', 'notice']);
         add_action('admin_enqueue_scripts', [__CLASS__, 'assets']);
         foreach (self::POST_ACTIONS as $action) {
-            add_action('admin_post_ib_' . $action, function () use ($action) {
+            add_action('admin_post_ih_' . $action, function () use ($action) {
                 IH_Admin::handle($action);
             });
         }
     }
 
     public static function menu() {
-        add_menu_page('Imperial Hackers Online', 'Imperial Hackers Online', self::CAP, 'ih_dashboard', [__CLASS__, 'render'], 'dashicons-star-filled', 58);
+        add_menu_page('Imperial Hackers Online', 'Imperial Hackers Online', self::CAP, 'ih_dashboard', [__CLASS__, 'render'], 'dashicons-desktop', 58);
         foreach (self::SCREENS as $slug => $def) {
             add_submenu_page('ih_dashboard', 'Imperial Hackers Online ' . $def[0], $def[0], self::CAP, $slug, [__CLASS__, 'render']);
         }
@@ -71,7 +70,7 @@ class IH_Admin {
     public static function form_open($action, $attrs = '') {
         return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" ' . $attrs . '>'
             . '<input type="hidden" name="action" value="ih_' . esc_attr($action) . '">'
-            . wp_nonce_field('ih_admin_' . $action, '_ibnonce', true, false);
+            . wp_nonce_field('ih_admin_' . $action, '_ihnonce', true, false);
     }
 
     public static function notice($type, $message) {
@@ -93,7 +92,7 @@ class IH_Admin {
 
     public static function handle($action) {
         if (!current_user_can(self::CAP)) wp_die('Not allowed.', 403);
-        check_admin_referer('ih_admin_' . $action, '_ibnonce');
+        check_admin_referer('ih_admin_' . $action, '_ihnonce');
         $back = wp_get_referer() ?: admin_url('admin.php?page=ih_dashboard');
         try {
             $method = 'do_' . $action;
@@ -132,7 +131,7 @@ class IH_Admin {
             $existing = get_page_by_path($slug);
             if ($existing && $existing->post_status !== 'trash') {
                 $ids[$key] = $existing->ID;
-                // Bring pages from earlier versions up to the current "Imperial Barons - ..." titles so the
+                // Bring pages from earlier versions up to the current "Imperial Hackers - ..." titles so the
                 // game's pages are easy to pick out in the Pages list. Slugs are left alone.
                 if ($existing->post_title !== $title) {
                     wp_update_post(['ID' => $existing->ID, 'post_title' => $title]);
@@ -170,7 +169,7 @@ class IH_Admin {
         ]);
         if (is_wp_error($item_id)) throw new IH_Game_Exception('Could not add the menu item: ' . $item_id->get_error_message());
 
-        $msg = sprintf('%d page(s) created, %d renamed to the "Imperial Barons - ..." titles; the "Imperial Hackers Online" menu (a single home page link) is ready.', $created, $renamed);
+        $msg = sprintf('%d page(s) created, %d renamed to the "Imperial Hackers - ..." titles; the "Imperial Hackers Online" menu (a single home page link) is ready.', $created, $renamed);
 
         // Where the link should appear is the admin's choice: nowhere (the default), a block
         // theme's header, or one of the theme's classic menu locations.
@@ -218,22 +217,22 @@ class IH_Admin {
     }
 
     private static function do_forge() {
-        if (!self::post('confirm_warning') || trim(self::post('confirm_text')) !== 'FORGE') {
-            throw new IH_Game_Exception('Universe Forge cancelled: tick the warning box and type FORGE to confirm.');
+        if (!self::post('confirm_warning') || trim(self::post('confirm_text')) !== 'FOUND') {
+            throw new IH_Game_Exception('Network founding cancelled: tick the warning box and type FOUND to confirm.');
         }
         $gen = new IH_Universe_Forge();
         $summary = $gen->generate([
-            'sectors' => (int) self::post('sectors', 1000),
+            'sectors' => (int) self::post('sectors', 500),
             'port_density' => (int) self::post('port_density', 40),
-            'planet_density' => (int) self::post('planet_density', 5),
+            'planet_density' => (int) self::post('planet_density', 12),
             'faction_strength' => (int) self::post('faction_strength', 100),
             'oneway_percent' => (float) self::post('oneway_percent', 4),
             'seed' => (int) self::post('seed', 0),
         ]);
         self::notice('success', sprintf(
-            'The universe is born: %s sectors, %s warps (%d one-way), %d ports, %d planets, %d alien fleets. Drydock in sector %d. Took %ss.',
+            'Cryptara Prime is online: %s subnets, %s routes (%d one-way), %d systems, %d buildings, %d blue team groups. Imperial Network Building in subnet %s. Took %ss.',
             IH_Game::fmt($summary['sectors']), IH_Game::fmt($summary['warps']), $summary['one_way'], $summary['ports'],
-            $summary['planets'], $summary['fleets'], $summary['drydock'], $summary['seconds']
+            $summary['planets'], $summary['fleets'], IH_Game::subnet($summary['drydock']), $summary['seconds']
         ));
     }
 
@@ -242,21 +241,21 @@ class IH_Admin {
             throw new IH_Game_Exception('Reset cancelled: tick the warning box and type RESET to confirm.');
         }
         IH_Universe_Forge::wipe();
-        IH_Log::admin('reset', 'Universe and all player data erased.');
-        self::notice('success', 'The universe has been erased. Forge the universe to start a new game.');
+        IH_Log::admin('reset', 'Network and all hacker data erased.');
+        self::notice('success', 'The network has been erased. Found the network to start a new game.');
     }
 
     private static function do_export() {
-        IH_Log::admin('export', 'Universe exported.');
+        IH_Log::admin('export', 'Network exported.');
         nocache_headers();
         header('Content-Type: application/json; charset=utf-8');
-        header('Content-Disposition: attachment; filename="imperial-hackers-online-universe-' . gmdate('Ymd-His') . '.json"');
+        header('Content-Disposition: attachment; filename="imperial-hackers-online-network-' . gmdate('Ymd-His') . '.json"');
         echo wp_json_encode(IH_Universe_Forge::export());
         exit;
     }
 
     private static function do_save_settings() {
-        IH_Settings::update(self::post_array('ib'));
+        IH_Settings::update(self::post_array('ih'));
         IH_Log::admin('settings', 'Settings updated.');
         self::notice('success', 'Settings saved.');
     }
@@ -266,7 +265,7 @@ class IH_Admin {
         $id = (int) self::post('player_id');
         $sector = (int) self::post('sector_id');
         if (!$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $sector))) {
-            throw new IH_Game_Exception('That sector does not exist.');
+            throw new IH_Game_Exception('That subnet does not exist.');
         }
         $wpdb->update(IH_DB::t('players'), [
             'turns_remaining' => max(0, (int) self::post('turns_remaining')),
@@ -274,37 +273,28 @@ class IH_Admin {
             'fighters' => max(0, (int) self::post('fighters')),
             'sector_id' => $sector, 'docked_port_id' => 0, 'landed_planet_id' => 0,
         ], ['id' => $id]);
-        IH_Log::admin('player', sprintf('Edited player #%d (%s).', $id, IH_Player::name($id)));
-        self::notice('success', 'Player updated.');
+        IH_Log::admin('player', sprintf('Edited hacker #%d (%s).', $id, IH_Player::name($id)));
+        self::notice('success', 'Hacker updated.');
     }
 
     private static function do_player_delete() {
         global $wpdb;
         $p = IH_Player::get((int) self::post('player_id'));
-        if (!$p) throw new IH_Game_Exception('Player not found.');
-        if ((int) $p->team_id) IH_Teams::leave($p);
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
+        if (!$p) throw new IH_Game_Exception('Hacker not found.');
+        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0], ['owner_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('explored'), ['player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('players'), ['id' => $p->id]);
-        IH_Log::admin('player', sprintf('Deleted player %s (#%d).', $p->alias_name, $p->id));
-        self::notice('success', sprintf('Deleted %s. Their planets are now unclaimed.', $p->alias_name));
-    }
-
-    private static function do_team_disband() {
-        $team = IH_Teams::get((int) self::post('team_id'));
-        if (!$team) throw new IH_Game_Exception('Team not found.');
-        IH_Teams::delete($team->id);
-        IH_Log::admin('team', sprintf('Disbanded team %s.', $team->team_name));
-        self::notice('success', 'Team disbanded.');
+        IH_Log::admin('player', sprintf('Deleted hacker %s (#%d).', $p->alias_name, $p->id));
+        self::notice('success', sprintf('Deleted %s. Their buildings are now unclaimed.', $p->alias_name));
     }
 
     private static function do_ports_restock() {
         global $wpdb;
-        $wpdb->query('UPDATE ' . IH_DB::t('ports') . ' SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max');
-        IH_Log::admin('ports', 'All ports fully restocked.');
-        self::notice('success', 'All ports restocked to capacity.');
+        $wpdb->query('UPDATE ' . IH_DB::t('ports') . ' SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max, spec_qty = spec_max');
+        IH_Log::admin('ports', 'All systems fully restocked.');
+        self::notice('success', 'All systems restocked to capacity.');
     }
 
     private static function do_run_maintenance() {

@@ -14,7 +14,7 @@ $base = admin_url('admin.php?page=ih_ports');
     <label>Class
         <select name="class">
             <option value="">All</option>
-            <?php foreach ([0 => 'Armory', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SSB', 5 => 'SBS', 6 => 'BSS', 7 => 'SSS', 8 => 'BBB', 9 => 'Drydock'] as $c => $label) : ?>
+            <?php foreach ([0 => 'Computer Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SSB', 5 => 'SBS', 6 => 'BSS', 7 => 'SSS', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
                 <option value="<?php echo $c; ?>" <?php selected($class, $c); ?>><?php echo $c . ' - ' . esc_html($label); ?></option>
             <?php endforeach; ?>
         </select>
@@ -23,18 +23,18 @@ $base = admin_url('admin.php?page=ih_ports');
 </form>
 
 <?php echo IH_Admin::form_open('ports_restock', 'style="margin-bottom:12px"'); ?>
-    <button class="button">Restock all ports to capacity</button>
+    <button class="button">Restock all systems to capacity</button>
 </form>
 
-<p><?php echo IH_Game::fmt($total); ?> ports.</p>
+<p><?php echo IH_Game::fmt($total); ?> systems.</p>
 <table class="widefat striped">
-    <thead><tr><th>Sector</th><th>Name</th><th>Class</th><th>Ferrium Ore</th><th>Biostock</th><th>Machinery</th><th>Specialist</th></tr></thead>
+    <thead><tr><th>Subnet</th><th>Name</th><th>Class</th><th>Private Data</th><th>Consortium Secrets</th><th>Imperial Data</th><th>Crypto Vaults</th></tr></thead>
     <tbody>
     <?php foreach ($ports as $port) : ?>
         <tr>
-            <td><?php echo (int) $port->sector_id; ?></td>
+            <td><?php echo esc_html(IH_Game::subnet($port->sector_id)); ?></td>
             <td><?php echo esc_html($port->port_name); ?></td>
-            <td><?php echo (int) $port->port_class; ?> (<?php echo esc_html(IH_Ports::class_code($port->port_class)); ?>)</td>
+            <td><?php echo (int) $port->port_class; ?> (<?php echo esc_html(IH_Ports::class_code($port->port_class)); ?>) <?php echo esc_html(IH_Ports::kind($port)); ?></td>
             <?php foreach (IH_Game::commodities() as $key) : ?>
                 <td><?php if (IH_Ports::is_trading_port($port)) : ?>
                     <?php echo IH_Ports::mode($port, $key) === 'selling' ? 'S' : 'B'; ?>
@@ -44,7 +44,7 @@ $base = admin_url('admin.php?page=ih_ports');
             <?php endforeach; ?>
             <td><?php $spec = IH_Ports::specialty($port);
                 if ($spec) {
-                    echo esc_html(IH_Game::label($spec)) . ' ' . (IH_Ports::mode($port, $spec) === 'selling' ? 'S' : 'B') . ' '
+                    echo (IH_Ports::mode($port, $spec) === 'selling' ? 'S' : 'B') . ' '
                         . IH_Game::fmt(IH_Ports::qty($port, $spec)) . '/' . IH_Game::fmt(IH_Ports::max($port, $spec))
                         . ' @ ' . IH_Ports::price($port, $spec);
                 } else { echo '&mdash;'; } ?></td>

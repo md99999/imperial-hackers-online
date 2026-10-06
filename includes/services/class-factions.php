@@ -2,53 +2,54 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Alien factions. Their fighters live in ih_fleets with owner_player_id = 0.
+ * Blue teams: the security outfits defending Cryptara Prime. Their security forces live in
+ * ih_fleets with owner_player_id = 0. (The constants keep the engine's original faction slots.)
  *
- * behavior: 'static' fleets hold their sector, 'roam' fleets drift each hour.
- * mode:     'offensive' fleets attack ships entering their sector,
- *           'defensive' fleets only fight when attacked.
+ * behavior: 'static' groups hold their subnet, 'roam' groups drift each hour.
+ * mode:     'offensive' groups attack computers entering their subnet,
+ *           'defensive' groups only fight when attacked.
  */
 class IH_Factions {
-    const VRAXORI_SYNDICATE  = 'vraxori_syndicate';
-    const THALORUUN_DOMINION = 'thaloruun_dominion';
-    const GORVATH_CLANS      = 'gorvath_clans';
-    const ZEPHRYL_CONTINUUM  = 'zephryl_continuum';
-    const MYRRAK_SWARM       = 'myrrak_swarm';
-    const REAVER_PIRATES     = 'reaver_pirates';
+    const VRAXORI_SYNDICATE  = 'cobalt_wardens';
+    const THALORUUN_DOMINION = 'white_hat_institute';
+    const GORVATH_CLANS      = 'aegis_watch';
+    const ZEPHRYL_CONTINUUM  = 'bug_bounty_league';
+    const MYRRAK_SWARM       = 'script_sentinels';
+    const REAVER_PIRATES     = 'sentinel_corps';
 
     const VRAXORI_MAX_FIGHTERS = 2000;
 
     public static function all() {
         return [
             self::VRAXORI_SYNDICATE => [
-                'name' => 'Vraxori Syndicate', 'behavior' => 'static', 'mode' => 'offensive',
+                'name' => 'Cobalt Wardens', 'behavior' => 'static', 'mode' => 'offensive',
                 'odds' => 1.2, 'bounty' => 12, 'alignment' => 1,
-                'desc' => 'A militant syndicate entrenched in a remote cluster. Their fleets regenerate.',
+                'desc' => 'An elite blue team dug in around a remote cluster of subnets. Their defences regenerate.',
             ],
             self::GORVATH_CLANS => [
-                'name' => 'Gorvath Clans', 'behavior' => 'static', 'mode' => 'defensive',
+                'name' => 'Aegis Watch', 'behavior' => 'static', 'mode' => 'defensive',
                 'odds' => 1.1, 'bounty' => 8, 'alignment' => 0,
-                'desc' => 'Territorial warrior clans. They leave you alone unless provoked.',
+                'desc' => 'Territorial network defenders. They leave you alone unless provoked.',
             ],
             self::REAVER_PIRATES => [
-                'name' => 'Reaver Pirates', 'behavior' => 'roam', 'mode' => 'offensive',
+                'name' => 'Sentinel Corps', 'behavior' => 'roam', 'mode' => 'offensive',
                 'odds' => 1.0, 'bounty' => 10, 'alignment' => 2,
-                'desc' => 'Pirates who prey on traders. Hunting them is honourable work.',
+                'desc' => 'Threat hunters who prowl the net for intruders. Beating them pays well.',
             ],
             self::MYRRAK_SWARM => [
-                'name' => 'Myrrak Swarm', 'behavior' => 'roam', 'mode' => 'offensive',
+                'name' => 'Script Sentinels', 'behavior' => 'roam', 'mode' => 'offensive',
                 'odds' => 0.8, 'bounty' => 5, 'alignment' => 1,
-                'desc' => 'Small insectoid swarms that attack anything that moves.',
+                'desc' => 'Swarms of automated scanners that attack anything that moves.',
             ],
             self::THALORUUN_DOMINION => [
-                'name' => 'Thaloruun Dominion', 'behavior' => 'roam', 'mode' => 'defensive',
+                'name' => 'White Hat Institute', 'behavior' => 'roam', 'mode' => 'defensive',
                 'odds' => 1.1, 'bounty' => 0, 'alignment' => -3,
-                'desc' => 'Peaceful patrols. Attacking them is a stain on your record.',
+                'desc' => 'Harmless security researchers. Attacking them is a stain on your record.',
             ],
             self::ZEPHRYL_CONTINUUM => [
-                'name' => 'Zephryl Continuum', 'behavior' => 'roam', 'mode' => 'defensive',
+                'name' => 'Bug Bounty League', 'behavior' => 'roam', 'mode' => 'defensive',
                 'odds' => 1.0, 'bounty' => 0, 'alignment' => -3,
-                'desc' => 'Enigmatic explorers. Attacking them is a stain on your record.',
+                'desc' => 'Freelance testers wandering the net. Attacking them is a stain on your record.',
             ],
         ];
     }
@@ -64,11 +65,11 @@ class IH_Factions {
     }
 
     /**
-     * Seeds faction fleets into a freshly generated universe.
+     * Seeds blue team defence groups into a freshly founded network.
      *
-     * @param int[] $sector_ids   non-Imperial Core sectors
-     * @param int   $home_sector  Vraxori home sector (far from Aurelia)
-     * @param array $adjacency    sector => int[] outgoing warps
+     * @param int[] $sector_ids   non-Imperial Core subnets
+     * @param int   $home_sector  Cobalt Wardens home subnet (far from Aurelia)
+     * @param array $adjacency    subnet => int[] outgoing routes
      */
     public static function seed(array $sector_ids, $home_sector, array $adjacency, $strength_pct = 100) {
         global $wpdb;
@@ -76,7 +77,7 @@ class IH_Factions {
         $now = current_time('mysql');
         $rows = [];
 
-        // Vraxori home cluster: the home sector and its neighbours.
+        // Cobalt Wardens home cluster: the home subnet and its neighbours.
         $cluster = array_merge([$home_sector], isset($adjacency[$home_sector]) ? $adjacency[$home_sector] : []);
         foreach (array_unique($cluster) as $sid) {
             $rows[] = [self::VRAXORI_SYNDICATE, $sid, mt_rand(1000, self::VRAXORI_MAX_FIGHTERS), 'offensive'];
@@ -100,14 +101,14 @@ class IH_Factions {
 
         foreach ($rows as $r) {
             $wpdb->insert(IH_DB::t('fleets'), [
-                'faction' => $r[0], 'owner_player_id' => 0, 'team_id' => 0,
+                'faction' => $r[0], 'owner_player_id' => 0,
                 'sector_id' => $r[1], 'fighter_count' => $r[2], 'fleet_mode' => $r[3], 'created_at' => $now,
             ]);
         }
         return count($rows);
     }
 
-    /** Hourly AI: regenerate Vraxori fleets and move roaming fleets to a neighbouring non-Core sector. */
+    /** Hourly AI: regenerate the Cobalt Wardens and move roaming blue teams to a neighbouring non-Core subnet. */
     public static function tick() {
         global $wpdb;
         $fleets = IH_DB::t('fleets');

@@ -23,21 +23,21 @@ $cmd = function ($command) {
     <tbody>
         <tr>
             <td><strong>Hourly</strong></td>
-            <td>Ports restock, planets produce, Vraxori regenerate, roaming aliens move.</td>
+            <td>Systems restock, scammers pay into vaults and recruit security forces, the Cobalt Wardens regenerate, roaming blue teams move.</td>
             <td><?php echo esc_html(get_option('ih_last_hourly', 'never')); ?></td>
             <td><?php echo esc_html($fmt_next(IH_Maintenance::HOURLY_HOOK)); ?></td>
             <td><?php echo IH_Admin::form_open('run_maintenance'); ?><input type="hidden" name="which" value="hourly"><button class="button">Run now</button></form></td>
         </tr>
         <tr>
             <td><strong>Daily</strong></td>
-            <td>Turns reset, colonies grow, old news and read mail purged.</td>
+            <td>Turns reset, scammer crews grow, old news and read mail purged.</td>
             <td><?php echo esc_html(get_option('ih_last_daily', 'never')); ?></td>
             <td><?php echo esc_html($fmt_next(IH_Maintenance::DAILY_HOOK)); ?></td>
             <td><?php echo IH_Admin::form_open('run_maintenance'); ?><input type="hidden" name="which" value="daily"><button class="button">Run now</button></form></td>
         </tr>
     </tbody>
 </table>
-<p class="description" style="max-width:860px">Turns also reset the first time a pilot visits on a new day, so play works even if cron is late.</p>
+<p class="description" style="max-width:860px">Turns also reset the first time a hacker visits on a new day, so play works even if cron is late.</p>
 
 <h2>Cron Maintenance Log</h2>
 <p class="description" style="max-width:860px">One line per job per day, for the last
@@ -76,7 +76,7 @@ $cmd = function ($command) {
 <div class="ih-box" style="max-width:860px">
     <h2>Set up a real cron job</h2>
     <p>WordPress's own scheduler (WP-Cron) only runs when someone visits the site, so on a quiet site ports can go
-        hours without restocking and planets without producing. A real cron job, added in your hosting control panel, fixes that.</p>
+        hours without restocking and buildings without earning. A real cron job, added in your hosting control panel, fixes that.</p>
     <p><strong>Running both is safe.</strong> Each job takes a database lock before it does anything, so only one run of a
         kind happens at a time no matter what started it, and a run that arrives while another is working stands down
         instead of repeating it. Each job also refuses to run twice in the same period. You do not need to disable

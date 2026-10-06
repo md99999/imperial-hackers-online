@@ -8,21 +8,21 @@ class IH_UI {
     /**
      * key => [page title, slug, shortcode, nav label]
      * Order is the in-game navigation order, following the flow of play: move and trade,
-     * then navigation, then your holdings, then the social pages.
+     * then navigation, then your holdings, then the social pages. The keys are the engine's
+     * page names; the titles, slugs and labels are what players see.
      */
     const PAGES = [
-        'dashboard' => ['Imperial Barons', 'imperial-hackers-online', 'ih_dashboard', 'Home'],
-        'sector'    => ['Imperial Barons - Sector', 'imperial-hackers-online-sector', 'ih_sector', 'Sector'],
-        'port'      => ['Imperial Barons - Port', 'imperial-hackers-online-port', 'ih_port', 'Port'],
-        'map'       => ['Imperial Barons - Galaxy Map', 'imperial-hackers-online-map', 'ih_map', 'Map'],
-        'computer'  => ['Imperial Barons - Computer', 'imperial-hackers-online-computer', 'ih_computer', 'Computer'],
-        'planet'    => ['Imperial Barons - Planet', 'imperial-hackers-online-planet', 'ih_planet', 'Planet'],
-        'ship'      => ['Imperial Barons - Ship Status', 'imperial-hackers-online-ship', 'ih_ship', 'Ship'],
-        'team'      => ['Imperial Barons - Team', 'imperial-hackers-online-team', 'ih_team', 'Team'],
-        'messages'  => ['Imperial Barons - Messages', 'imperial-hackers-online-messages', 'ih_messages', 'Messages'],
-        'rankings'  => ['Imperial Barons - Rankings', 'imperial-hackers-online-rankings', 'ih_rankings', 'Rankings'],
-        'gazette'   => ['Imperial Barons - Gazette', 'imperial-hackers-online-gazette', 'ih_gazette', 'Gazette'],
-        'howto'     => ['Imperial Barons - How to Play', 'imperial-hackers-online-how-to-play', 'ih_howto', 'How to Play'],
+        'dashboard' => ['Imperial Hackers', 'imperial-hackers-online', 'ih_dashboard', 'Home'],
+        'sector'    => ['Imperial Hackers - Subnet', 'imperial-hackers-online-subnet', 'ih_subnet', 'Subnet'],
+        'port'      => ['Imperial Hackers - Systems', 'imperial-hackers-online-systems', 'ih_systems', 'Systems'],
+        'map'       => ['Imperial Hackers - Map', 'imperial-hackers-online-map', 'ih_map', 'Map'],
+        'computer'  => ['Imperial Hackers - Scanner', 'imperial-hackers-online-scanner', 'ih_scanner', 'Scanner'],
+        'planet'    => ['Imperial Hackers - Buildings', 'imperial-hackers-online-buildings', 'ih_buildings', 'Buildings'],
+        'ship'      => ['Imperial Hackers - Computer System', 'imperial-hackers-online-computer', 'ih_computer', 'Computer'],
+        'messages'  => ['Imperial Hackers - Messages', 'imperial-hackers-online-messages', 'ih_messages', 'Messages'],
+        'rankings'  => ['Imperial Hackers - Rankings', 'imperial-hackers-online-rankings', 'ih_rankings', 'Rankings'],
+        'gazette'   => ['Imperial Hackers - Imperial Hacker News', 'imperial-hackers-online-news', 'ih_news', 'News'],
+        'howto'     => ['Imperial Hackers - How to Play', 'imperial-hackers-online-how-to-play', 'ih_howto', 'How to Play'],
     ];
 
     public static function url($key, $args = []) {
@@ -84,7 +84,7 @@ class IH_UI {
         // sanitize_key() lowercases the action on the way back in, so a name with a capital in it
         // would never match its handler. Catch that while developing rather than in play.
         if (defined('WP_DEBUG') && WP_DEBUG && $action !== sanitize_key($action)) {
-            trigger_error('Imperial Barons: action name "' . esc_html($action) . '" must be lowercase.', E_USER_WARNING);
+            trigger_error('Imperial Hackers: action name "' . esc_html($action) . '" must be lowercase.', E_USER_WARNING);
         }
         return '<form method="post" class="ih-form ' . esc_attr($class) . '">'
             . '<input type="hidden" name="ih_action" value="' . esc_attr($action) . '">'
@@ -123,8 +123,8 @@ class IH_UI {
     }
 
     /**
-     * An action that looks like a link rather than a button: used for the sector numbers beside
-     * ports, which fly you there and dock. It stays a POST with its nonce, because clicking it
+     * An action that looks like a link rather than a button: used for the subnet numbers beside
+     * systems, which route you there and connect. It stays a POST with its nonce, because clicking it
      * spends turns, and a link that changes the game on a GET would be both wrong and unsafe.
      */
     public static function link_button($action, $label, $fields = [], $title = '', $confirm = '') {
@@ -138,47 +138,48 @@ class IH_UI {
     }
 
     /**
-     * A sector number that flies you there and docks, when that is possible: there is a port, you
-     * are not already in it, and you have the turns. Otherwise it is plain text, with the reason.
+     * A subnet number that routes you there and connects (Route & Connect), when that is possible:
+     * there is a system, you are not already in it, and you have the turns. Otherwise it is plain
+     * text, with the reason.
      *
      * @param object      $p
      * @param int         $sector
      * @param int|null    $turns  the turns the trip costs, when already worked out
-     * @param string|null $label  what to show; the sector number by default
-     * @param bool|null   $has_port whether a port is there, when the caller already knows; saves
-     *                              a query per row in the port tables, which run to sixty rows
+     * @param string|null $label  what to show; the subnet number by default
+     * @param bool|null   $has_port whether a system is there, when the caller already knows; saves
+     *                              a query per row in the system tables, which run to sixty rows
      */
     public static function fly_to($p, $sector, $turns = null, $label = null, $has_port = null) {
         $sector = (int) $sector;
-        $label = $label === null ? (string) $sector : $label;
+        $label = $label === null ? IH_Game::subnet($sector) : $label;
         if ($sector === (int) $p->sector_id) {
             return '<span title="You are here">' . esc_html($label) . '</span>';
         }
         if (!($has_port === null ? IH_Ports::in_sector($sector) : $has_port)) {
-            return '<span title="No port in this sector">' . esc_html($label) . '</span>';
+            return '<span title="No system in this subnet">' . esc_html($label) . '</span>';
         }
         if ($turns !== null && (int) $p->turns_remaining < (int) $turns) {
             return '<span class="ih-dim" title="' . esc_attr(sprintf('%d turns needed, you have %d', (int) $turns, (int) $p->turns_remaining))
                 . '">' . esc_html($label) . '</span>';
         }
         $title = $turns !== null
-            ? sprintf('Fly to sector %d and dock (%d turns)', $sector, (int) $turns)
-            : sprintf('Fly to sector %d and dock', $sector);
+            ? sprintf('Route to subnet %s and connect (%d turns)', IH_Game::subnet($sector), (int) $turns)
+            : sprintf('Route to subnet %s and connect', IH_Game::subnet($sector));
         return self::link_button('fly', $label, ['target' => $sector, 'dock' => 1], $title);
     }
 
     /**
-     * A planet's sector number that flies you there and lands, when you can reach it. Landing
-     * itself is free, so the cost is purely the warps.
+     * A building's subnet number that routes you there and enters (Route & Enter), when you can
+     * reach it. Entering itself is free, so the cost is purely the route hops.
      *
      * @param object      $p
      * @param object      $planet
      * @param int|null    $turns the turns the trip costs, when already worked out
-     * @param string|null $label what to show; the sector number by default
+     * @param string|null $label what to show; the subnet number by default
      */
     public static function fly_to_planet($p, $planet, $turns = null, $label = null) {
         $sector = (int) $planet->sector_id;
-        $label = $label === null ? (string) $sector : $label;
+        $label = $label === null ? IH_Game::subnet($sector) : $label;
         if ($sector === (int) $p->sector_id) {
             return '<span title="You are here">' . esc_html($label) . '</span>';
         }
@@ -188,12 +189,12 @@ class IH_UI {
         }
         return self::link_button('fly', $label, ['target' => $sector, 'planet' => (int) $planet->id],
             $turns !== null
-                ? sprintf('Fly to %s and land (%d turns)', $planet->planet_name, (int) $turns)
-                : sprintf('Fly to %s and land', $planet->planet_name));
+                ? sprintf('Route to %s and enter (%d turns)', $planet->planet_name, (int) $turns)
+                : sprintf('Route to %s and enter', $planet->planet_name));
     }
 
     /**
-     * A route's risk as pips and a word: how the Planet page shows that a course looks dangerous
+     * A route's risk as pips and a word: how the Buildings page shows that a route looks dangerous
      * without saying what is waiting on it.
      */
     public static function risk_badge($risk) {
@@ -207,15 +208,15 @@ class IH_UI {
     public static function status_bar($p) {
         $ship = IH_Player::ship($p);
         $items = [
-            'Pilot' => esc_html($p->alias_name),
-            'Sector' => '<a href="' . esc_url(self::url('sector')) . '">' . (int) $p->sector_id . '</a>',
+            'Hacker' => esc_html($p->alias_name),
+            'Subnet' => '<a href="' . esc_url(self::url('sector')) . '">' . IH_Game::subnet($p->sector_id) . '</a>',
             'Turns' => '<span class="' . ((int) $p->turns_remaining ? 'ih-good' : 'ih-bad') . '">' . (int) $p->turns_remaining
                 . '</span> of ' . (int) IH_Settings::get('turns_per_day'),
             'Credits' => IH_Game::fmt($p->credits),
-            'Holds' => IH_Player::holds_used($p) . '/' . (int) $p->cargo_holds,
-            'Fighters' => IH_Game::fmt($p->fighters),
-            'Shields' => IH_Game::fmt($p->shield_points),
-            'Ship' => esc_html($ship['name']),
+            'Memory' => IH_Player::holds_used($p) . '/' . (int) $p->cargo_holds,
+            'Security' => IH_Game::fmt($p->fighters),
+            'Honeypots' => IH_Game::fmt($p->shield_points),
+            'Computer' => esc_html($ship['name']),
         ];
         $html = '<div class="ih-status">';
         foreach ($items as $label => $value) {
@@ -235,19 +236,19 @@ class IH_UI {
         $in = human_time_diff(current_time('timestamp'), $reset->getTimestamp());
 
         $costs = [
-            sprintf('warp to another sector %s', self::turns($s['move_turn_cost'])),
-            sprintf('dock at a port %s', self::turns($s['dock_turn_cost'])),
+            sprintf('route to another subnet %s', self::turns($s['move_turn_cost'])),
+            sprintf('connect to a system %s', self::turns($s['dock_turn_cost'])),
             sprintf('attack %s', self::turns($s['attack_turn_cost'])),
         ];
         $html = '<div class="ih-turnbar' . ($left ? '' : ' ih-turnbar-empty') . '">';
         $html .= $left
             ? sprintf('<strong>%d of %d turns left today.</strong>', $left, (int) $s['turns_per_day'])
-            : '<strong>No turns left today.</strong> You can still trade while docked, manage planets, and use the Computer, Map and Messages.';
+            : '<strong>No turns left today.</strong> You can still trade while connected, manage buildings, and use the Scanner, Map and Messages.';
         $html .= ' <span class="ih-dim">Costs a turn:</span> ' . implode(', ', $costs) . '.';
-        $html .= ' <span class="ih-dim">Free:</span> buying and selling while docked, haggling, undocking, landing and planet transfers,'
-            . ' launching survey drones, plotting courses, messages and rankings.';
+        $html .= ' <span class="ih-dim">Free:</span> spending and selling while connected, haggling, disconnecting, entering buildings,'
+            . ' Leave and Take, BuildingSeeds, the Scanner, messages and rankings.';
         if ((int) $p->docked_port_id) {
-            $html .= ' <span class="ih-good">You are docked: trade as often as you like, for no turns, until you warp away.</span>';
+            $html .= ' <span class="ih-good">You are connected: trade as often as you like, for no turns, until you route away.</span>';
         }
         $html .= sprintf(' <span class="ih-dim">Turns reset in %s (midnight site time); unused turns do not carry over.</span>', esc_html($in));
         return $html . '</div>';
@@ -269,12 +270,12 @@ class IH_UI {
         return $html . '</nav>';
     }
 
-    /** Footer status bar: a quick recap of the pilot's standing, plus the site credit. */
+    /** Footer status bar: a quick recap of the hacker's standing, plus the site credit. */
     public static function footer_bar($p) {
         $items = [];
         if ($p) {
-            $items['Pilot'] = esc_html(IH_Game::rank_title($p->experience) . ' ' . $p->alias_name);
-            $items['Sector'] = (int) $p->sector_id;
+            $items['Hacker'] = esc_html(IH_Game::rank_title($p->experience) . ' ' . $p->alias_name);
+            $items['Subnet'] = IH_Game::subnet($p->sector_id);
             $items['Turns'] = (int) $p->turns_remaining . ' of ' . (int) IH_Settings::get('turns_per_day');
             $items['Credits'] = IH_Game::fmt($p->credits);
             $items['Net worth'] = IH_Game::fmt(IH_Player::net_worth($p));
@@ -296,13 +297,12 @@ class IH_UI {
     }
 
     /**
-     * Renders "B S B" style trading pattern with colour per letter, followed by a chip for the
-     * port's specialist good if it has one.
+     * Renders a system's "B S B" class with colour per letter, followed by "+R" when it deals in
+     * Crypto Vaults.
      *
-     * The three letters are the port's class, and say what it does with the three staples in
-     * order. Specialist goods came later and are not part of the class, so they hang off the end
-     * as a marked chip rather than a fourth letter, which would mean a different commodity at
-     * every port.
+     * The three letters are the system's class, and say what it does with Data Classes 1, 2 and 3
+     * in order. Crypto Vaults are not part of the class, so they hang off the end as a marked chip,
+     * green where the system buys and cyan where it sells, like the letters.
      */
     public static function pattern($port) {
         if (!IH_Ports::is_trading_port($port)) return self::port_badge($port);
@@ -313,21 +313,21 @@ class IH_UI {
         return '<span class="ih-port-code">' . $out . '</span>' . self::specialist_chip($port);
     }
 
-    /** Initials for the specialist goods, for the chip on a port badge. */
-    const SPECIALIST_INITIALS = ['isotopes' => 'I', 'medicine' => 'M', 'luxuries' => 'L'];
-
-    /**
-     * "&#9670;I" after a port's class code: the specialist good it deals in, coloured like the
-     * class letters, green where the port buys and cyan where it sells.
-     */
+    /** "+R" after a system's class code: it deals in Crypto Vaults, and which way round. */
     public static function specialist_chip($port) {
         $key = IH_Ports::specialty($port);
         if (!$key) return '';
         $buying = IH_Ports::mode($port, $key) === 'buying';
-        $initial = isset(self::SPECIALIST_INITIALS[$key]) ? self::SPECIALIST_INITIALS[$key] : strtoupper(substr($key, 0, 1));
         return ' <span class="ih-spec-chip ' . ($buying ? 'ih-buy' : 'ih-sell') . '" title="'
             . esc_attr(sprintf('%s %s', $buying ? 'Buys' : 'Sells', IH_Game::label($key)))
-            . '">&#9670;' . esc_html($initial) . '</span>';
+            . '">+R</span>';
+    }
+
+    /** "DataHouse" or "Syndicate", for a system name. */
+    public static function kind_badge($port) {
+        if (!$port || !IH_Ports::is_trading_port($port)) return '';
+        $kind = IH_Ports::kind($port);
+        return '<span class="ih-kind ih-kind-' . esc_attr(strtolower($kind)) . '">' . esc_html($kind) . '</span>';
     }
 
     public static function time_ago($mysql) {

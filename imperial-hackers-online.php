@@ -4,8 +4,8 @@ Plugin Name: Imperial Hackers Online
 Plugin URI: https://maddogproductions.online/
 Author: Bill Mantz
 Author URI: https://maddogproductions.online/
-Description: Imperial Hackers Online: a turn-based space trading and conquest game. Trade, colonize and fight your way up the ranks of the Imperium, played through WordPress pages using shortcodes.
-Version: 1.20.0
+Description: Imperial Hackers Online: a turn-based hacking, data-trading and conquest game on the colony planet Cryptara Prime. Hack data, sell it, build a criminal empire and fight your way from Vagrant to Imperial Hacker, played through WordPress pages using shortcodes.
+Version: 0.1.0
 Requires PHP: 7.4
 Requires at least: 5.8
 Text Domain: imperial-hackers-online
@@ -32,10 +32,10 @@ problems privately to sysop@maddogproductions.online; see SECURITY.md.
 if (!defined('ABSPATH')) exit;
 
 define('IH_GAME_NAME', 'Imperial Hackers Online');
-define('IH_GAZETTE_NAME', 'The Imperial Barons Gazette');
+define('IH_GAZETTE_NAME', 'Imperial Hacker News');
 define('IH_SOURCE_URL', 'https://github.com/md99999/Imperial-Hackers-Online');
-define('IH_VERSION', '1.20.0');
-define('IH_DB_VERSION', '4');
+define('IH_VERSION', '0.1.0');
+define('IH_DB_VERSION', '1');
 define('IH_FILE', __FILE__);
 define('IH_PATH', plugin_dir_path(__FILE__));
 define('IH_URL', plugin_dir_url(__FILE__));
@@ -50,12 +50,10 @@ require_once IH_PATH . 'includes/services/class-player-service.php';
 require_once IH_PATH . 'includes/services/class-port-service.php';
 require_once IH_PATH . 'includes/services/class-planet-service.php';
 require_once IH_PATH . 'includes/services/class-combat-service.php';
-require_once IH_PATH . 'includes/services/class-team-service.php';
 require_once IH_PATH . 'includes/services/class-message-service.php';
 require_once IH_PATH . 'includes/services/class-universe-forge.php';
 require_once IH_PATH . 'includes/services/class-discovery-service.php';
 require_once IH_PATH . 'includes/services/class-maintenance-service.php';
-require_once IH_PATH . 'includes/importers/class-legacy-importer.php';
 require_once IH_PATH . 'includes/frontend/class-ih-ui.php';
 require_once IH_PATH . 'includes/frontend/class-ih-actions.php';
 require_once IH_PATH . 'includes/frontend/class-ih-shortcodes.php';

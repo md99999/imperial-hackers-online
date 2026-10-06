@@ -2,20 +2,20 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Private sub-space messages between pilots, plus system notices (sender 0).
+ * Private encrypted messages between hackers, plus system notices (sender 0).
  */
 class IH_Messages {
 
     public static function send($p, $recipient_id, $subject, $text) {
         global $wpdb;
         $recipient = IH_Player::get($recipient_id);
-        if (!$recipient) throw new IH_Game_Exception('Choose a pilot to send to.');
+        if (!$recipient) throw new IH_Game_Exception('Choose a hacker to send to.');
         if ((int) $recipient->id === (int) $p->id) throw new IH_Game_Exception('Talking to yourself again?');
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         $wpdb->insert(IH_DB::t('messages'), [
-            'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id, 'team_id' => 0,
+            'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
             'subject' => substr($subject !== '' ? $subject : '(no subject)', 0, 120),
             'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
@@ -25,7 +25,7 @@ class IH_Messages {
     public static function system($recipient_id, $subject, $text) {
         global $wpdb;
         $wpdb->insert(IH_DB::t('messages'), [
-            'sender_player_id' => 0, 'recipient_player_id' => $recipient_id, 'team_id' => 0,
+            'sender_player_id' => 0, 'recipient_player_id' => $recipient_id,
             'subject' => substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
     }
@@ -62,7 +62,7 @@ class IH_Messages {
     }
 
     public static function sender_label($msg) {
-        return (int) $msg->sender_player_id ? IH_Player::name($msg->sender_player_id) : 'The Imperial Chancery';
+        return (int) $msg->sender_player_id ? IH_Player::name($msg->sender_player_id) : 'The Imperium Hackers Group';
     }
 
     public static function news($limit = 15) {

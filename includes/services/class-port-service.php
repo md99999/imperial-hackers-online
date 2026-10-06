@@ -2,14 +2,16 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Ports, trading, haggling and the hardware/ship dealers.
+ * Systems (the engine's ports), hacking and selling data, haggling, and the two shops.
  *
- * A trading port's class (1-8) is written as three letters giving its stance on
- * Ferrium Ore, Biostock and Machinery in that order: B = port buys, S = port sells.
- * Class 0 is the Aurelian Armory; class 9 is the Imperial Drydock.
+ * A trading system's class (1-8) is written as three letters giving its stance on Data
+ * Classes 1, 2 and 3 in that order: B = the system buys (you Sell to it), S = it sells (you
+ * Spend credits to hack the data out of it). A system that mostly sells is a DataHouse; one
+ * that mostly buys is a Syndicate. Class 0 is the Computer Store in Aurelia; class 9 is the
+ * Imperial Network Building.
  *
- * For a commodity the port SELLS, *_qty is stock on hand.
- * For a commodity the port BUYS, *_qty is how many units it still wants.
+ * For a data class the system SELLS, *_qty is stock on hand.
+ * For a data class the system BUYS, *_qty is how many units it still wants.
  * Both regenerate toward *_max every hour.
  */
 class IH_Ports {
@@ -23,9 +25,18 @@ class IH_Ports {
 
     public static function class_code($class) {
         $class = (int) $class;
-        if ($class === self::ARMORY) return 'Armory';
-        if ($class === self::SHIPYARD) return 'Drydock';
+        if ($class === self::ARMORY) return 'Store';
+        if ($class === self::SHIPYARD) return 'Network';
         return isset(self::CLASSES[$class]) ? self::CLASSES[$class] : '???';
+    }
+
+    /** 'DataHouse' for a system that mostly sells data, 'Syndicate' for one that mostly buys it. */
+    public static function kind($port) {
+        $class = (int) (is_object($port) ? $port->port_class : $port);
+        if ($class === self::ARMORY) return 'Computer Store';
+        if ($class === self::SHIPYARD) return 'Imperial Network Building';
+        if (!isset(self::CLASSES[$class])) return 'System';
+        return substr_count(self::CLASSES[$class], 'S') >= 2 ? 'DataHouse' : 'Syndicate';
     }
 
     public static function in_sector($sector_id) {
@@ -97,33 +108,40 @@ class IH_Ports {
         return max(1, (int) round($c['base'] * (1 + $vol * $deviation)));
     }
 
+    /**
+     * Connects to the subnet's system: one turn, charged once. Outside the Imperial Core a
+     * connection can draw a Federal Security Forces raid; its report is left in
+     * $p->raid_messages, and $p->destroyed is set if the computer was seized.
+     */
     public static function dock($p) {
+        $p->raid_messages = [];
         $port = self::in_sector($p->sector_id);
-        if (!$port) throw new IH_Game_Exception('There is no port in this sector.');
+        if (!$port) throw new IH_Game_Exception('There is no system in this subnet.');
         if ((int) $p->docked_port_id === (int) $port->id) return $port;
         IH_Player::spend_turns($p, (int) IH_Settings::get('dock_turn_cost'));
         IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0]);
+        $p->raid_messages = IH_Combat::raid($p);
         return $port;
     }
 
     public static function require_docked($p) {
         $port = self::in_sector($p->sector_id);
         if (!$port || (int) $p->docked_port_id !== (int) $port->id) {
-            throw new IH_Game_Exception('You must dock at the port first.');
+            throw new IH_Game_Exception('You must connect to the system first.');
         }
         return $port;
     }
 
     /**
-     * Buy from or sell to the docked port.
+     * Spend (hack data out of) or sell to the connected system.
      * $offer is an optional haggled price per unit; 0 accepts the listed price.
      */
     public static function trade($p, $commodity, $qty, $offer = 0) {
         global $wpdb;
-        if (!isset(IH_Game::COMMODITIES[$commodity])) throw new IH_Game_Exception('Unknown commodity.');
+        if (!isset(IH_Game::COMMODITIES[$commodity])) throw new IH_Game_Exception('Unknown data class.');
         $port = self::require_docked($p);
         $mode = self::mode($port, $commodity);
-        if (!$mode) throw new IH_Game_Exception('This port does not trade in that commodity.');
+        if (!$mode) throw new IH_Game_Exception('This system does not deal in that data class.');
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
 
@@ -133,11 +151,11 @@ class IH_Ports {
         $list = self::price($port, $commodity);
 
         if ($mode === 'selling') {
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The port only has %s units of %s for sale.', IH_Game::fmt($stock), $label));
-            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d empty holds.', IH_Player::holds_free($p)));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s units of %s to hack.', IH_Game::fmt($stock), $label));
+            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d units of free memory.', IH_Player::holds_free($p)));
         } else {
-            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only carry %d units of %s.', $p->$commodity, $label));
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The port will only buy %s more units of %s.', IH_Game::fmt($stock), $label));
+            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d units of %s.', $p->$commodity, $label));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more units of %s.', IH_Game::fmt($stock), $label));
         }
 
         list($unit, $exp) = self::haggle($p, $port, $commodity, $mode, $list, (int) $offer);
@@ -147,7 +165,7 @@ class IH_Ports {
         $claimed = $wpdb->query($wpdb->prepare(
             'UPDATE ' . IH_DB::t('ports') . " SET $col = $col - %d WHERE id = %d AND $col >= %d", $qty, $port->id, $qty
         ));
-        if (!$claimed) throw new IH_Game_Exception('Another trader just beat you to it. Please try again.');
+        if (!$claimed) throw new IH_Game_Exception('Another hacker just beat you to it. Please try again.');
 
         if ($mode === 'selling') {
             try {
@@ -157,15 +175,16 @@ class IH_Ports {
                 throw $e;
             }
             IH_Player::add($p, [$commodity => $qty, 'experience' => 1 + $exp]);
-            $msg = sprintf('You bought %s %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
+            $msg = sprintf('You hacked %s units of %s at %s cr each, spending %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         } else {
-            IH_Player::add($p, [$commodity => -$qty, 'credits' => $total, 'experience' => 1 + $exp]);
-            $msg = sprintf('You sold %s %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
+            // Selling is what climbs the ranks, so a sale is worth more experience than a hack.
+            IH_Player::add($p, [$commodity => -$qty, 'credits' => $total, 'experience' => 2 + $exp]);
+            $msg = sprintf('You sold %s units of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         }
-        if ($exp > 1) $msg .= ' "You drive a hard bargain, trader." (+' . $exp . ' experience)';
+        if ($exp > 1) $msg .= ' "Fine, you drive a hard bargain, hacker." (+' . $exp . ' experience)';
         if ($total >= self::NEWSWORTHY_TRADE) {
             IH_Log::news('trade', sprintf('%s %s %s %s units of %s at %s for %s credits.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? 'bought' : 'sold',
+                IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? 'hacked' : 'sold',
                 IH_Game::fmt($qty), $label, $port->port_name, IH_Game::fmt($total)));
         }
         return $msg;
@@ -193,7 +212,7 @@ class IH_Ports {
 
         $key = self::haggle_key($p, $port, $commodity);
         if (get_transient($key . '_lock')) {
-            throw new IH_Game_Exception('The port master refuses to haggle with you again this hour. Trade at the listed price.', 'warning');
+            throw new IH_Game_Exception('The sysop refuses to haggle with you again this hour. Trade at the listed price.', 'warning');
         }
         $state = get_transient($key);
         if (!$state) $state = ['tol' => mt_rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
@@ -209,7 +228,7 @@ class IH_Ports {
         if ($state['attempts'] >= $max) {
             delete_transient($key);
             set_transient($key . '_lock', 1, HOUR_IN_SECONDS);
-            throw new IH_Game_Exception('"You insult me! Get out of my port!" The port master will not haggle with you again this hour.', 'warning');
+            throw new IH_Game_Exception('"Nice try, script kiddie. Connection refused!" The sysop will not haggle with you again this hour.', 'warning');
         }
         $shift = $list * $state['tol'] * mt_rand(40, 80) / 100;
         $state['counter'] = (int) round($mode === 'selling' ? $list - $shift : $list + $shift);
@@ -220,43 +239,50 @@ class IH_Ports {
         ), 'warning');
     }
 
-    /** Price of buying $n more holds when the ship already has $current. Each hold costs a little more. */
+    /** Price of buying $n more memory when the computer already has $current. Each unit costs a little more. */
     public static function hold_cost($current, $n) {
         $base = (int) IH_Settings::get('price_hold_base');
         return (int) ($n * $base + 5 * ($n * $current + $n * ($n - 1) / 2));
     }
 
-    /** @return array item => [label, unit price or null, max purchasable] */
+    /**
+     * What the shops sell. Memory goes into the computer, up to its type's limit; security forces,
+     * honeypots and BuildingSeeds go into the ledger.
+     *
+     * @return array item => [label, unit price or null, max purchasable]
+     */
     public static function hardware_catalog($p, $port) {
         $s = IH_Settings::all();
         $ship = IH_Player::ship($p);
+        $afford = function ($price) use ($p) { return max(0, (int) floor((int) $p->credits / max(1, (int) $price))); };
         $items = [
-            'holds'    => ['Cargo holds', null, max(0, $ship['max_holds'] - $p->cargo_holds)],
-            'fighters' => ['Fighters', $s['price_fighter'], max(0, $ship['max_fighters'] - $p->fighters)],
-            'shields'  => ['Shield points', $s['price_shield'], max(0, $ship['max_shields'] - $p->shield_points)],
-            'drones'   => ['Survey drones', $s['price_survey_drone'], max(0, IH_Discovery::MAX_DRONES - $p->survey_drones)],
+            'holds'    => ['Memory', null, max(0, $ship['max_holds'] - $p->cargo_holds)],
+            'fighters' => ['Security forces', $s['price_fighter'], $afford($s['price_fighter'])],
+            'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
         if ((int) $port->port_class === self::SHIPYARD) {
-            $items['worldseed'] = ['Worldseeds', $s['price_worldseed'], max(0, self::MAX_WORLDSEEDS_CARRIED - $p->worldseeds)];
+            $items['worldseed'] = ['BuildingSeeds', $s['price_worldseed'], max(0, self::MAX_WORLDSEEDS_CARRIED - $p->worldseeds)];
         }
         return $items;
     }
 
     public static function buy_hardware($p, $item, $qty) {
         $port = self::require_docked($p);
-        if (!in_array((int) $port->port_class, [self::ARMORY, self::SHIPYARD], true)) throw new IH_Game_Exception('This port does not sell hardware.');
+        if (!in_array((int) $port->port_class, [self::ARMORY, self::SHIPYARD], true)) throw new IH_Game_Exception('This system does not sell hardware.');
         $catalog = self::hardware_catalog($p, $port);
         if (!isset($catalog[$item])) throw new IH_Game_Exception('That item is not sold here.');
         $qty = (int) $qty;
         list($label, $unit, $max) = $catalog[$item];
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > $max) throw new IH_Game_Exception(sprintf('Your ship can only take %s more %s.', IH_Game::fmt($max), strtolower($label)));
+        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more memory.', IH_Game::fmt($max)));
+        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your ledger can only hold %s more BuildingSeeds.', IH_Game::fmt($max)));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);
-        $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds', 'drones' => 'survey_drones'][$item];
+        $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds'][$item];
         IH_Player::add($p, [$col => $qty]);
-        return sprintf('Purchased %s %s for %s credits.', IH_Game::fmt($qty), strtolower($label), IH_Game::fmt($cost));
+        $where = $item === 'holds' ? 'installed in your computer' : 'added to your ledger';
+        return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), strtolower($label), IH_Game::fmt($cost), $where);
     }
 
     public static function trade_in_value($p) {
@@ -266,49 +292,34 @@ class IH_Ports {
 
     public static function buy_ship($p, $type) {
         $port = self::require_docked($p);
-        if ((int) $port->port_class !== self::SHIPYARD) throw new IH_Game_Exception('Ships are only sold at the Imperial Drydock.');
+        if ((int) $port->port_class !== self::SHIPYARD) throw new IH_Game_Exception('Computers are only sold at the Imperial Network Building.');
         $all = IH_Ships::all();
-        if (!isset($all[$type])) throw new IH_Game_Exception('Unknown ship type.');
-        if ($type === $p->ship_type) throw new IH_Game_Exception('You already fly that model.');
+        if (!isset($all[$type])) throw new IH_Game_Exception('Unknown computer type.');
+        if ($type === $p->ship_type) throw new IH_Game_Exception('You already run that model.');
         $new = $all[$type];
-        if (!empty($new['captain_only']) && !IH_Teams::is_captain($p)) throw new IH_Game_Exception('Only team captains may purchase a ' . $new['name'] . '.');
 
         $cost = max(0, $new['price'] - self::trade_in_value($p));
         IH_Player::spend_credits($p, $cost);
 
+        // Memory carries over up to the new model's limit. Data that will not fit is wiped, the
+        // lowest class first; the ledger is untouched, as it never lived in the old machine.
         $holds = max($new['base_holds'], min((int) $p->cargo_holds, $new['max_holds']));
-        // Anything that will not fit the new hull is left on the dock. Colonists are counted in
-        // berths, the same way holds_used() counts them, and are the last thing put ashore.
-        $cargo = [];
-        foreach (array_keys(IH_Game::COMMODITIES) as $k) $cargo[$k] = (int) $p->$k;
-        $cargo['colonists'] = (int) $p->colonists;
-        $used = function ($cargo) {
-            $n = IH_Player::colonist_holds($cargo['colonists']);
-            foreach (IH_Game::COMMODITIES as $k => $def) $n += $cargo[$k];
-            return $n;
-        };
+        $data = [];
+        foreach (array_keys(IH_Game::COMMODITIES) as $k) $data[$k] = (int) $p->$k;
         foreach (array_keys(IH_Game::COMMODITIES) as $k) {
-            $excess = $used($cargo) - $holds;
+            $excess = array_sum($data) - $holds;
             if ($excess <= 0) break;
-            $cargo[$k] -= min($cargo[$k], $excess);
+            $data[$k] -= min($data[$k], $excess);
         }
-        if ($used($cargo) > $holds) {
-            $berths = max(0, $holds - ($used($cargo) - IH_Player::colonist_holds($cargo['colonists'])));
-            $cargo['colonists'] = min($cargo['colonists'], $berths * IH_Player::colonists_per_hold());
-        }
-        IH_Player::update($p, array_merge($cargo, [
-            'ship_type' => $type, 'cargo_holds' => $holds,
-            'fighters' => min((int) $p->fighters, $new['max_fighters']),
-            'shield_points' => min((int) $p->shield_points, $new['max_shields']),
-        ]));
-        IH_Log::news('ship', sprintf('%s took delivery of a new %s.', $p->alias_name, $new['name']));
-        return sprintf('Congratulations on your new %s! After trade-in it cost %s credits.', $new['name'], IH_Game::fmt($cost));
+        IH_Player::update($p, array_merge($data, ['ship_type' => $type, 'cargo_holds' => $holds]));
+        IH_Log::news('ship', sprintf('%s booted up a new %s.', $p->alias_name, $new['name']));
+        return sprintf('Your new %s is online! After trade-in it cost %s credits.', $new['name'], IH_Game::fmt($cost));
     }
 
     /** Hourly: stock and demand recover toward their maximums. */
     /**
-     * Every port in charted space, with how many warps away it is, nearest first.
-     * Charted means visited, swept by sensors or surveyed: what the pilot could know about.
+     * Every system in charted space, with how many hops away it is, nearest first.
+     * Charted means visited, scanned or charted: what the hacker could know about.
      *
      * @return array list of [port, hops]
      */

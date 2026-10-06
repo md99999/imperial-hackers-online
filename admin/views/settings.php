@@ -3,41 +3,42 @@ if (!defined('ABSPATH')) exit;
 $s = IH_Settings::all();
 $fields = [
     'General' => [
-        'allow_new_players' => ['Allow new pilots', '1 = open registration, 0 = closed.'],
+        'allow_new_players' => ['Allow new hackers', '1 = open registration, 0 = closed.'],
         'turns_per_day' => ['Turns per day', 'Turns reset at midnight (site timezone). Unused turns do not carry over.'],
-        'team_max_members' => ['Max team size', '0 = unlimited.'],
         'news_retention_days' => ['Keep news for (days)', ''],
     ],
     'Turn costs' => [
-        'move_turn_cost' => ['Warp to adjacent sector', ''],
-        'dock_turn_cost' => ['Dock at a port', 'Trading while docked is free.'],
+        'move_turn_cost' => ['Route to an adjacent subnet', ''],
+        'dock_turn_cost' => ['Connect to a system', 'Trading while connected is free.'],
         'attack_turn_cost' => ['Attack', ''],
     ],
-    'New pilots' => [
+    'New hackers' => [
         'starting_credits' => ['Starting credits', ''],
-        'starting_fighters' => ['Starting fighters', ''],
-        'starting_shields' => ['Starting shields', ''],
-        'starting_holds' => ['Starting cargo holds', ''],
+        'starting_fighters' => ['Starting security forces', 'Put in the new hacker\'s ledger.'],
+        'starting_shields' => ['Starting honeypots', 'Put in the new hacker\'s ledger.'],
+        'starting_holds' => ['Starting memory', 'Also the memory a replacement Scrapdeck 386 comes with.'],
     ],
     'Economy' => [
-        'port_regen_percent' => ['Port regeneration % per hour', 'How fast ports restock and regain demand.'],
-        'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a port stops haggling for an hour.'],
-        'price_fighter' => ['Fighter price', ''],
-        'price_shield' => ['Shield point price', ''],
-        'price_hold_base' => ['Cargo hold base price', 'Each additional hold costs 5 credits more than the last.'],
-        'price_worldseed' => ['Worldseed price', ''],
-        'price_colonist' => ['Colonist price (Aurelia Prime)', ''],
-        'colonists_per_hold' => ['Colonists per cargo hold', 'Settlers travel in berths, so one hold carries this many.'],
-        'planet_output_percent' => ['Planet output (%)', 'Scales every planet class\'s daily production, in units of cargo. 100 is the base rate, 300 the default; each bastion level adds a further 10%.'],
-        'price_survey_drone' => ['Survey drone price', 'Charts every sector within 3 warps of where it is launched.'],
-        'price_nebula_chart' => ['Nebula chart price', 'Charts every sector in one nebula.'],
+        'port_regen_percent' => ['System regeneration % per hour', 'How fast systems restock and regain demand.'],
+        'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a sysop stops haggling for an hour.'],
+        'price_fighter' => ['Security force price', ''],
+        'price_shield' => ['Honeypot price', ''],
+        'price_hold_base' => ['Memory base price', 'Each additional unit costs 5 credits more than the last.'],
+        'price_worldseed' => ['BuildingSeed price', ''],
+        'price_colonist' => ['Scammer signing fee', ''],
+        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 300 the default; each bastion level adds a further 10%.'],
+        'price_nebula_chart' => ['Network chart price', 'Charts every subnet in one zone of the net.'],
     ],
     'Exploration' => [
-        'discovery_chance' => ['Discovery chance %', 'Chance that a first visit to a sector outside the Imperial Core turns up salvage, a credit cache, abandoned fighters, a survey beacon or a pirate ambush.'],
+        'discovery_chance' => ['Discovery chance %', 'Chance that a first visit to a subnet outside the Imperial Core turns up a data dump, a crypto wallet, abandoned security forces, an old network map, or trouble.'],
     ],
-    'Universe' => [
-        'core_sectors' => ['Imperial Core sectors', 'Sectors 1-N are protected the Imperial Core. Applied at the next Universe Forge.'],
-        'vraxori_regeneration_rate' => ['Vraxori fighter regeneration / hour', 'Per fleet, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
+    'Federal Security Forces raids' => [
+        'raid_chance' => ['Raid chance %', 'Chance of a raid on each route hop or connection just outside the Imperial Core; it rises by a tenth of itself for every hop further from Aurelia. 0 turns raids off.'],
+        'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid. 100 is the default.'],
+    ],
+    'Network' => [
+        'core_sectors' => ['Imperial Core subnets', 'Subnets 001-N are the protected Imperial Core. Applied at the next network founding.'],
+        'vraxori_regeneration_rate' => ['Cobalt Wardens regeneration / hour', 'Security forces per group, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
     ],
 ];
 ?>
@@ -50,7 +51,7 @@ $fields = [
                 <tr>
                     <th><label for="ih-<?php echo esc_attr($key); ?>"><?php echo esc_html($row[0]); ?></label></th>
                     <td>
-                        <input id="ih-<?php echo esc_attr($key); ?>" name="ib[<?php echo esc_attr($key); ?>]"
+                        <input id="ih-<?php echo esc_attr($key); ?>" name="ih[<?php echo esc_attr($key); ?>]"
                                type="<?php echo $text ? 'text' : 'number'; ?>" <?php echo $text ? '' : 'min="0"'; ?>
                                value="<?php echo esc_attr($s[$key]); ?>" class="<?php echo $text ? 'regular-text' : 'small-text'; ?>">
                         <?php if ($row[1]) : ?><p class="description"><?php echo esc_html($row[1]); ?></p><?php endif; ?>

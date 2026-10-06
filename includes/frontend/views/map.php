@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 global $wpdb;
 $show_all = current_user_can('manage_options') && !empty($_GET['all']);
 $graph = IH_Pathfinder::graph();
-// "Explored" here means charted: the pilot knows the sector's contents, from a visit or a scan.
+// "Explored" here means charted: the hacker knows the subnet's contents, from a visit or a scan.
 $explored = array_flip(IH_Player::charted_ids($p->id));
 $visited = array_flip(IH_Player::visited_ids($p->id));
 if ($show_all) {
@@ -12,7 +12,7 @@ if ($show_all) {
     $visited = $explored;
 }
 
-// Known sectors = charted ones plus anything a warp from them leads to.
+// Known subnets = charted ones plus anything a route from them leads to.
 $known = $explored;
 foreach (array_keys($explored) as $sid) {
     foreach ($graph[$sid] ?? [] as $to) $known[$to] = true;
@@ -26,8 +26,8 @@ foreach (array_chunk($ids, 1000) as $chunk) {
 $ports = [];
 foreach ($wpdb->get_results('SELECT sector_id, port_class FROM ' . IH_DB::t('ports')) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
 $planets = [];
-foreach ($wpdb->get_results('SELECT sector_id, owner_player_id, team_id FROM ' . IH_DB::t('planets')) as $r) {
-    $mine = (int) $r->owner_player_id === (int) $p->id || ((int) $p->team_id && (int) $r->team_id === (int) $p->team_id);
+foreach ($wpdb->get_results('SELECT sector_id, owner_player_id FROM ' . IH_DB::t('planets')) as $r) {
+    $mine = (int) $r->owner_player_id === (int) $p->id;
     $already_mine = ($planets[(int) $r->sector_id] ?? '') === 'mine';
     $planets[(int) $r->sector_id] = ($mine || $already_mine) ? 'mine' : 'other';
 }
@@ -42,7 +42,7 @@ foreach (array_keys($explored) as $a) {
         if (isset($drawn[$key])) continue;
         $drawn[$key] = true;
         $two_way = in_array($a, $graph[$b] ?? [], true);
-        // A lane only counts as one-way once both ends are explored.
+        // A route only counts as one-way once both ends are explored.
         $one_way = !$two_way && isset($explored[$b]);
         $edges .= sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" class="%s"%s/>',
             $sectors[$a]->x, $sectors[$a]->y, $sectors[$b]->x, $sectors[$b]->y,
@@ -54,7 +54,7 @@ $nodes = '';
 foreach ($sectors as $id => $s) {
     $is_explored = isset($explored[$id]);
     $classes = ['ih-n'];
-    $title = 'Sector ' . $id;
+    $title = 'Subnet ' . IH_Game::subnet($id);
     if (!$is_explored) {
         $classes[] = 'ih-n-unexplored';
         $title .= ' (uncharted)';
@@ -66,9 +66,9 @@ foreach ($sectors as $id => $s) {
         }
         if (isset($ports[$id])) {
             $classes[] = in_array($ports[$id], [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true) ? 'ih-n-special' : 'ih-n-port';
-            $title .= ' - port ' . IH_Ports::class_code($ports[$id]);
+            $title .= ' - system ' . IH_Ports::class_code($ports[$id]);
         }
-        if (isset($planets[$id])) $title .= $planets[$id] === 'mine' ? ' - your planet' : ' - planet';
+        if (isset($planets[$id])) $title .= $planets[$id] === 'mine' ? ' - your building' : ' - building';
     }
     if ($id === (int) $p->sector_id) {
         $classes[] = 'ih-n-current';
@@ -77,24 +77,24 @@ foreach ($sectors as $id => $s) {
     $ring = ($is_explored && isset($planets[$id]))
         ? sprintf('<circle cx="%.1f" cy="%.1f" r="7" class="ih-ring ih-ring-%s"/>', $s->x, $s->y, $planets[$id]) : '';
     $nodes .= sprintf(
-        '<a href="%s">%s<circle cx="%.1f" cy="%.1f" r="%d" class="%s"><title>%s</title></circle><text x="%.1f" y="%.1f" class="ih-lbl">%d</text></a>',
+        '<a href="%s">%s<circle cx="%.1f" cy="%.1f" r="%d" class="%s"><title>%s</title></circle><text x="%.1f" y="%.1f" class="ih-lbl">%s</text></a>',
         esc_url(IH_UI::url('computer', ['target' => $id])), $ring, $s->x, $s->y, $id === (int) $p->sector_id ? 6 : 4,
-        esc_attr(implode(' ', $classes)), esc_html($title), $s->x + 6, $s->y - 6, $id
+        esc_attr(implode(' ', $classes)), esc_html($title), $s->x + 6, $s->y - 6, esc_html(IH_Game::subnet($id))
     );
 }
 $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
 ?>
 <div class="ih-panel">
-    <h2>Galaxy Map</h2>
+    <h2>Network Map</h2>
     <p class="ih-small ih-dim">
-        <?php echo $show_all ? 'Administrator view: the whole universe.' : sprintf('%s sectors charted, %s visited.', IH_Game::fmt(count($explored)), IH_Game::fmt(count($visited))); ?>
-        Drag to pan, scroll or use the buttons to zoom. Click a sector to plot a course there.
+        <?php echo $show_all ? 'Administrator view: the whole network.' : sprintf('%s subnets charted, %s visited.', IH_Game::fmt(count($explored)), IH_Game::fmt(count($visited))); ?>
+        Drag to pan, scroll or use the buttons to zoom. Click a subnet to route there.
     </p>
     <div class="ih-map-controls">
         <button type="button" class="ih-btn ih-btn-small" data-map="in" aria-label="Zoom in">+</button>
         <button type="button" class="ih-btn ih-btn-small" data-map="out" aria-label="Zoom out">&minus;</button>
-        <button type="button" class="ih-btn ih-btn-small" data-map="home">Center on ship</button>
-        <button type="button" class="ih-btn ih-btn-small" data-map="all">Whole galaxy</button>
+        <button type="button" class="ih-btn ih-btn-small" data-map="home">Center on me</button>
+        <button type="button" class="ih-btn ih-btn-small" data-map="all">Whole network</button>
         <?php if (current_user_can('manage_options')) : ?>
             <a class="ih-btn ih-btn-small ih-btn-alt" href="<?php echo esc_url(IH_UI::url('map', $show_all ? [] : ['all' => 1])); ?>"><?php echo $show_all ? 'My explored map' : 'Admin: reveal all'; ?></a>
         <?php endif; ?>
@@ -102,7 +102,7 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
     <div class="ih-map-wrap">
         <svg class="ih-map" viewBox="<?php echo esc_attr(sprintf('%.1f %.1f 250 250', $here->x - 125, $here->y - 125)); ?>"
              data-cx="<?php echo esc_attr($here->x); ?>" data-cy="<?php echo esc_attr($here->y); ?>"
-             role="img" aria-label="Map of charted sectors" xmlns="http://www.w3.org/2000/svg">
+             role="img" aria-label="Map of charted subnets" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <marker id="ih-arrow" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
                     <path d="M0,0 L10,5 L0,10 z" class="ih-arrow"/>
@@ -115,12 +115,12 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
     <ul class="ih-legend">
         <li><span class="ih-key ih-n-current"></span> You</li>
         <li><span class="ih-key ih-n-fed"></span> Imperial Core</li>
-        <li><span class="ih-key ih-n-port"></span> Port</li>
-        <li><span class="ih-key ih-n-special"></span> Armory / Drydock</li>
-        <li><span class="ih-key ih-ring-mine"></span> Your planet</li>
-        <li><span class="ih-key ih-ring-other"></span> Other planet</li>
+        <li><span class="ih-key ih-n-port"></span> System</li>
+        <li><span class="ih-key ih-n-special"></span> Computer Store / Network Building</li>
+        <li><span class="ih-key ih-ring-mine"></span> Your building</li>
+        <li><span class="ih-key ih-ring-other"></span> Other building</li>
         <li><span class="ih-key ih-n-charted"></span> Charted, not visited</li>
         <li><span class="ih-key ih-n-unexplored"></span> Uncharted</li>
-        <li><span class="ih-key-line"></span> One-way lane</li>
+        <li><span class="ih-key-line"></span> One-way route</li>
     </ul>
 </div>

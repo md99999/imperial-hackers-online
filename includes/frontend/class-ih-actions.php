@@ -26,7 +26,7 @@ class IH_Actions {
         $action = sanitize_key(wp_unslash($_POST['ih_action']));
         $p = IH_Player::current();
         try {
-            if (!$p && $action !== 'register') throw new IH_Game_Exception('Create a pilot first.');
+            if (!$p && $action !== 'register') throw new IH_Game_Exception('Create a hacker first.');
             list($messages, $goto) = self::dispatch($action, $p);
             foreach ((array) $messages as $m) {
                 if (is_array($m)) IH_UI::flash($m[0], $m[1]); else IH_UI::flash('success', $m);
@@ -62,28 +62,29 @@ class IH_Actions {
         switch ($action) {
             case 'register':
                 IH_Player::create(get_current_user_id(), self::text('alias'), self::text('ship_name'));
-                return [['Your pilot is registered. Welcome aboard!'], 'sector'];
+                return [['Your hacker is registered. Welcome to Cryptara Prime!'], 'sector'];
 
             // Navigation
             case 'move':
                 $events = IH_Player::move($p, self::int('to'));
-                return [$events ?: [sprintf('Warped to sector %d.', $p->sector_id)], 'sector'];
+                return [$events ?: [sprintf('Routed to subnet %s.', IH_Game::subnet($p->sector_id))], 'sector'];
             case 'autopilot':
                 return [IH_Player::autopilot($p, self::int('target')), 'sector'];
             case 'fly':
-                // Plot, fly and then dock or land in one go: the whole "where next" loop as a
-                // single click, whether next is a port or one of your own worlds.
+                // Route & Connect or Route & Enter in one go: the whole "where next" loop as a
+                // single click, whether next is a system or one of your own buildings.
                 return IH_Player::fly($p, self::int('target'), self::int('dock') === 1, self::int('planet'));
-            case 'launch_drone':
-                return [[IH_Discovery::launch_drone($p)], null];
 
-            // Ports
+            // Systems
             case 'dock':
                 $port = IH_Ports::dock($p);
-                return [[sprintf('Docked at %s.', $port->port_name)], 'port'];
+                $msgs = array_map(function ($m) { return ['warning', $m]; }, $p->raid_messages);
+                if (!empty($p->destroyed)) return [$msgs, 'dashboard'];
+                $msgs[] = ['success', sprintf('Connected to %s.', $port->port_name)];
+                return [$msgs, 'port'];
             case 'undock':
                 IH_Player::update($p, ['docked_port_id' => 0]);
-                return [['You undock and return to open space.'], 'sector'];
+                return [['You disconnect and drop back to the subnet.'], 'sector'];
             case 'trade':
                 return [[IH_Ports::trade($p, sanitize_key(self::field('commodity')), self::int('qty'), self::int('offer'))], null];
             case 'buy_hardware':
@@ -93,13 +94,13 @@ class IH_Actions {
             case 'buy_chart':
                 return [[IH_Discovery::buy_nebula_chart($p, self::text('nebula'))], null];
 
-            // Planets
+            // Buildings
             case 'land':
                 $planet = IH_Planets::land($p, self::int('planet_id'));
-                return [[sprintf('You land on %s.', $planet->planet_name)], 'planet'];
+                return [[sprintf('You enter %s.', $planet->planet_name)], 'planet'];
             case 'leave_planet':
                 IH_Planets::leave($p);
-                return [['You lift off into orbit.'], 'sector'];
+                return [['You step back out onto the street.'], 'sector'];
             case 'claim_planet':
                 return [[IH_Planets::claim($p)], null];
             case 'planet_transfer':
@@ -127,27 +128,11 @@ class IH_Actions {
             case 'recall':
                 return [[IH_Combat::recall($p, self::int('fleet_id'), self::int('qty'))], 'sector'];
 
-            // Ship
+            // Computer
             case 'rename_ship':
                 return [[IH_Player::rename_ship($p, self::text('name'))], null];
             case 'jettison':
                 return [[IH_Player::jettison($p, sanitize_key(self::field('commodity')), self::int('qty'))], null];
-
-            // Teams
-            case 'team_create':
-                return [[IH_Teams::create($p, self::text('team_name'), (string) self::field('password'))], null];
-            case 'team_join':
-                return [[IH_Teams::join($p, self::int('team_id'), (string) self::field('password'))], null];
-            case 'team_leave':
-                return [[IH_Teams::leave($p)], null];
-            case 'team_kick':
-                return [[IH_Teams::kick($p, self::int('member_id'))], null];
-            case 'team_captain':
-                return [[IH_Teams::make_captain($p, self::int('member_id'))], null];
-            case 'team_disband':
-                return [[IH_Teams::disband($p)], null];
-            case 'team_post':
-                return [[IH_Teams::post($p, self::field('message'))], null];
 
             // Messages
             case 'send_message':

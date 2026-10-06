@@ -1,4 +1,4 @@
-/* Imperial Hackers Online front-end: confirmation prompts and galaxy map pan/zoom. */
+/* Imperial Hackers Online front-end: confirmation prompts and network map pan/zoom. */
 (function () {
   'use strict';
 

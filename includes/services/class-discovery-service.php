@@ -2,25 +2,24 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Exploration rewards: finds on a pilot's first visit to a sector, survey drones and nebula charts.
+ * Exploration rewards: finds on a hacker's first visit to a subnet, and network charts.
+ * (A zone of the net is the engine's nebula.)
  */
 class IH_Discovery {
-    const DRONE_RADIUS = 3;
     const BEACON_RADIUS = 2;
-    const MAX_DRONES = 5;
 
     /** Relative weights of each kind of find. */
     const FINDS = ['salvage' => 30, 'cache' => 22, 'beacon' => 16, 'fighters' => 12, 'storm' => 8, 'tithe' => 7, 'ambush' => 5];
 
     /**
-     * Called on a pilot's first visit to a sector outside the Imperial Core.
+     * Called on a hacker's first visit to a subnet outside the Imperial Core.
      * @return string[] messages
      */
     public static function first_visit($p) {
         if (IH_Game::is_core($p->sector_id)) return [];
         IH_Player::add($p, ['experience' => 1]);
         if (mt_rand(1, 100) > (int) IH_Settings::get('discovery_chance')) {
-            return [sprintf('Sector %d entered in your charts. (+1 experience)', $p->sector_id)];
+            return [sprintf('Subnet %s added to your charts. (+1 experience)', IH_Game::subnet($p->sector_id))];
         }
         $roll = mt_rand(1, array_sum(self::FINDS));
         foreach (self::FINDS as $kind => $weight) {
@@ -29,16 +28,18 @@ class IH_Discovery {
         return [call_user_func([__CLASS__, 'find_' . $kind], $p) . ' (+1 experience)'];
     }
 
-    /** Files a short dispatch with the Gazette about something that befell a pilot out on the frontier. */
+    /** Files a short news item about something that befell a hacker out on the frontier. */
     private static function report($p, $line) {
-        IH_Log::news('discovery', sprintf('%s %s, in sector %d: %s',
-            IH_Game::rank_title($p->experience), $p->alias_name, $p->sector_id, $line));
+        IH_Log::news('discovery', sprintf('%s %s, in subnet %s: %s',
+            IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), $line));
     }
 
-    private static function wreck_name() {
-        $kind = ['freighter', 'courier', 'ore barge', 'survey cutter', 'pilgrim ark', 'guild hauler', 'patrol skiff'];
-        $name = ['Vesper', 'Obedience', 'Lady Ysolde', 'Tithe Collector', 'Marrow Star', 'Faithful Oath', 'Cinder Rose', 'Brannoch Pride', 'Last Ember', 'Kestrel'];
-        return 'the derelict ' . $kind[array_rand($kind)] . ' ' . $name[array_rand($name)];
+    private static function dump_name() {
+        $kind = ['an unsecured S3 bucket', 'a forgotten FTP server', 'an open Elasticsearch node', 'a backup tape in a skip',
+                 'an unlocked admin panel', 'a pastebin dump', 'a misconfigured test server'];
+        $owner = ['Vesper Logistics', 'the Ministry of Forms', 'Lady Ysolde\'s Fintech', 'Tithe Collections Ltd', 'Marrow Star Media',
+                  'Faithful Oath Insurance', 'Cinder Rose Pharma', 'Brannoch Holdings', 'Last Ember Bank', 'Kestrel Telecom'];
+        return $kind[array_rand($kind)] . ' belonging to ' . $owner[array_rand($owner)];
     }
 
     private static function credit_find($p, $min, $max) {
@@ -48,93 +49,80 @@ class IH_Discovery {
     }
 
     private static function find_salvage($p) {
-        $wreck = self::wreck_name();
+        $dump = self::dump_name();
         $commodity = array_rand(IH_Game::COMMODITIES);
         $qty = min(mt_rand(5, 25), IH_Player::holds_free($p));
         if ($qty <= 0) {
             $credits = self::credit_find($p, 50, 150);
-            return sprintf('You find %s drifting here. Your holds are full, so you strip its credit chip instead: %s credits.', $wreck, IH_Game::fmt($credits));
+            return sprintf('You stumble on %s. Your memory is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
         }
         IH_Player::add($p, [$commodity => $qty]);
-        self::report($p, sprintf('salvaged %d units of %s from %s.', $qty, IH_Game::label($commodity), $wreck));
-        return sprintf('You find %s drifting here and salvage %d units of %s.', $wreck, $qty, IH_Game::label($commodity));
+        self::report($p, sprintf('copied %d units of %s out of %s.', $qty, IH_Game::label($commodity), $dump));
+        return sprintf('You stumble on %s and copy %d units of %s.', $dump, $qty, IH_Game::label($commodity));
     }
 
     private static function find_cache($p) {
         $credits = self::credit_find($p, 100, 600);
-        self::report($p, sprintf("found a smuggler's cache worth %s credits.", IH_Game::fmt($credits)));
-        return sprintf("Your sensors pick up a smuggler's cache hidden in an asteroid: %s credits!", IH_Game::fmt($credits));
+        self::report($p, sprintf('found a forgotten crypto wallet worth %s credits.', IH_Game::fmt($credits)));
+        return sprintf('A forgotten crypto wallet, seed phrase saved in a text file next to it: %s credits!', IH_Game::fmt($credits));
     }
 
     private static function find_fighters($p) {
-        $room = IH_Player::ship($p)['max_fighters'] - (int) $p->fighters;
-        $qty = min(mt_rand(5, 30), $room);
-        if ($qty <= 0) {
-            $credits = self::credit_find($p, 50, 150);
-            return sprintf('You find abandoned fighters but have no room for them, so you sell their targeting cores for %s credits.', IH_Game::fmt($credits));
-        }
+        $qty = mt_rand(5, 30);
         IH_Player::add($p, ['fighters' => $qty]);
-        self::report($p, sprintf('recovered %d abandoned fighters.', $qty));
-        return sprintf('%d abandoned fighters answer your recall signal and dock with your ship.', $qty);
+        self::report($p, sprintf('took over %d abandoned security forces.', $qty));
+        return sprintf('%d abandoned security forces, still running default credentials, now answer to you. They join your ledger.', $qty);
     }
 
     private static function find_beacon($p) {
         $sectors = array_keys(IH_Pathfinder::distances(null, (int) $p->sector_id, self::BEACON_RADIUS));
         $added = IH_Player::chart($p->id, $sectors);
-        if ($added) self::report($p, sprintf('woke an old survey beacon and charted %d more sectors.', $added));
+        if ($added) self::report($p, sprintf('found an old network map and charted %d more subnets.', $added));
         return $added
-            ? sprintf('An old Imperial survey beacon uploads its charts: %d more sectors added to your map.', $added)
-            : 'An old Imperial survey beacon hails you, but its charts hold nothing you don\'t already know.';
+            ? sprintf('An old network map on a dusty file share charts %d more subnets for you.', $added)
+            : 'You find an old network map, but it shows nothing you don\'t already know.';
     }
 
     private static function find_ambush($p) {
         global $wpdb;
         $wpdb->insert(IH_DB::t('fleets'), [
-            'faction' => IH_Factions::REAVER_PIRATES, 'owner_player_id' => 0, 'team_id' => 0,
+            'faction' => IH_Factions::REAVER_PIRATES, 'owner_player_id' => 0,
             'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
         ]);
-        self::report($p, 'was ambushed by Reaver Pirates lying in wait behind a false distress call.');
-        return 'A distress call lures you in... it is a trap! Reaver Pirates drop out of hiding.';
+        self::report($p, 'walked into a blue team honeypot and woke the Sentinel Corps.');
+        return 'A juicy-looking server with "passwords.xlsx" on the desktop... it is a honeypot! The Sentinel Corps lock onto you.';
     }
 
-    /** A meteoroid swarm or a hull breach: some of the cargo goes out into the dark. */
+    /** An intrusion detection system catches the copy in progress: some of the data is wiped. */
     private static function find_storm($p) {
         $carried = [];
         foreach (array_keys(IH_Game::COMMODITIES) as $key) {
             if ((int) $p->$key > 0) $carried[] = $key;
         }
         if (!$carried) {
-            return 'A meteoroid swarm rattles the hull. With empty holds you have nothing to lose, and fly on.';
+            return 'An intrusion detection system flags your connection. With nothing in memory, there is nothing for it to wipe.';
         }
         $commodity = $carried[array_rand($carried)];
         $lost = max(1, (int) round((int) $p->$commodity * mt_rand(10, 35) / 100));
         IH_Player::add($p, [$commodity => -$lost]);
-        self::report($p, sprintf('lost %d units of %s to a meteoroid swarm.', $lost, IH_Game::label($commodity)));
-        return sprintf('A meteoroid swarm tears through a cargo bay: %d units of %s are lost to the dark.',
+        self::report($p, sprintf('lost %d units of %s to an intrusion detection system.', $lost, IH_Game::label($commodity)));
+        return sprintf('An intrusion detection system catches you mid-copy and wipes %d units of %s from memory.',
             $lost, IH_Game::label($commodity));
     }
 
-    /** A revenue cutter collects the Crown's due from passing traders. */
+    /** An Imperial auditor takes the Imperium's cut from hackers passing through. */
     private static function find_tithe($p) {
         $due = min((int) $p->credits, max(50, (int) round((int) $p->credits * mt_rand(3, 8) / 100)));
         if ($due < 1) {
-            return "A revenue cutter hails you for the Crown's tithe, finds your accounts empty, and waves you on.";
+            return "An Imperial auditor comes for the Imperium's cut, finds your accounts empty, and lets you go.";
         }
         IH_Player::add($p, ['credits' => -$due]);
-        self::report($p, sprintf('paid a tithe of %s credits to a revenue cutter.', IH_Game::fmt($due)));
-        return sprintf("A revenue cutter collects the Crown's tithe: %s credits.", IH_Game::fmt($due));
+        self::report($p, sprintf('paid %s credits to an Imperial auditor.', IH_Game::fmt($due)));
+        return sprintf("An Imperial auditor takes the Imperium's cut: %s credits.", IH_Game::fmt($due));
     }
 
-    public static function launch_drone($p) {
-        if ((int) $p->survey_drones < 1) throw new IH_Game_Exception('You have no survey drones. Buy them at the Aurelian Armory or the Imperial Drydock.');
-        $sectors = array_keys(IH_Pathfinder::distances(null, (int) $p->sector_id, self::DRONE_RADIUS));
-        IH_Player::add($p, ['survey_drones' => -1]);
-        $added = IH_Player::chart($p->id, $sectors);
-        return sprintf('Your survey drone sweeps every sector within %d warps: %d new sectors charted.', self::DRONE_RADIUS, $added);
-    }
-
-    /** @return array nebula name => [sectors, charted by this pilot], excluding the Imperial Core */
+    /** @return array zone name => [subnets, charted by this hacker], excluding the Imperial Core */
     public static function nebulae($p) {
         global $wpdb;
         $rows = $wpdb->get_results($wpdb->prepare(
@@ -152,14 +140,14 @@ class IH_Discovery {
         global $wpdb;
         $port = IH_Ports::require_docked($p);
         if (!in_array((int) $port->port_class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) {
-            throw new IH_Game_Exception('Nebula charts are sold only at the Aurelian Armory and the Imperial Drydock.');
+            throw new IH_Game_Exception('Network charts are sold only at the Computer Store and the Imperial Network Building.');
         }
         $sectors = array_map('intval', $wpdb->get_col($wpdb->prepare(
             'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE nebula = %s AND is_core = 0', $nebula
         )));
-        if (!$sectors) throw new IH_Game_Exception('No such nebula is known to the Chancery cartographers.');
+        if (!$sectors) throw new IH_Game_Exception('No such zone is known to the Imperium cartographers.');
         IH_Player::spend_credits($p, (int) IH_Settings::get('price_nebula_chart'));
         $added = IH_Player::chart($p->id, $sectors);
-        return sprintf('You purchase the Chancery chart of %s: %d new sectors added to your map.', $nebula, $added);
+        return sprintf('You buy the network chart of %s: %d new subnets added to your map.', $nebula, $added);
     }
 }

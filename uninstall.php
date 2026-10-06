@@ -6,7 +6,7 @@
 if (!defined('WP_UNINSTALL_PLUGIN')) exit;
 
 global $wpdb;
-$tables = ['players', 'sectors', 'warps', 'ports', 'planets', 'teams', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
+$tables = ['players', 'sectors', 'warps', 'ports', 'planets', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
 foreach ($tables as $table) {
     $wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'ih_' . $table);
 }

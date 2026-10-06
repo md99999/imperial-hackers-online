@@ -4,10 +4,10 @@ global $wpdb;
 $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER BY alias_name');
 ?>
 <?php if (!$players) : ?>
-    <p>No pilots have registered yet.</p>
+    <p>No hackers have registered yet.</p>
 <?php else : ?>
 <table class="widefat striped">
-    <thead><tr><th>Pilot</th><th>WP user</th><th>Ship</th><th>Exp</th><th>Last seen</th><th>Sector / Turns / Credits / Fighters</th><th></th></tr></thead>
+    <thead><tr><th>Hacker</th><th>WP user</th><th>Computer</th><th>Exp</th><th>Last seen</th><th>Subnet / Turns / Credits / Security forces</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($players as $pl) :
         $user = get_userdata($pl->user_id); ?>
@@ -20,15 +20,15 @@ $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER B
             <td>
                 <?php echo IH_Admin::form_open('player_update'); ?>
                     <input type="hidden" name="player_id" value="<?php echo (int) $pl->id; ?>">
-                    <input type="number" name="sector_id" value="<?php echo (int) $pl->sector_id; ?>" class="small-text" min="1" title="Sector">
+                    <input type="number" name="sector_id" value="<?php echo (int) $pl->sector_id; ?>" class="small-text" min="1" title="Subnet">
                     <input type="number" name="turns_remaining" value="<?php echo (int) $pl->turns_remaining; ?>" class="small-text" min="0" title="Turns">
                     <input type="number" name="credits" value="<?php echo (int) $pl->credits; ?>" class="small-text" min="0" title="Credits">
-                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Fighters">
+                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Security forces in ledger">
                     <button class="button button-small">Save</button>
                 </form>
             </td>
             <td>
-                <?php echo IH_Admin::form_open('player_delete', 'onsubmit="return confirm(\'Delete this pilot permanently?\')"'); ?>
+                <?php echo IH_Admin::form_open('player_delete', 'onsubmit="return confirm(\'Delete this hacker permanently?\')"'); ?>
                     <input type="hidden" name="player_id" value="<?php echo (int) $pl->id; ?>">
                     <button class="button button-small button-link-delete">Delete</button>
                 </form>

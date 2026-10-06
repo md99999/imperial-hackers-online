@@ -1,9 +1,9 @@
 <?php
 /**
- * The ship's computer in miniature, for pages other than the Computer page: fly to a sector,
- * and find a port that buys or sells a given commodity. Every result flies and docks in one
- * click. The Computer page keeps the full set: the plotted course, every known port and the
- * charted-space figures.
+ * The Scanner in miniature, for pages other than the Scanner page: route to a subnet, and find
+ * a system that buys or sells a given data class. Every result routes and connects in one
+ * click. The Scanner page keeps the full set: the planned route, every known system and the
+ * charted-net figures.
  *
  * @var object $p
  * @var string $ih_panel_page the page key this panel is rendered on, for its own GET forms
@@ -17,42 +17,42 @@ $ih_move = (int) IH_Settings::get('move_turn_cost');
 $ih_dock = (int) IH_Settings::get('dock_turn_cost');
 ?>
 <div class="ih-panel">
-    <h3>Ship's computer</h3>
+    <h3>Quick scanner</h3>
 
     <?php echo IH_UI::form_open('fly', 'ih-inline'); ?>
-        <label>Fly to sector <input type="number" name="target" min="1" class="ih-num" required aria-label="Destination sector"></label>
-        <label class="ih-small"><input type="checkbox" name="dock" value="1" checked> dock on arrival</label>
-        <button type="submit" class="ih-btn">Engage</button>
+        <label>Route to subnet <input type="number" name="target" min="1" class="ih-num" required aria-label="Destination subnet"></label>
+        <label class="ih-small"><input type="checkbox" name="dock" value="1" checked> connect on arrival</label>
+        <button type="submit" class="ih-btn">Auto-Route</button>
     </form>
-    <p class="ih-small ih-dim">Each warp costs <?php echo $ih_move; ?> turn, docking <?php echo $ih_dock; ?>.
+    <p class="ih-small ih-dim">Each hop costs <?php echo $ih_move; ?> turn, connecting <?php echo $ih_dock; ?>.
         You have <?php echo (int) $p->turns_remaining; ?>.
-        <a href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the full computer</a> to see the course first,
-        read the known-port table or check your deployed fighters.</p>
+        <a href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the full Scanner</a> to see the route first,
+        read the known-system table or check your deployed security forces.</p>
 
     <?php echo IH_UI::get_form_open($ih_panel_page); ?>
         <label>Where can I
             <select name="want">
-                <option value="buy" <?php selected($ih_want, 'buy'); ?>>buy</option>
+                <option value="buy" <?php selected($ih_want, 'buy'); ?>>hack</option>
                 <option value="sell" <?php selected($ih_want, 'sell'); ?>>sell</option>
             </select>
         </label>
-        <select name="find" aria-label="Commodity">
+        <select name="find" aria-label="Data class">
             <?php foreach (IH_Game::COMMODITIES as $key => $c) : ?>
                 <option value="<?php echo esc_attr($key); ?>" <?php selected($ih_find, $key); ?>><?php echo esc_html($c['label']); ?></option>
             <?php endforeach; ?>
         </select>
-        <button type="submit" class="ih-btn ih-btn-alt">Search</button>
+        <button type="submit" class="ih-btn ih-btn-alt">Scan</button>
     </form>
 
     <?php if (isset(IH_Game::COMMODITIES[$ih_find])) :
         $ih_matches = IH_Ports::search($p, $ih_find, $ih_want, 10); ?>
         <?php if (!$ih_matches) : ?>
-            <p class="ih-dim ih-small">No charted port <?php echo $ih_want === 'buy' ? 'sells' : 'buys'; ?>
-                <?php echo esc_html(IH_Game::label($ih_find)); ?>. Explore further, or buy a survey drone or nebula chart.</p>
+            <p class="ih-dim ih-small">No charted system <?php echo $ih_want === 'buy' ? 'sells' : 'buys'; ?>
+                <?php echo esc_html(IH_Game::label($ih_find)); ?>. Explore further, or buy a network chart.</p>
         <?php else : ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Sector</th><th>Port</th><th>Class</th><th>Units</th><th>Price</th><th>Turns</th><th></th></tr></thead>
+                <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Units</th><th>Price</th><th>Turns</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($ih_matches as $m) : ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
@@ -63,7 +63,7 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
                         <td><?php echo IH_Game::fmt($m['price']); ?></td>
                         <td><?php echo (int) $m['turns']; ?></td>
                         <td><?php if ($m['reachable']) {
-                                echo IH_UI::button('fly', 'Fly & dock', ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small');
+                                echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small');
                             } else {
                                 echo '<span class="ih-small ih-bad">not enough turns</span>';
                             } ?></td>

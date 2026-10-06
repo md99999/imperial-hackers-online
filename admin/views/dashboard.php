@@ -9,20 +9,19 @@ $ids = get_option('ih_page_ids', []);
 $locations = get_registered_nav_menus();
 ?>
 <div class="ih-cards">
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('sectors')); ?></strong>Sectors</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('ports')); ?></strong>Ports</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('planets')); ?></strong>Planets</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players')); ?></strong>Pilots</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('sectors')); ?></strong>Subnets</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('ports')); ?></strong>Systems</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('planets')); ?></strong>Buildings</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players')); ?></strong>Hackers</div>
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players', "last_seen >= '" . esc_sql(date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)) . "'")); ?></strong>Active today</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('teams')); ?></strong>Teams</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Alien fleets</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Blue team groups</div>
 </div>
 
 <?php if (!$universe) : ?>
-    <div class="ih-danger"><p><strong>No universe exists yet.</strong> Players cannot start until you forge the universe.</p>
-        <p><a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=ih_universe')); ?>">Go to Universe Management</a></p></div>
+    <div class="ih-danger"><p><strong>No network exists yet.</strong> Hackers cannot start until you found the network.</p>
+        <p><a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=ih_universe')); ?>">Go to Network Founding</a></p></div>
 <?php else : ?>
-    <p>Universe generated <?php echo esc_html($universe['generated_at']); ?> &middot; Drydock in sector <?php echo (int) $universe['drydock']; ?> &middot; seed <?php echo (int) $universe['seed']; ?></p>
+    <p>Network founded <?php echo esc_html($universe['generated_at']); ?> &middot; Imperial Network Building in subnet <?php echo esc_html(IH_Game::subnet($universe['drydock'])); ?> &middot; seed <?php echo (int) $universe['seed']; ?></p>
 <?php endif; ?>
 
 <?php $ih_issues = IH_Health::issues(); ?>
@@ -50,7 +49,7 @@ $locations = get_registered_nav_menus();
         vulnerabilities appear in software of every kind every day and no website can be guaranteed secure. It is
         provided as is, without warranty of any kind, under the GNU General Public License v2.</p>
     <p class="description">Test on a staging site first, keep backups of your database and files, keep WordPress, PHP,
-        your theme and plugins up to date, and serve the site over HTTPS. The Universe Forge and Reset tools erase game
+        your theme and plugins up to date, and serve the site over HTTPS. Network Founding and the Reset tool erase game
         data permanently and cannot be undone. Full details are in the plugin's <code>README.md</code>.
         Found a security problem? Please report it privately to
         <a href="mailto:sysop@maddogproductions.online">sysop@maddogproductions.online</a>.</p>

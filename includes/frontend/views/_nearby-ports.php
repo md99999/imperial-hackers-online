@@ -1,8 +1,8 @@
 <?php
 /**
- * The nearest charted ports, with their class, distance and route risk, each one click away.
- * Shown under the planet list so a pilot who has just filled the holds from a colony can see
- * where to take it without going to the Port or Computer page.
+ * The nearest charted systems, with their class, distance and route risk, each one click away.
+ * Shown under the building list so a hacker can see where to go next without going to the
+ * Systems or Scanner page.
  *
  * @var object $p
  * @var int    $ih_nearby_limit how many to list; 8 by default
@@ -22,13 +22,13 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
 }
 ?>
 <div class="ih-panel">
-    <h3>Nearest ports</h3>
+    <h3>Nearest systems</h3>
     <?php if (!$ih_nearby) : ?>
-        <p class="ih-dim">You have not charted a port yet. Explore, or launch a survey drone.</p>
+        <p class="ih-dim">You have not charted a system yet. Explore, or buy a network chart.</p>
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Sector</th><th>Port</th><th>Class</th><th>Warps</th><th>Turns</th><th>Risk</th><th></th></tr></thead>
+            <thead><tr><th>Subnet</th><th>System</th><th>Class</th><th>Hops</th><th>Turns</th><th>Risk</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($ih_nearby as $ih_row) :
                 list($ih_port, $ih_hops) = $ih_row;
@@ -43,7 +43,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
                     <td><?php echo (int) $ih_turns; ?></td>
                     <td><?php echo IH_UI::risk_badge($ih_risk); ?></td>
                     <td><?php if ($ih_reachable) {
-                            echo IH_UI::button('fly', 'Fly & dock', ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
                         } else {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } ?></td>
@@ -52,11 +52,9 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
             </tbody>
         </table>
         </div>
-        <p class="ih-small ih-dim">Nearest first. The three letters are what the port does with the staples &mdash;
-            ferrium ore, biostock, machinery, in that order, <span class="ih-buy">B</span> where it buys and
-            <span class="ih-sell">S</span> where it sells &mdash; and a <span class="ih-spec-chip ih-sell">&#9670;I</span>,
-            <span class="ih-spec-chip ih-sell">&#9670;M</span> or <span class="ih-spec-chip ih-sell">&#9670;L</span> marks
-            one dealing in Rare Isotopes, Medicine or Luxuries. Turns counts the warps plus docking.
-            <a href="<?php echo esc_url(IH_UI::url('port')); ?>">The Port page</a> ranks them by what your cargo would fetch.</p>
+        <p class="ih-small ih-dim">Nearest first. The three letters are what the system does with Data Classes 1, 2 and 3,
+            <span class="ih-buy">B</span> where it buys and <span class="ih-sell">S</span> where it sells, and
+            <span class="ih-spec-chip ih-sell">+R</span> marks one dealing in Crypto Vaults. Turns counts the hops plus connecting.
+            <a href="<?php echo esc_url(IH_UI::url('port')); ?>">The Systems page</a> ranks them by what your data would fetch.</p>
     <?php endif; ?>
 </div>

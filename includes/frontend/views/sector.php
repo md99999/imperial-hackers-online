@@ -1,5 +1,5 @@
 <?php
-/** @var object $p */
+/** The Subnet page. @var object $p */
 if (!defined('ABSPATH')) exit;
 global $wpdb;
 $sid = (int) $p->sector_id;
@@ -7,7 +7,7 @@ $sector = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('sectors') .
 $warps = IH_Player::warps_from($sid);
 $visited = array_flip(IH_Player::visited_ids($p->id));
 
-// Sensor sweep: live readings for every sector one warp away.
+// Scan: live readings for every subnet one route away.
 $scan = [];
 foreach ($warps as $to) {
     $hostile = 0;
@@ -30,43 +30,45 @@ $move_cost = (int) IH_Settings::get('move_turn_cost');
 $dock_cost = (int) IH_Settings::get('dock_turn_cost');
 $can_move = (int) $p->turns_remaining >= $move_cost;
 $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Combat::fleet_is_friendly($p, $f); });
+list($usable) = IH_Player::defense($p);
 ?>
 <div class="ih-panel ih-sector-head">
-    <h2>Sector <?php echo $sid; ?> <span class="ih-dim">in <?php echo esc_html($sector->nebula); ?></span></h2>
-    <?php if ($sector->beacon) : ?><p class="ih-beacon">Beacon: <?php echo esc_html($sector->beacon); ?></p><?php endif; ?>
+    <h2>Subnet <?php echo esc_html(IH_Game::subnet($sid)); ?> <span class="ih-dim">in <?php echo esc_html($sector->nebula); ?></span></h2>
+    <?php if ($sector->beacon) : ?><p class="ih-beacon">Banner: <?php echo esc_html($sector->beacon); ?></p><?php endif; ?>
     <?php if ((int) $p->landed_planet_id) : ?>
-        <p>You are landed on a planet. <a href="<?php echo esc_url(IH_UI::url('planet')); ?>">Go to planet</a></p>
+        <p>You are inside a building. <a href="<?php echo esc_url(IH_UI::url('planet')); ?>">Go to building</a></p>
     <?php elseif ((int) $p->docked_port_id) : ?>
-        <p>You are docked at the port. <a href="<?php echo esc_url(IH_UI::url('port')); ?>">Go to port</a></p>
+        <p>You are connected to the system. <a href="<?php echo esc_url(IH_UI::url('port')); ?>">Go to system</a></p>
     <?php endif; ?>
 </div>
 
 <div class="ih-panel">
-    <h3>Warp lanes</h3>
+    <h3>Routes</h3>
     <div class="ih-warps">
         <?php foreach ($warps as $to) {
-            $label = 'Sector ' . $to . (isset($visited[$to]) ? '' : ' *');
+            $label = 'Subnet ' . IH_Game::subnet($to) . (isset($visited[$to]) ? '' : ' *');
             echo IH_UI::button('move', $label, ['to' => $to], isset($visited[$to]) ? '' : 'ih-btn-alt');
         } ?>
     </div>
-    <p class="ih-dim ih-small">* not yet visited: first visits may turn up salvage, caches or survey data. Each warp costs <?php echo (int) IH_Settings::get('move_turn_cost'); ?> turn.
+    <p class="ih-dim ih-small">* not yet visited: first visits may turn up data dumps, wallets or old network maps. Each hop costs <?php echo $move_cost; ?> turn.
+        <?php if (!$fed) : ?>Out here the Federal Security Forces may raid you; carry honeypots.<?php endif; ?>
         <?php if (!$can_move) : ?><span class="ih-bad">You are out of turns.</span><?php endif; ?></p>
 </div>
 
 <div class="ih-panel">
-    <h3>Sensor sweep</h3>
+    <h3>Network scan</h3>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>Jump to</th><th>Nebula</th><th>Port</th><th>Planets</th><th>Hostile fighters</th><th>Status</th></tr></thead>
+        <thead><tr><th>Route to</th><th>Zone</th><th>System</th><th>Buildings</th><th>Hostile security</th><th>Status</th></tr></thead>
         <tbody>
         <?php foreach ($scan as $to => $s) : ?>
             <tr>
-                <td><?php echo IH_UI::button('move', (string) (int) $to, ['to' => $to], 'ih-btn-small' . (isset($visited[$to]) ? ' ih-btn-alt' : ''),
-                        $s['hostile'] ? sprintf('Sector %d holds %s hostile fighters. Jump anyway?', $to, IH_Game::fmt($s['hostile'])) : ''); ?></td>
+                <td><?php echo IH_UI::button('move', IH_Game::subnet($to), ['to' => $to], 'ih-btn-small' . (isset($visited[$to]) ? ' ih-btn-alt' : ''),
+                        $s['hostile'] ? sprintf('Subnet %s holds %s hostile security forces. Route there anyway?', IH_Game::subnet($to), IH_Game::fmt($s['hostile'])) : ''); ?></td>
                 <td><?php echo $s['sector'] ? esc_html($s['sector']->nebula) : ''; ?></td>
                 <td><?php echo $s['port']
                         ? IH_UI::fly_to($p, $to, $move_cost + $dock_cost, IH_Ports::class_code((int) $s['port']->port_class), true)
-                            . IH_UI::specialist_chip($s['port'])
+                            . IH_UI::specialist_chip($s['port']) . ' ' . IH_UI::kind_badge($s['port'])
                         : '<span class="ih-dim">none</span>'; ?></td>
                 <td><?php echo $s['planets'] ?: '<span class="ih-dim">0</span>'; ?></td>
                 <td><?php echo $s['hostile'] ? '<span class="ih-bad">' . IH_Game::fmt($s['hostile']) . '</span>' : '<span class="ih-dim">none</span>'; ?></td>
@@ -76,39 +78,33 @@ $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Comb
         </tbody>
     </table>
     </div>
-    <p class="ih-small ih-dim">Tap a sector number to warp straight there (<?php echo $move_cost; ?> turn), or a port's
-        class code to warp and dock in one go (<?php echo $move_cost + $dock_cost; ?> turns).
-        Unvisited sectors are highlighted; a jump into hostile fighters asks first.
-        A port's three letters are what it does with the staples &mdash; ferrium ore, biostock, machinery, in that order,
-        <span class="ih-buy">B</span> where it buys and <span class="ih-sell">S</span> where it sells.
-        <span class="ih-spec-chip ih-sell">&#9670;I</span> <span class="ih-spec-chip ih-sell">&#9670;M</span>
-        <span class="ih-spec-chip ih-sell">&#9670;L</span> mark a port that also deals in Rare Isotopes,
-        Medicine or Luxuries, in the same colours.</p>
-    <?php if ((int) $p->survey_drones > 0) : ?>
-        <?php echo IH_UI::button('launch_drone', sprintf('Launch survey drone (%d left): chart everything within %d warps', (int) $p->survey_drones, IH_Discovery::DRONE_RADIUS), [], 'ih-btn-alt'); ?>
-    <?php else : ?>
-        <p class="ih-dim ih-small">Survey drones and nebula charts, sold at the Aurelian Armory and the Imperial Drydock, chart sectors beyond sensor range.</p>
-    <?php endif; ?>
+    <p class="ih-small ih-dim">Tap a subnet number to route straight there (<?php echo $move_cost; ?> turn), or a system's
+        class code to Route &amp; Connect in one go (<?php echo $move_cost + $dock_cost; ?> turns).
+        Unvisited subnets are highlighted; routing into hostile security forces asks first.
+        A system's three letters are what it does with Data Classes 1, 2 and 3, in that order,
+        <span class="ih-buy">B</span> where it buys and <span class="ih-sell">S</span> where it sells;
+        <span class="ih-spec-chip ih-sell">+R</span> marks a system that also deals in Crypto Vaults.
+        Network charts from the Computer Store and the Imperial Network Building chart whole zones beyond scanner range.</p>
 </div>
 
 <div class="ih-grid">
     <div class="ih-panel">
-        <h3>Port</h3>
+        <h3>System</h3>
         <?php if ($port) : ?>
-            <p><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></p>
+            <p><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?> <?php echo IH_UI::kind_badge($port); ?></p>
             <?php if ((int) $p->docked_port_id === (int) $port->id) : ?>
                 <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('port')); ?>">Trade</a>
             <?php else : ?>
-                <?php echo IH_UI::button('dock', 'Dock (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?>
+                <?php echo IH_UI::button('dock', 'Connect (' . $dock_cost . ' turn)'); ?>
             <?php endif; ?>
         <?php else : ?>
-            <p class="ih-dim">No port in this sector.</p>
+            <p class="ih-dim">No system in this subnet.</p>
         <?php endif; ?>
     </div>
 
     <div class="ih-panel">
-        <h3>Planets</h3>
-        <?php if (!$planets) : ?><p class="ih-dim">No planets.</p><?php endif; ?>
+        <h3>Buildings</h3>
+        <?php if (!$planets) : ?><p class="ih-dim">No buildings.</p><?php endif; ?>
         <?php foreach ($planets as $pl) :
             $hostile = IH_Planets::is_hostile($p, $pl); ?>
             <div class="ih-row">
@@ -116,17 +112,17 @@ $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Comb
                     <strong><?php echo esc_html($pl->planet_name); ?></strong>
                     <span class="ih-dim">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span><br>
                     <span class="ih-small">Owner: <?php echo esc_html(IH_Planets::owner_label($pl)); ?>
-                        <?php if ($hostile) : ?> &middot; <span class="ih-bad"><?php echo IH_Game::fmt($pl->fighters); ?> fighters</span><?php endif; ?>
+                        <?php if ($hostile) : ?> &middot; <span class="ih-bad"><?php echo IH_Game::fmt($pl->fighters); ?> security forces</span><?php endif; ?>
                         <?php if ((int) $pl->bastion_level) : ?> &middot; Bastion L<?php echo (int) $pl->bastion_level; ?><?php endif; ?>
                     </span>
                 </div>
                 <div>
-                    <?php echo IH_UI::button('land', 'Land', ['planet_id' => $pl->id]); ?>
+                    <?php echo IH_UI::button('land', 'Enter', ['planet_id' => $pl->id]); ?>
                     <?php if ($hostile && (int) $pl->fighters > 0 && !$fed) : ?>
                         <?php echo IH_UI::form_open('attack_planet', 'ih-inline'); ?>
                             <input type="hidden" name="planet_id" value="<?php echo (int) $pl->id; ?>">
-                            <input type="number" name="fighters" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo (int) $p->fighters; ?>" class="ih-num" aria-label="Fighters to commit">
-                            <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack this planet?">Attack</button>
+                            <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
+                            <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack this building?">Attack</button>
                         </form>
                     <?php endif; ?>
                 </div>
@@ -136,25 +132,22 @@ $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Comb
 </div>
 
 <div class="ih-panel">
-    <h3>Ships in sector</h3>
-    <?php if (!$ships) : ?><p class="ih-dim">No other ships detected.</p><?php endif; ?>
+    <h3>Computers in subnet</h3>
+    <?php if (!$ships) : ?><p class="ih-dim">No other computers detected.</p><?php endif; ?>
     <?php foreach ($ships as $s) :
-        $mate = (int) $p->team_id && (int) $s->team_id === (int) $p->team_id;
-        $team = (int) $s->team_id ? IH_Teams::get($s->team_id) : null; ?>
+        list($their_forces) = IH_Player::defense($s); ?>
         <div class="ih-row">
             <div>
                 <strong><?php echo esc_html(IH_Game::rank_title($s->experience) . ' ' . $s->alias_name); ?></strong>
-                <span class="ih-dim">aboard the <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
-                <span class="ih-small"><?php echo IH_Game::fmt($s->fighters); ?> fighters
-                    <?php if ($team) : ?> &middot; Team <?php echo esc_html($team->team_name); ?><?php endif; ?>
-                    <?php if ($mate) : ?> <span class="ih-good">(teammate)</span><?php endif; ?></span>
+                <span class="ih-dim">on <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
+                <span class="ih-small"><?php echo IH_Game::fmt($their_forces); ?> security forces</span>
             </div>
             <div>
-                <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $s->id])); ?>">Hail</a>
-                <?php if (!$mate && !$fed) : ?>
+                <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $s->id])); ?>">Message</a>
+                <?php if (!$fed) : ?>
                     <?php echo IH_UI::form_open('attack_player', 'ih-inline'); ?>
                         <input type="hidden" name="target_id" value="<?php echo (int) $s->id; ?>">
-                        <input type="number" name="fighters" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo (int) $p->fighters; ?>" class="ih-num" aria-label="Fighters to commit">
+                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
                         <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack <?php echo esc_attr($s->alias_name); ?>?">Attack</button>
                     </form>
                 <?php endif; ?>
@@ -164,30 +157,30 @@ $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Comb
 </div>
 
 <div class="ih-panel">
-    <h3>Deployed fighters</h3>
-    <?php if (!$fleets) : ?><p class="ih-dim">No fighters in this sector.</p><?php endif; ?>
+    <h3>Deployed security forces</h3>
+    <?php if (!$fleets) : ?><p class="ih-dim">No security forces in this subnet.</p><?php endif; ?>
     <?php foreach ($fleets as $f) :
         $friendly = IH_Combat::fleet_is_friendly($p, $f);
         $faction = (int) $f->owner_player_id ? null : IH_Factions::get($f->faction); ?>
         <div class="ih-row">
             <div>
-                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> fighters</strong>
+                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> security forces</strong>
                 belonging to <?php echo esc_html(IH_Combat::fleet_owner_label($f)); ?>
                 <span class="ih-dim">(<?php echo esc_html($f->fleet_mode); ?>)</span>
-                <?php if ($faction) : ?><br><span class="ih-small ih-dim"><?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
+                <?php if ($faction) : ?><br><span class="ih-small ih-dim">Blue team. <?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
             </div>
             <div>
                 <?php if ($friendly) : ?>
                     <?php echo IH_UI::form_open('recall', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
-                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Fighters to recall">
-                        <button type="submit" class="ih-btn ih-btn-alt">Recall</button>
+                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Security forces to take back">
+                        <button type="submit" class="ih-btn ih-btn-alt">Take</button>
                     </form>
                 <?php elseif (!$fed) : ?>
                     <?php echo IH_UI::form_open('attack_fleet', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
-                        <input type="number" name="fighters" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo (int) $p->fighters; ?>" class="ih-num" aria-label="Fighters to commit">
-                        <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack these fighters?">Attack</button>
+                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
+                        <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack these security forces?">Attack</button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -196,14 +189,14 @@ $hostile_fleets = array_filter($fleets, function ($f) use ($p) { return !IH_Comb
 
     <?php if (!$fed && (int) $p->fighters > 0 && !$hostile_fleets) : ?>
         <?php echo IH_UI::form_open('deploy', 'ih-inline ih-deploy'); ?>
-            <label>Deploy <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> fighters as</label>
-            <select name="mode" aria-label="Fighter mode">
+            <label>Leave <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your ledger as</label>
+            <select name="mode" aria-label="Security force mode">
                 <option value="defensive">Defensive (guard only)</option>
                 <option value="offensive">Offensive (attack intruders)</option>
             </select>
-            <button type="submit" class="ih-btn">Deploy</button>
+            <button type="submit" class="ih-btn">Leave</button>
         </form>
     <?php elseif ($fed) : ?>
-        <p class="ih-dim ih-small">Fighters cannot be deployed in the Imperial Core.</p>
+        <p class="ih-dim ih-small">Security forces cannot be deployed in the Imperial Core.</p>
     <?php endif; ?>
 </div>

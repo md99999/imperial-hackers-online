@@ -1,12 +1,12 @@
 <?php
-/** @var object $p */
+/** The Systems page. @var object $p */
 if (!defined('ABSPATH')) exit;
 $port = IH_Ports::in_sector($p->sector_id);
 ?>
 <?php if (!$port) : ?>
     <div class="ih-panel">
-        <h2>No port</h2>
-        <p>There is no port in sector <?php echo (int) $p->sector_id; ?>. Pick one below and fly straight to it.</p>
+        <h2>No system</h2>
+        <p>There is no system in subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?>. Pick one below and route straight to it.</p>
     </div>
     <?php include IH_PATH . 'includes/frontend/views/_next-run.php'; ?>
     <?php $ih_panel_page = 'port'; include IH_PATH . 'includes/frontend/views/_computer-panel.php'; ?>
@@ -14,30 +14,33 @@ $port = IH_Ports::in_sector($p->sector_id);
 
 $docked = (int) $p->docked_port_id === (int) $port->id;
 $class = (int) $port->port_class;
+$kind = IH_Ports::kind($port);
 ?>
 <div class="ih-panel">
-    <h2><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></h2>
+    <h2>System <?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></h2>
     <?php if ($class === IH_Ports::ARMORY) : ?>
-        <p>The Aurelian Armory: holds, fighters, shields, survey drones and charts, and the Crown's recruiting office for colonists.</p>
+        <p>The Computer Store: memory, security forces, honeypots and network charts, and a back room where scammers sign on.</p>
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
-        <p>The Imperial Drydock: shipwrights, hardware and Worldseeds.</p>
+        <p>The Imperial Network Building: computer system types, hardware, network charts and BuildingSeeds.</p>
+    <?php elseif ($kind === 'DataHouse') : ?>
+        <p>A <strong>DataHouse</strong>: it mostly sells data. Connect and Hack, spending credits to load what it sells into memory.</p>
     <?php else : ?>
-        <p>Commerce report for a class <?php echo $class; ?> (<?php echo esc_html(IH_Ports::class_code($class)); ?>) port.</p>
+        <p>A <strong>Syndicate</strong>: it mostly buys data. Connect and Sell what you hacked elsewhere.</p>
     <?php endif; ?>
 
     <?php if (!$docked) : ?>
-        <p><?php echo IH_UI::button('dock', 'Dock (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
+        <p><?php echo IH_UI::button('dock', 'Connect (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
     <?php else : ?>
-        <p class="ih-good">Docked. Trading is free while you stay docked. <?php echo IH_UI::button('undock', 'Undock', [], 'ih-btn-alt'); ?></p>
+        <p class="ih-good">Connected. Trading is free while you stay connected. <?php echo IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'); ?></p>
     <?php endif; ?>
 </div>
 
 <?php if (IH_Ports::is_trading_port($port)) : ?>
 <div class="ih-panel">
-    <h3>Trading</h3>
+    <h3>Data market</h3>
     <div class="ih-table-wrap">
     <table class="ih-table ih-trade">
-        <thead><tr><th>Commodity</th><th>Status</th><th>Units</th><th>Price/unit</th><th>In holds</th><?php if ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
+        <thead><tr><th>Data class</th><th>System</th><th>Units</th><th>Price/unit</th><th>In memory</th><?php if ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ports::goods($port) as $key) :
             $c = IH_Game::COMMODITIES[$key];
@@ -55,7 +58,7 @@ $class = (int) $port->port_class;
             $counter = IH_Ports::counter_offer($p, $port, $key);
             ?>
             <tr>
-                <td><?php echo esc_html($c['label']); ?><?php if ($special) : ?> <span class="ih-special" title="Specialist good: scarce, valuable and volatile">&#9670;</span><?php endif; ?></td>
+                <td><span class="ih-dim"><?php echo esc_html($c['short']); ?></span> <?php echo esc_html($c['label']); ?><?php if ($special) : ?> <span class="ih-special" title="Rare find: scarce, valuable and volatile">+R</span><?php endif; ?></td>
                 <td class="<?php echo $mode === 'selling' ? 'ih-sell' : 'ih-buy'; ?>"><?php echo $mode === 'selling' ? 'Selling' : 'Buying'; ?></td>
                 <td><?php echo IH_Game::fmt($qty); ?> <span class="ih-dim">(<?php echo $pct; ?>%)</span></td>
                 <td><?php echo IH_Game::fmt($price); ?></td>
@@ -67,10 +70,10 @@ $class = (int) $port->port_class;
                             <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                             <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label>
                             <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per unit. Haggle for a better deal."></label>
-                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Buy' : 'Sell'; ?></button>
+                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Spend' : 'Sell'; ?></button>
                         </form>
                     <?php else : ?>
-                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? 'No room, credits or stock' : 'Nothing to sell'; ?></span>
+                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? 'No memory, credits or stock' : 'Nothing to sell'; ?></span>
                     <?php endif; ?>
                 </td>
                 <?php endif; ?>
@@ -79,43 +82,44 @@ $class = (int) $port->port_class;
         </tbody>
     </table>
     </div>
-    <p class="ih-small ih-dim"><span class="ih-special">&#9670;</span> marks a specialist good: scarce and valuable, stocked in small
-        quantities and swinging further in price than the staples. Only some ports deal in one, more often out on the frontier.<br>
-        Tip: enter a lower offer when buying or a higher one when selling to haggle.
-        You have <?php echo IH_Player::holds_free($p); ?> empty holds and <?php echo IH_Game::fmt($p->credits); ?> credits.</p>
+    <p class="ih-small ih-dim"><span class="ih-special">+R</span> marks Crypto Vaults: scarce and valuable, stocked in small
+        quantities and swinging further in price than the three classes. Only some systems deal in them, more often out on the frontier.<br>
+        Tip: enter a lower offer when spending or a higher one when selling to haggle.
+        You have <?php echo IH_Player::holds_free($p); ?> units of free memory and <?php echo IH_Game::fmt($p->credits); ?> credits.</p>
 </div>
 <?php endif; ?>
 
 <?php if ($class === IH_Ports::ARMORY) :
-    $free_holds = IH_Player::holds_free($p);
-    $berths = IH_Player::colonist_room($p);
     $colonist_price = (int) IH_Settings::get('price_colonist'); ?>
 <div class="ih-panel">
-    <h3>Colonist recruiting office</h3>
-    <p class="ih-small">Settlers bound for the frontier: <?php echo IH_Game::fmt($colonist_price); ?> credits each, travelling
-        <?php echo (int) IH_Player::colonists_per_hold(); ?> to a cargo hold.
-        Carry them to a planet you own and they will produce goods and fighters every hour. You can also recruit them
-        on Aurelia Prime itself, the Crown World in this sector.</p>
+    <h3>The back room: recruit scammers</h3>
+    <p class="ih-small">Scammers sign on for <?php echo IH_Game::fmt($colonist_price); ?> credits each. They never take up memory:
+        they wait in your ledger at Aurelia Prime until you Leave them in a building you own, where they earn credits every hour.
+        You can also recruit them inside Aurelia Prime itself, the Crown building in this subnet.</p>
     <?php if (!$docked) : ?>
-        <p class="ih-dim ih-small">Dock to recruit colonists.</p>
-    <?php elseif ($berths < 1) : ?>
-        <p class="ih-dim ih-small">Your holds are full.</p>
-    <?php else : ?>
-        <?php echo IH_UI::form_open('buy_colonists', 'ih-inline'); ?>
-            <input type="number" name="qty" min="1" max="<?php echo (int) $berths; ?>" value="<?php echo (int) $berths; ?>" class="ih-num" aria-label="Colonists">
-            <button type="submit" class="ih-btn">Take colonists aboard</button>
-        </form>
-        <p class="ih-dim ih-small">You have <?php echo $free_holds; ?> empty holds, berths for
-            <?php echo IH_Game::fmt($berths); ?> more settlers, and carry <?php echo IH_Game::fmt($p->colonists); ?> colonists.</p>
+        <p class="ih-dim ih-small">Connect to recruit scammers.</p>
+    <?php else :
+        $afford = (int) floor((int) $p->credits / max(1, $colonist_price)); ?>
+        <?php if ($afford < 1) : ?>
+            <p class="ih-dim ih-small">You cannot afford any scammers just now.</p>
+        <?php else : ?>
+            <?php echo IH_UI::form_open('buy_colonists', 'ih-inline'); ?>
+                <input type="number" name="qty" min="1" max="<?php echo $afford; ?>" value="<?php echo min($afford, 1000); ?>" class="ih-num" aria-label="Scammers">
+                <button type="submit" class="ih-btn">Recruit scammers</button>
+            </form>
+        <?php endif; ?>
+        <p class="ih-dim ih-small">Your ledger holds <?php echo IH_Game::fmt($p->colonists); ?> scammers.</p>
     <?php endif; ?>
 </div>
 <?php endif; ?>
 
-<?php if (in_array($class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) : ?>
+<?php if (in_array($class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) :
+    list($forces, $pots) = IH_Player::defense($p);
+    $ship = IH_Player::ship($p); ?>
 <div class="ih-panel">
     <h3>Hardware</h3>
     <table class="ih-table">
-        <thead><tr><th>Item</th><th>Price</th><th>You can add</th><?php if ($docked) : ?><th>Buy</th><?php endif; ?></tr></thead>
+        <thead><tr><th>Item</th><th>Price</th><th>You can buy</th><?php if ($docked) : ?><th>Buy</th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ports::hardware_catalog($p, $port) as $item => $row) :
             list($label, $unit, $max) = $row;
@@ -132,26 +136,29 @@ $class = (int) $port->port_class;
                             <input type="number" name="qty" min="1" max="<?php echo (int) $max; ?>" value="1" class="ih-num" aria-label="Quantity">
                             <button type="submit" class="ih-btn">Buy</button>
                         </form>
-                    <?php else : ?><span class="ih-dim ih-small">At capacity</span><?php endif; ?>
+                    <?php else : ?><span class="ih-dim ih-small"><?php echo $item === 'holds' ? 'At capacity' : 'Not enough credits'; ?></span><?php endif; ?>
                 </td>
                 <?php endif; ?>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
+    <p class="ih-small ih-dim">Memory is installed in your computer, up to <?php echo (int) $ship['max_holds']; ?> on a <?php echo esc_html($ship['name']); ?>.
+        Security forces, honeypots and BuildingSeeds go into your ledger. Your computer runs up to
+        <?php echo IH_Game::fmt($ship['max_fighters']); ?> security forces and <?php echo IH_Game::fmt($ship['max_shields']); ?> honeypots from it
+        (now <?php echo IH_Game::fmt($forces); ?> and <?php echo IH_Game::fmt($pots); ?>); the rest wait at Aurelia Prime.</p>
 </div>
 <?php endif; ?>
 
 <?php if (in_array($class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) :
     $nebulae = IH_Discovery::nebulae($p); ?>
 <div class="ih-panel">
-    <h3>Chancery cartographers</h3>
-    <p class="ih-small">A nebula chart adds every sector of one nebula to your map: its ports, planets and warp lanes,
-        for <?php echo IH_Game::fmt(IH_Settings::get('price_nebula_chart')); ?> credits. Survey drones, sold above, chart everything within
-        <?php echo IH_Discovery::DRONE_RADIUS; ?> warps of wherever you launch them.</p>
+    <h3>Network charts</h3>
+    <p class="ih-small">A network chart adds every subnet of one zone to your map: its systems, buildings and routes,
+        for <?php echo IH_Game::fmt(IH_Settings::get('price_nebula_chart')); ?> credits.</p>
     <?php if ($docked && $nebulae) : ?>
         <?php echo IH_UI::form_open('buy_chart', 'ih-inline'); ?>
-            <select name="nebula" aria-label="Nebula">
+            <select name="nebula" aria-label="Zone">
                 <?php foreach ($nebulae as $name => $n) : ?>
                     <option value="<?php echo esc_attr($name); ?>"<?php disabled($n[1] >= $n[0]); ?>>
                         <?php echo esc_html(sprintf('%s (%d of %d charted)', $name, $n[1], $n[0])); ?>
@@ -161,7 +168,7 @@ $class = (int) $port->port_class;
             <button type="submit" class="ih-btn">Buy chart</button>
         </form>
     <?php elseif (!$docked) : ?>
-        <p class="ih-dim ih-small">Dock to buy charts.</p>
+        <p class="ih-dim ih-small">Connect to buy charts.</p>
     <?php endif; ?>
 </div>
 <?php endif; ?>
@@ -169,12 +176,12 @@ $class = (int) $port->port_class;
 <?php if ($class === IH_Ports::SHIPYARD) :
     $tradein = IH_Ports::trade_in_value($p); ?>
 <div class="ih-panel">
-    <h3>Shipyard</h3>
+    <h3>Computer system types</h3>
     <p class="ih-small">Trade-in value of your <?php echo esc_html(IH_Player::ship($p)['name']); ?>: <?php echo IH_Game::fmt($tradein); ?> credits.
-        Cargo that doesn't fit in the new ship is lost.</p>
+        Your memory carries over up to the new model's limit; data that doesn't fit is wiped. Your ledger is not affected.</p>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>Ship</th><th>Holds</th><th>Fighters</th><th>Shields</th><th>Off/Def</th><th>Price</th><th>You pay</th><?php if ($docked) : ?><th></th><?php endif; ?></tr></thead>
+        <thead><tr><th>Computer</th><th>Memory</th><th>Security forces</th><th>Honeypots</th><th>Off/Def</th><th>Price</th><th>You pay</th><?php if ($docked) : ?><th></th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ships::all() as $type => $s) : ?>
             <tr<?php echo $type === $p->ship_type ? ' class="ih-current"' : ''; ?>>
@@ -187,7 +194,7 @@ $class = (int) $port->port_class;
                 <td><?php echo $type === $p->ship_type ? '-' : IH_Game::fmt(max(0, $s['price'] - $tradein)); ?></td>
                 <?php if ($docked) : ?>
                 <td><?php echo $type === $p->ship_type ? '<span class="ih-dim">Current</span>'
-                        : IH_UI::button('buy_ship', 'Buy', ['ship_type' => $type], '', 'Trade in your ship for a ' . $s['name'] . '?'); ?></td>
+                        : IH_UI::button('buy_ship', 'Buy', ['ship_type' => $type], '', 'Trade in your computer for a ' . $s['name'] . '?'); ?></td>
                 <?php endif; ?>
             </tr>
         <?php endforeach; ?>
@@ -198,8 +205,8 @@ $class = (int) $port->port_class;
 <?php endif; ?>
 
 <?php
-/* The loop a trader actually repeats - sell, choose the next port, fly, dock - lives here, so it
-   no longer means a trip to the Computer page and back between every run. */
+/* The loop a hacker actually repeats - sell, choose the next system, route, connect - lives here,
+   so it never means a trip to the Scanner and back between runs. */
 include IH_PATH . 'includes/frontend/views/_next-run.php';
 $ih_panel_page = 'port';
 include IH_PATH . 'includes/frontend/views/_computer-panel.php';

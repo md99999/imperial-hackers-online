@@ -2,50 +2,55 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Planets: Aurelia Prime (colonist source), Worldseed-grown and pre-seeded worlds,
- * colonist production and bastions.
+ * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the ledger
+ * is kept), BuildingSeed-raised and pre-placed buildings, scammer earnings and bastions.
+ *
+ * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
+ * never ride in a computer's memory. Bought or recruited, they sit in the hacker's ledger until
+ * they are left in a building, and Take moves them back to the ledger.
  */
 class IH_Planets {
     const CROWN_WORLD = 'C';
     const MAX_PER_SECTOR = 3;
-    const TRANSFERABLE = ['colonists', 'ore', 'organics', 'equipment', 'fighters'];
+    const TRANSFERABLE = ['colonists', 'fighters', 'shield_points'];
 
     /**
-     * Production is per 1,000 colonists per day, at the base rate. What a planet actually makes is
-     * this scaled by output_multiplier(): the site's Planet output setting, plus 10% a bastion level.
+     * Earnings are per 1,000 scammers per day, at the base rate: credits, paid into the building's
+     * vault, and security forces recruited into its defences. What a building actually makes is this
+     * scaled by output_multiplier(): the site's Building output setting, plus 10% a bastion level.
      */
     const CLASSES = [
-        'V' => ['name' => 'Verdant',     'ore' => 30, 'organics' => 50, 'equipment' => 20, 'fighters' => 10, 'max_colonists' => 30000],
-        'D' => ['name' => 'Dune',        'ore' => 50, 'organics' => 10, 'equipment' => 20, 'fighters' => 10, 'max_colonists' => 20000],
-        'R' => ['name' => 'Highland',    'ore' => 60, 'organics' => 20, 'equipment' => 30, 'fighters' => 5,  'max_colonists' => 25000],
-        'P' => ['name' => 'Pelagic',     'ore' => 10, 'organics' => 70, 'equipment' => 10, 'fighters' => 5,  'max_colonists' => 40000],
-        'E' => ['name' => 'Ember',       'ore' => 80, 'organics' => 0,  'equipment' => 30, 'fighters' => 10, 'max_colonists' => 10000],
-        'G' => ['name' => 'Gas Giant',   'ore' => 20, 'organics' => 20, 'equipment' => 60, 'fighters' => 15, 'max_colonists' => 15000],
-        'I' => ['name' => 'Rimeworld',   'ore' => 20, 'organics' => 10, 'equipment' => 20, 'fighters' => 20, 'max_colonists' => 12000],
-        'C' => ['name' => 'Crown World', 'ore' => 0,  'organics' => 0,  'equipment' => 0,  'fighters' => 0,  'max_colonists' => 0],
+        'T' => ['name' => 'Tenement Block', 'credits' => 3000, 'fighters' => 10, 'max_colonists' => 30000],
+        'O' => ['name' => 'Office Tower',   'credits' => 2500, 'fighters' => 15, 'max_colonists' => 25000],
+        'W' => ['name' => 'Warehouse',      'credits' => 2000, 'fighters' => 20, 'max_colonists' => 40000],
+        'K' => ['name' => 'Call Center',    'credits' => 4000, 'fighters' => 5,  'max_colonists' => 20000],
+        'P' => ['name' => 'Pawn Shop',      'credits' => 3500, 'fighters' => 10, 'max_colonists' => 12000],
+        'D' => ['name' => 'Data Center',    'credits' => 2500, 'fighters' => 25, 'max_colonists' => 15000],
+        'R' => ['name' => 'Rooftop Relay',  'credits' => 1500, 'fighters' => 30, 'max_colonists' => 10000],
+        'C' => ['name' => 'Crown Building', 'credits' => 0,    'fighters' => 0,  'max_colonists' => 0],
     ];
 
-    /** Cost of building each bastion level (credits from the pilot, the rest from planet stock). */
+    /** Cost of building each bastion level: credits from the hacker, and enough scammers in the building to build it. */
     const BASTION = [
-        1 => ['name' => 'Bastion & Vault',  'credits' => 5000,   'colonists' => 100,  'ore' => 100,  'organics' => 100,  'equipment' => 50],
-        2 => ['name' => 'War Council',      'credits' => 10000,  'colonists' => 300,  'ore' => 200,  'organics' => 200,  'equipment' => 150],
-        3 => ['name' => 'Lance Battery',    'credits' => 20000,  'colonists' => 800,  'ore' => 400,  'organics' => 300,  'equipment' => 300],
-        4 => ['name' => 'Deep Bunkers',     'credits' => 40000,  'colonists' => 1500, 'ore' => 800,  'organics' => 600,  'equipment' => 600],
-        5 => ['name' => 'Aegis Dome',       'credits' => 80000,  'colonists' => 3000, 'ore' => 1500, 'organics' => 1000, 'equipment' => 1200],
-        6 => ['name' => 'Sovereign Spire',  'credits' => 150000, 'colonists' => 6000, 'ore' => 3000, 'organics' => 2000, 'equipment' => 2500],
+        1 => ['name' => 'Firewall & Vault',      'credits' => 5000,   'colonists' => 100],
+        2 => ['name' => 'Ops Room',              'credits' => 15000,  'colonists' => 300],
+        3 => ['name' => 'Counter-hack Turret',   'credits' => 30000,  'colonists' => 800],
+        4 => ['name' => 'Bunker Servers',        'credits' => 60000,  'colonists' => 1500],
+        5 => ['name' => 'Black ICE Dome',        'credits' => 120000, 'colonists' => 3000],
+        6 => ['name' => 'Sovereign Citadel',     'credits' => 225000, 'colonists' => 6000],
     ];
 
     public static function class_name($class) {
         return isset(self::CLASSES[$class]) ? self::CLASSES[$class]['name'] : 'Unknown';
     }
 
-    /** Fighters defending a planet fight at better odds for each bastion level. */
+    /** Security forces defending a building fight at better odds for each bastion level. */
     public static function defense_odds($planet) {
         return 1 + 0.25 * (int) $planet->bastion_level;
     }
 
     public static function random_class() {
-        $pool = ['V', 'V', 'D', 'R', 'R', 'P', 'P', 'E', 'G', 'I'];
+        $pool = ['T', 'T', 'O', 'O', 'W', 'K', 'P', 'D', 'D', 'R'];
         return $pool[array_rand($pool)];
     }
 
@@ -64,14 +69,8 @@ class IH_Planets {
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));
     }
 
-    public static function team_planets($team_id) {
-        global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE team_id = %d ORDER BY sector_id', $team_id));
-    }
-
     public static function is_friendly($p, $planet) {
-        if ((int) $planet->owner_player_id === (int) $p->id) return true;
-        return (int) $p->team_id > 0 && (int) $planet->team_id === (int) $p->team_id;
+        return (int) $planet->owner_player_id === (int) $p->id;
     }
 
     public static function is_hostile($p, $planet) {
@@ -79,16 +78,16 @@ class IH_Planets {
     }
 
     public static function owner_label($planet) {
-        if ($planet->planet_class === self::CROWN_WORLD) return 'The Imperial Crown';
+        if ($planet->planet_class === self::CROWN_WORLD) return 'The Imperium Hackers Group';
         if (!(int) $planet->owner_player_id) return 'Unclaimed';
         return IH_Player::name($planet->owner_player_id);
     }
 
     public static function land($p, $planet_id) {
         $planet = self::get($planet_id);
-        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That planet is not in this sector.');
+        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That building is not in this subnet.');
         if (self::is_hostile($p, $planet) && (int) $planet->fighters > 0) {
-            throw new IH_Game_Exception(sprintf('Planetary defenses (%s fighters) repel your landing. Destroy them first.', IH_Game::fmt($planet->fighters)));
+            throw new IH_Game_Exception(sprintf('Building security (%s security forces) blocks the door. Defeat them first.', IH_Game::fmt($planet->fighters)));
         }
         IH_Player::update($p, ['landed_planet_id' => $planet->id, 'docked_port_id' => 0]);
         return $planet;
@@ -96,13 +95,13 @@ class IH_Planets {
 
     public static function require_landed($p) {
         $planet = (int) $p->landed_planet_id ? self::get($p->landed_planet_id) : null;
-        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('You are not landed on a planet.');
+        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('You are not inside a building.');
         return $planet;
     }
 
     public static function require_friendly($p) {
         $planet = self::require_landed($p);
-        if (!self::is_friendly($p, $planet)) throw new IH_Game_Exception('This planet does not belong to you or your team.');
+        if (!self::is_friendly($p, $planet)) throw new IH_Game_Exception('This building does not belong to you.');
         return $planet;
     }
 
@@ -112,61 +111,60 @@ class IH_Planets {
 
     public static function claim($p) {
         $planet = self::require_landed($p);
-        if ($planet->planet_class === self::CROWN_WORLD) throw new IH_Game_Exception('Aurelia Prime belongs to the Crown.');
-        if (self::is_friendly($p, $planet)) throw new IH_Game_Exception('This planet is already yours.');
-        if ((int) $planet->fighters > 0) throw new IH_Game_Exception('The planet is still defended.');
+        if ($planet->planet_class === self::CROWN_WORLD) throw new IH_Game_Exception('Aurelia Prime belongs to the Imperium Hackers Group.');
+        if (self::is_friendly($p, $planet)) throw new IH_Game_Exception('This building is already yours.');
+        if ((int) $planet->fighters > 0) throw new IH_Game_Exception('The building is still guarded.');
         $previous = (int) $planet->owner_player_id;
         self::set_owner($planet, $p);
         IH_Player::add($p, ['experience' => 5]);
         if (!$previous) {
-            IH_Log::news('planet', sprintf('%s claimed the %s planet %s in sector %d.',
-                $p->alias_name, self::class_name($planet->planet_class), $planet->planet_name, $planet->sector_id));
+            IH_Log::news('planet', sprintf('%s claimed the %s %s in subnet %s.',
+                $p->alias_name, self::class_name($planet->planet_class), $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
         if ($previous) {
-            IH_Messages::system($previous, 'Planet lost', sprintf('%s has seized your planet %s in sector %d.', $p->alias_name, $planet->planet_name, $planet->sector_id));
-            IH_Log::news('planet', sprintf('%s captured the planet %s in sector %d.', $p->alias_name, $planet->planet_name, $planet->sector_id));
+            IH_Messages::system($previous, 'Building lost', sprintf('%s has taken over your building %s in subnet %s.', $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
+            IH_Log::news('planet', sprintf('%s took over the building %s in subnet %s.', $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
         return sprintf('You have claimed %s!', $planet->planet_name);
     }
 
     public static function set_owner($planet, $p) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => $p->id, 'team_id' => (int) $p->team_id], ['id' => $planet->id]);
-        // Anyone else landed there is bumped back into space.
+        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => $p->id], ['id' => $planet->id]);
+        // Anyone else inside is put back out on the street.
         $wpdb->query($wpdb->prepare(
             'UPDATE ' . IH_DB::t('players') . ' SET landed_planet_id = 0 WHERE landed_planet_id = %d AND id <> %d', $planet->id, $p->id
         ));
     }
 
-    /** Move colonists, commodities or fighters between ship and planet. $dir is 'take' or 'leave'. */
+    /**
+     * Leave moves scammers, security forces or honeypots from the ledger into the building;
+     * Take moves them back to the ledger. $dir is 'take' or 'leave'.
+     */
     public static function transfer($p, $what, $dir, $qty) {
         global $wpdb;
-        if (!in_array($what, self::TRANSFERABLE, true)) throw new IH_Game_Exception('Invalid cargo type.');
+        if (!in_array($what, self::TRANSFERABLE, true)) throw new IH_Game_Exception('You cannot move that.');
         $planet = self::require_friendly($p);
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        $ship_col = $what === 'fighters' ? 'fighters' : $what;
         $t = IH_DB::t('planets');
+        $label = IH_Game::label($what);
 
         if ($dir === 'take') {
-            $room = $what === 'fighters'
-                ? IH_Player::ship($p)['max_fighters'] - $p->fighters
-                : ($what === 'colonists' ? IH_Player::colonist_room($p) : IH_Player::holds_free($p));
-            if ($qty > $room) throw new IH_Game_Exception(sprintf('Your ship only has room for %s more.', IH_Game::fmt(max(0, $room))));
             $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what - %d WHERE id = %d AND $what >= %d", $qty, $planet->id, $qty));
-            if (!$ok) throw new IH_Game_Exception('The planet does not have that many.');
-            IH_Player::add($p, [$ship_col => $qty]);
-            return sprintf('Loaded %s %s onto your ship.', IH_Game::fmt($qty), IH_Game::label($what));
+            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', strtolower($label)));
+            IH_Player::add($p, [$what => $qty]);
+            return sprintf('Took %s %s back into your ledger.', IH_Game::fmt($qty), strtolower($label));
         }
 
-        if ($qty > (int) $p->$ship_col) throw new IH_Game_Exception(sprintf('You only carry %s %s.', IH_Game::fmt($p->$ship_col), IH_Game::label($what)));
+        if ($qty > (int) $p->$what) throw new IH_Game_Exception(sprintf('Your ledger only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
         if ($what === 'colonists') {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
-            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This planet can only support %s colonists.', IH_Game::fmt($max)));
+            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
         }
-        IH_Player::add($p, [$ship_col => -$qty]);
+        IH_Player::add($p, [$what => -$qty]);
         $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what + %d WHERE id = %d", $qty, $planet->id));
-        return sprintf('Unloaded %s %s onto %s.', IH_Game::fmt($qty), IH_Game::label($what), $planet->planet_name);
+        return sprintf('Left %s %s in %s.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
     }
 
     public static function build_bastion($p) {
@@ -175,54 +173,52 @@ class IH_Planets {
         $next = (int) $planet->bastion_level + 1;
         if (!isset(self::BASTION[$next])) throw new IH_Game_Exception('The bastion is already at its maximum level.');
         $req = self::BASTION[$next];
-        foreach (['colonists', 'ore', 'organics', 'equipment'] as $k) {
-            if ((int) $planet->$k < $req[$k]) {
-                throw new IH_Game_Exception(sprintf('Level %d needs %s %s on the planet (it has %s).', $next, IH_Game::fmt($req[$k]), IH_Game::label($k), IH_Game::fmt($planet->$k)));
-            }
+        if ((int) $planet->colonists < $req['colonists']) {
+            throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', $next, IH_Game::fmt($req['colonists']), IH_Game::fmt($planet->colonists)));
         }
         IH_Player::spend_credits($p, $req['credits']);
-        $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('planets') . ' SET bastion_level = %d, ore = ore - %d, organics = organics - %d, equipment = equipment - %d WHERE id = %d',
-            $next, $req['ore'], $req['organics'], $req['equipment'], $planet->id
-        ));
+        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_level = %d WHERE id = %d', $next, $planet->id));
         IH_Player::add($p, ['experience' => 10 * $next]);
-        IH_Log::news('bastion', sprintf('%s completed a level %d bastion (%s) on %s in sector %d.',
-            $p->alias_name, $next, $req['name'], $planet->planet_name, $planet->sector_id));
-        return sprintf('Construction complete: %s now has a level %d bastion (%s).', $planet->planet_name, $next, $req['name']);
+        IH_Log::news('bastion', sprintf('%s completed a level %d bastion (%s) at %s in subnet %s.',
+            $p->alias_name, $next, $req['name'], $planet->planet_name, IH_Game::subnet($planet->sector_id)));
+        return sprintf('Your scammers finish the job: %s now has a level %d bastion (%s).', $planet->planet_name, $next, $req['name']);
     }
 
-    /** $dir is 'deposit' or 'withdraw'. */
+    /**
+     * $dir is 'deposit' or 'withdraw'. Scammer earnings land in the vault on their own, so
+     * withdrawing is always open to the owner; depositing your own credits needs a bastion.
+     */
     public static function vault($p, $dir, $amount) {
         global $wpdb;
         $planet = self::require_friendly($p);
-        if ((int) $planet->bastion_level < 1) throw new IH_Game_Exception('Build a bastion to get a Vault.');
         $amount = (int) $amount;
         if ($amount <= 0) throw new IH_Game_Exception('Enter an amount greater than zero.');
         $t = IH_DB::t('planets');
         if ($dir === 'deposit') {
+            if ((int) $planet->bastion_level < 1) throw new IH_Game_Exception('Build a level 1 bastion (Firewall & Vault) before you deposit credits here.');
             IH_Player::spend_credits($p, $amount);
             $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault + %d WHERE id = %d", $amount, $planet->id));
-            return sprintf('Deposited %s credits in the Vault.', IH_Game::fmt($amount));
+            return sprintf('Deposited %s credits in the vault.', IH_Game::fmt($amount));
         }
         $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d", $amount, $planet->id, $amount));
-        if (!$ok) throw new IH_Game_Exception('The Vault does not hold that much.');
+        if (!$ok) throw new IH_Game_Exception('The vault does not hold that much.');
         IH_Player::add($p, ['credits' => $amount]);
-        return sprintf('Withdrew %s credits from the Vault.', IH_Game::fmt($amount));
+        return sprintf('Withdrew %s credits from the vault.', IH_Game::fmt($amount));
     }
 
     public static function rename($p, $name) {
         global $wpdb;
         $planet = self::require_landed($p);
-        if ((int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('Only the owner can rename a planet.');
+        if ((int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('Only the owner can rename a building.');
         $name = trim(sanitize_text_field($name));
         if ($name === '' || strlen($name) > 100) throw new IH_Game_Exception('Enter a name of up to 100 characters.');
         $wpdb->update(IH_DB::t('planets'), ['planet_name' => $name], ['id' => $planet->id]);
-        return 'Planet renamed to ' . $name . '.';
+        return 'Building renamed to ' . $name . '.';
     }
 
     /**
-     * Recruit colonists: either landed on the Crown World, or docked at the Aurelian Armory,
-     * whose recruiting office is where most traders pick them up.
+     * Recruit scammers into the ledger: either inside Aurelia Prime, or connected to the Computer
+     * Store, whose back room is where most hackers find them.
      */
     public static function buy_colonists($p, $qty) {
         $planet = (int) $p->landed_planet_id ? self::get($p->landed_planet_id) : null;
@@ -231,45 +227,39 @@ class IH_Planets {
             $port = IH_Ports::in_sector($p->sector_id);
             $at_armory = $port && (int) $port->port_class === IH_Ports::ARMORY && (int) $p->docked_port_id === (int) $port->id;
             if (!$at_armory) {
-                throw new IH_Game_Exception('Colonists are recruited on Aurelia Prime, or at the Aurelian Armory while docked.');
+                throw new IH_Game_Exception('Scammers are recruited inside Aurelia Prime, or at the Computer Store while connected.');
             }
         }
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        $room = IH_Player::colonist_room($p);
-        if ($qty > $room) {
-            throw new IH_Game_Exception(sprintf('Your ship has berths for %s more colonists (%d empty holds at %d apiece).',
-                IH_Game::fmt($room), IH_Player::holds_free($p), IH_Player::colonists_per_hold()));
-        }
         $cost = $qty * (int) IH_Settings::get('price_colonist');
         IH_Player::spend_credits($p, $cost);
         IH_Player::add($p, ['colonists' => $qty]);
-        return sprintf('%s colonists board your ship, filling %d holds (%s credits in transport fees).',
-            IH_Game::fmt($qty), IH_Player::colonist_holds($p->colonists), IH_Game::fmt($cost));
+        return sprintf('%s scammers sign on and wait in your ledger at Aurelia Prime (%s credits in signing fees).',
+            IH_Game::fmt($qty), IH_Game::fmt($cost));
     }
 
     public static function launch_worldseed($p, $name) {
         global $wpdb;
-        if ((int) $p->worldseeds < 1) throw new IH_Game_Exception('You have no Worldseeds.');
-        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Imperial law forbids Worldseeds in the Imperial Core.');
-        if (count(self::in_sector($p->sector_id)) >= self::MAX_PER_SECTOR) throw new IH_Game_Exception('This sector cannot support another planet.');
+        if ((int) $p->worldseeds < 1) throw new IH_Game_Exception('You have no BuildingSeeds.');
+        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Imperial law forbids new buildings in the Imperial Core.');
+        if (count(self::in_sector($p->sector_id)) >= self::MAX_PER_SECTOR) throw new IH_Game_Exception('This subnet has no room for another building.');
         $name = trim(sanitize_text_field($name));
-        if ($name === '') $name = $p->alias_name . "'s World";
+        if ($name === '') $name = $p->alias_name . "'s Hideout";
         $class = self::random_class();
         IH_Player::add($p, ['worldseeds' => -1, 'experience' => 10]);
         $wpdb->insert(IH_DB::t('planets'), [
             'sector_id' => $p->sector_id, 'planet_name' => substr($name, 0, 100), 'planet_class' => $class,
-            'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'created_at' => current_time('mysql'),
+            'owner_player_id' => $p->id, 'created_at' => current_time('mysql'),
         ]);
-        IH_Log::news('worldseed', sprintf('%s created a new %s planet, %s, in sector %d.', $p->alias_name, self::class_name($class), $name, $p->sector_id));
-        return sprintf('The Worldseed takes root... a new %s planet, %s, forms before your eyes!', self::class_name($class), $name);
+        IH_Log::news('worldseed', sprintf('%s raised a new %s, %s, in subnet %s.', $p->alias_name, self::class_name($class), $name, IH_Game::subnet($p->sector_id)));
+        return sprintf('The BuildingSeed unpacks... a new %s, %s, is wired into the net!', self::class_name($class), $name);
     }
 
     /**
-     * How much a planet makes against the base rates: the site's Planet output setting (300% by
-     * default, so colonists are three times as productive as the class tables alone suggest), and a
-     * further 10% for each level of bastion, which gives fortifying a world a return beyond
-     * defending it.
+     * How much a building makes against the base rates: the site's Building output setting (300% by
+     * default), and a further 10% for each level of bastion, which gives fortifying a building a
+     * return beyond defending it.
      */
     public static function output_multiplier($planet) {
         $pct = max(0, (int) IH_Settings::get('planet_output_percent'));
@@ -277,44 +267,38 @@ class IH_Planets {
         return $pct / 100 * (1 + 0.10 * $level);
     }
 
-    /** This planet's daily output per 1,000 colonists, after the multiplier. */
+    /** This building's daily output per 1,000 scammers, after the multiplier. */
     public static function output_rates($planet) {
-        $def = isset(self::CLASSES[$planet->planet_class]) ? self::CLASSES[$planet->planet_class] : self::CLASSES['V'];
+        $def = isset(self::CLASSES[$planet->planet_class]) ? self::CLASSES[$planet->planet_class] : self::CLASSES['T'];
         $multiplier = self::output_multiplier($planet);
-        $rates = [];
-        foreach (['ore', 'organics', 'equipment', 'fighters'] as $k) {
-            $rates[$k] = $def[$k] * $multiplier;
-        }
-        return $rates;
+        return ['credits' => $def['credits'] * $multiplier, 'fighters' => $def['fighters'] * $multiplier];
     }
 
-    /** Rounds fractional production up or down at random so small colonies still produce over time. */
+    /** Rounds fractional production up or down at random so small crews still produce over time. */
     private static function random_round($x) {
         $whole = (int) floor($x);
         return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
     }
 
-    /** Hourly: colonists produce commodities and fighters. */
+    /** Hourly: scammers pay credits into the vault and recruit security forces. */
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');
         $planets = $wpdb->get_results("SELECT id, planet_class, colonists, bastion_level FROM $t WHERE colonists > 0 AND planet_class <> 'C'");
         foreach ($planets as $pl) {
             $rates = self::output_rates($pl);
-            $gain = [];
-            foreach (['ore', 'organics', 'equipment', 'fighters'] as $k) {
-                $gain[$k] = self::random_round($pl->colonists / 1000 * $rates[$k] / 24);
-            }
-            if (array_sum($gain) === 0) continue;
+            $credits = self::random_round($pl->colonists / 1000 * $rates['credits'] / 24);
+            $fighters = self::random_round($pl->colonists / 1000 * $rates['fighters'] / 24);
+            if ($credits + $fighters === 0) continue;
             $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET ore = ore + %d, organics = organics + %d, equipment = equipment + %d, fighters = fighters + %d WHERE id = %d",
-                $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $pl->id
+                "UPDATE $t SET bastion_vault = bastion_vault + %d, fighters = fighters + %d WHERE id = %d",
+                $credits, $fighters, $pl->id
             ));
         }
         return count($planets);
     }
 
-    /** Daily: colonies grow 5% up to the planet's capacity. */
+    /** Daily: crews grow 5% up to the building's capacity, as word gets around. */
     public static function grow() {
         global $wpdb;
         $t = IH_DB::t('planets');

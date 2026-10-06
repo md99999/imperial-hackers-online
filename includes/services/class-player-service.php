@@ -1,15 +1,22 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+/**
+ * Hackers: their computer, memory, ledger, turns, movement along routes and raids.
+ *
+ * The engine still calls a hacker a player, a computer a ship and memory cargo holds. The
+ * ledger is the player's fighters (security forces), shield_points (honeypots), colonists
+ * (scammers) and worldseeds (BuildingSeeds) columns: none of it takes up memory.
+ */
 class IH_Player {
     /** Integer columns that may be changed with add(). */
     const COUNTERS = ['fighters', 'shield_points', 'cargo_holds', 'ore', 'organics', 'equipment',
-                      'isotopes', 'medicine', 'luxuries', 'colonists',
-                      'worldseeds', 'survey_drones', 'credits', 'experience', 'alignment', 'turns_remaining', 'kills', 'deaths'];
+                      'isotopes', 'colonists', 'worldseeds', 'credits', 'experience', 'alignment',
+                      'turns_remaining', 'kills', 'deaths'];
 
     private static $current = false;
 
-    /** The logged-in user's pilot, or null. Applies the daily turn reset. */
+    /** The logged-in user's hacker, or null. Applies the daily turn reset. */
     public static function current() {
         if (self::$current === false) {
             self::$current = is_user_logged_in() ? self::by_user(get_current_user_id()) : null;
@@ -66,19 +73,18 @@ class IH_Player {
         global $wpdb;
         $alias = trim(sanitize_text_field($alias));
         $ship_name = trim(sanitize_text_field($ship_name));
-        if (!IH_Settings::get('allow_new_players')) throw new IH_Game_Exception('New pilot registration is currently closed.');
-        if (!IH_Game::universe_exists()) throw new IH_Game_Exception('The universe has not been created yet. Ask an administrator to forge the universe.');
-        if (self::by_user($user_id)) throw new IH_Game_Exception('You already have a pilot.');
-        if (strlen($alias) < 3 || strlen($alias) > 41) throw new IH_Game_Exception('Your alias must be 3 to 41 characters.');
+        if (!IH_Settings::get('allow_new_players')) throw new IH_Game_Exception('New hacker registration is currently closed.');
+        if (!IH_Game::universe_exists()) throw new IH_Game_Exception('The network has not been founded yet. Ask an administrator to found the network.');
+        if (self::by_user($user_id)) throw new IH_Game_Exception('You already have a hacker.');
+        if (strlen($alias) < 3 || strlen($alias) > 41) throw new IH_Game_Exception('Your hacker name must be 3 to 41 characters.');
         if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('players') . ' WHERE alias_name = %s', $alias))) {
-            throw new IH_Game_Exception('That alias is already taken.');
+            throw new IH_Game_Exception('That hacker name is already taken.');
         }
-        if ($ship_name === '') $ship_name = $alias . "'s Ship";
+        if ($ship_name === '') $ship_name = $alias . "'s Rig";
         $s = IH_Settings::all();
         // The WordPress display name is deliberately not copied here. Other players only ever see
-        // the alias, so the game has no use for it, and the less of it the game table holds the
-        // less there is to leak. The real_name column stays for sites upgrading from older
-        // versions; nothing reads it.
+        // the hacker name, so the game has no use for it, and the less of it the game table holds
+        // the less there is to leak.
         $wpdb->insert(IH_DB::t('players'), [
             'user_id' => $user_id, 'alias_name' => $alias,
             'ship_name' => substr($ship_name, 0, 41), 'ship_type' => IH_Ships::DEFAULT_TYPE,
@@ -90,13 +96,14 @@ class IH_Player {
         $id = (int) $wpdb->insert_id;
         self::mark_visited($id, 1);
         self::chart($id, self::warps_from(1));
-        IH_Log::news('new_player', sprintf('%s has joined the galaxy as a new trader.', $alias));
-        IH_Messages::system($id, 'Welcome to the galaxy',
-            "Welcome, $alias!\n\nYou begin in Aurelia (sector 1), the seat of the Imperial Throne. Buy low, sell high: " .
-            "find a port that sells a commodity cheaply and a nearby port that buys it. Use the Computer to plot courses " .
-            "and the Map to see what you have charted.\n\nYour sensors sweep neighbouring sectors whenever you arrive, and first visits beyond " .
-            "the Imperial Core often turn up salvage, caches or survey data.\n\nYou receive " . $s['turns_per_day'] . " turns each day. Moving between sectors " .
-            "and docking at ports cost turns. Good luck, trader.");
+        IH_Log::news('new_player', sprintf('%s has jacked into the Cryptara Prime net as a new hacker.', $alias));
+        IH_Messages::system($id, 'Welcome to Cryptara Prime',
+            "Welcome, $alias!\n\nYou begin in Aurelia (subnet 001), home of the Imperium Hackers Group. Hack low, sell high: " .
+            "connect to a DataHouse that sells a data class cheaply, then route to a Syndicate that buys it. Use the Scanner to " .
+            "route to subnets and find systems, and the Map to see what you have charted.\n\nYour computer scans neighbouring subnets " .
+            "whenever you arrive. First visits beyond the Imperial Core often turn up caches, abandoned security forces or old " .
+            "network maps, but the Federal Security Forces raid hackers out there, so carry honeypots.\n\nYou receive " .
+            $s['turns_per_day'] . " turns each day. Following a route and connecting to a system cost turns. Good luck, hacker.");
         self::$current = false;
         return $id;
     }
@@ -114,7 +121,7 @@ class IH_Player {
         }
         $p->turns_remaining -= $n;
         if ($p->turns_remaining === 0) {
-            IH_Log::news('turns_spent', sprintf('%s %s has flown the last turn of the day.',
+            IH_Log::news('turns_spent', sprintf('%s %s has used the last turn of the day.',
                 IH_Game::rank_title($p->experience), $p->alias_name));
         }
     }
@@ -146,9 +153,9 @@ class IH_Player {
         if ($rank_before !== null) {
             $rank_after = IH_Game::rank_title($p->experience);
             if ($rank_after !== $rank_before) {
-                IH_Log::news('promotion', sprintf('%s has been raised to %s.', $p->alias_name, $rank_after));
+                IH_Log::news('promotion', sprintf('%s has risen to %s.', $p->alias_name, $rank_after));
                 IH_Messages::system($p->id, 'You have been promoted',
-                    sprintf('The Chancery has raised you from %s to %s. Congratulations, %s.', $rank_before, $rank_after, $rank_after));
+                    sprintf('The Imperium Hackers Group has raised you from %s to %s. Congratulations, %s.', $rank_before, $rank_after, $rank_after));
             }
         }
     }
@@ -160,14 +167,14 @@ class IH_Player {
     }
 
     /*
-     * Map knowledge lives in the explored table. A row means the pilot has CHARTED the sector
-     * (knows its port and planets, e.g. from a sensor sweep, beacon, drone or chart);
-     * visited = 1 means they have actually flown there.
+     * Map knowledge lives in the explored table. A row means the hacker has CHARTED the subnet
+     * (knows its system and buildings, e.g. from a scan, an old network map or a chart);
+     * visited = 1 means they have actually routed there.
      */
 
     /**
      * Records a visit.
-     * @return bool true if this is the pilot's first visit to the sector
+     * @return bool true if this is the hacker's first visit to the subnet
      */
     public static function mark_visited($player_id, $sector_id) {
         global $wpdb;
@@ -183,8 +190,8 @@ class IH_Player {
     }
 
     /**
-     * Adds sectors to the pilot's charts without visiting them.
-     * @return int how many sectors were newly charted
+     * Adds subnets to the hacker's charts without visiting them.
+     * @return int how many subnets were newly charted
      */
     public static function chart($player_id, array $sector_ids) {
         global $wpdb;
@@ -198,7 +205,7 @@ class IH_Player {
         return $added;
     }
 
-    /** Sectors the pilot has flown to. */
+    /** Subnets the hacker has routed to. */
     public static function visited_ids($player_id) {
         global $wpdb;
         return array_map('intval', $wpdb->get_col($wpdb->prepare(
@@ -206,7 +213,7 @@ class IH_Player {
         )));
     }
 
-    /** Sectors whose contents the pilot knows: visited or charted. */
+    /** Subnets whose contents the hacker knows: visited or charted. */
     public static function charted_ids($player_id) {
         global $wpdb;
         return array_map('intval', $wpdb->get_col($wpdb->prepare(
@@ -214,7 +221,7 @@ class IH_Player {
         )));
     }
 
-    /** Arrival routine: log the visit, sweep neighbouring sectors, and roll for a discovery on a first visit. */
+    /** Arrival routine: log the visit, scan neighbouring subnets, and roll for a discovery on a first visit. */
     public static function arrive($p) {
         $first = self::mark_visited($p->id, $p->sector_id);
         self::chart($p->id, self::warps_from($p->sector_id));
@@ -223,14 +230,14 @@ class IH_Player {
         return IH_Discovery::first_visit($p);
     }
 
-    /** Every 50th sector visited is worth a line in the Gazette. */
+    /** Every 50th subnet visited is worth a line in the news. */
     private static function report_exploration($p) {
         global $wpdb;
         $visited = (int) $wpdb->get_var($wpdb->prepare(
             'SELECT COUNT(*) FROM ' . IH_DB::t('explored') . ' WHERE player_id = %d AND visited = 1', $p->id
         ));
         if ($visited > 0 && $visited % 50 === 0) {
-            IH_Log::news('explore', sprintf('%s %s has now visited %s sectors of the galaxy.',
+            IH_Log::news('explore', sprintf('%s %s has now visited %s subnets of the Cryptara Prime net.',
                 IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::fmt($visited)));
         }
     }
@@ -243,57 +250,58 @@ class IH_Player {
     }
 
     /**
-     * Warps the ship to an adjacent sector.
+     * Follows a route to an adjacent subnet.
      * @return array list of [type, message]: discoveries are 'success', combat is 'warning'.
-     *               $p->hostile_contact is set when anything attacked the ship.
+     *               $p->hostile_contact is set when anything attacked the computer.
      */
     public static function move($p, $to) {
         $to = (int) $to;
         if (!in_array($to, self::warps_from($p->sector_id), true)) {
-            throw new IH_Game_Exception(sprintf('There is no warp lane from sector %d to sector %d.', $p->sector_id, $to));
+            throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', IH_Game::subnet($p->sector_id), IH_Game::subnet($to)));
         }
         self::spend_turns($p, (int) IH_Settings::get('move_turn_cost'));
         self::update($p, ['sector_id' => $to, 'prev_sector_id' => $p->sector_id, 'docked_port_id' => 0, 'landed_planet_id' => 0]);
         $msgs = array_map(function ($m) { return ['success', $m]; }, self::arrive($p));
         $combat = IH_Combat::sector_entry($p);
+        if (empty($p->destroyed)) $combat = array_merge($combat, IH_Combat::raid($p));
         $p->hostile_contact = (bool) $combat;
         foreach ($combat as $m) $msgs[] = ['warning', $m];
         return $msgs;
     }
 
     /**
-     * Follows the shortest course toward $target one warp at a time. Discoveries along the
-     * way are reported; the autopilot stops early when turns run out or the ship is attacked.
+     * Auto-Route: follows the shortest route toward $target one hop at a time. Discoveries along
+     * the way are reported; it stops early when turns run out or the computer is attacked.
      * @return array list of [type, message]
      */
     public static function autopilot($p, $target) {
         $target = (int) $target;
         $path = IH_Pathfinder::shortestPath(null, (int) $p->sector_id, $target);
-        if (!$path) throw new IH_Game_Exception(sprintf('No known course to sector %d.', $target));
+        if (!$path) throw new IH_Game_Exception(sprintf('No known route to subnet %s.', IH_Game::subnet($target)));
         if (count($path) === 1) throw new IH_Game_Exception('You are already there.');
         $cost = (int) IH_Settings::get('move_turn_cost');
         $msgs = [];
         foreach (array_slice($path, 1) as $next) {
             if ($p->turns_remaining < $cost) {
-                $msgs[] = ['warning', sprintf('Autopilot disengaged in sector %d: out of turns.', $p->sector_id)];
+                $msgs[] = ['warning', sprintf('Auto-Route stopped in subnet %s: out of turns.', IH_Game::subnet($p->sector_id))];
                 break;
             }
             $msgs = array_merge($msgs, self::move($p, $next));
             if (!empty($p->hostile_contact)) {
-                if (empty($p->destroyed)) $msgs[] = ['warning', sprintf('Autopilot disengaged in sector %d: hostile contact.', $p->sector_id)];
+                if (empty($p->destroyed)) $msgs[] = ['warning', sprintf('Auto-Route stopped in subnet %s: hostile contact.', IH_Game::subnet($p->sector_id))];
                 break;
             }
         }
-        if ((int) $p->sector_id === $target) $msgs[] = ['success', sprintf('Arrived at sector %d.', $target)];
+        if ((int) $p->sector_id === $target) $msgs[] = ['success', sprintf('Arrived at subnet %s.', IH_Game::subnet($target))];
         return $msgs;
     }
 
     /**
-     * Autopilot to a sector and, if asked, dock or land on arrival, so a trade run or a visit to
-     * one of your worlds is one click rather than plot, engage, then dock or land. Lands the
-     * player on the page that matches where they ended up.
+     * Route & Connect, or Route & Enter: Auto-Route to a subnet and, if asked, connect to its
+     * system or enter a building on arrival, so a data run or a visit to one of your buildings is
+     * one click. Lands the hacker on the page that matches where they ended up.
      *
-     * @param  int $land_planet_id a planet to land on instead of docking, when it is still there
+     * @param  int $land_planet_id a building to enter instead of connecting, when it is still there
      * @return array [messages, page key to redirect to]
      */
     public static function fly($p, $target, $dock = false, $land_planet_id = 0) {
@@ -303,10 +311,10 @@ class IH_Player {
             if (!$arrived || !empty($p->destroyed)) return [$msgs, 'sector'];
             try {
                 $planet = IH_Planets::land($p, (int) $land_planet_id);
-                $msgs[] = ['success', sprintf('Landed on %s.', $planet->planet_name)];
+                $msgs[] = ['success', sprintf('Entered %s.', $planet->planet_name)];
                 return [$msgs, 'planet'];
             } catch (IH_Game_Exception $e) {
-                // Arriving is still worth something, so report why the landing failed and stop there.
+                // Arriving is still worth something, so report why entering failed and stop there.
                 $msgs[] = ['warning', $e->getMessage()];
                 return [$msgs, 'sector'];
             }
@@ -316,62 +324,55 @@ class IH_Player {
         }
         $port = IH_Ports::in_sector($p->sector_id);
         if (!$port) {
-            $msgs[] = ['warning', 'There is no port in this sector to dock at.'];
+            $msgs[] = ['warning', 'There is no system in this subnet to connect to.'];
             return [$msgs, 'sector'];
         }
         $cost = (int) IH_Settings::get('dock_turn_cost');
         if ((int) $p->docked_port_id !== (int) $port->id && (int) $p->turns_remaining < $cost) {
-            $msgs[] = ['warning', sprintf('You arrived at %s but have no turn left to dock.', $port->port_name)];
+            $msgs[] = ['warning', sprintf('You arrived at %s but have no turn left to connect.', $port->port_name)];
             return [$msgs, 'sector'];
         }
         IH_Ports::dock($p);
-        $msgs[] = ['success', sprintf('Docked at %s.', $port->port_name)];
+        foreach ($p->raid_messages as $m) $msgs[] = ['warning', $m];
+        if (!empty($p->destroyed)) return [$msgs, 'sector'];
+        $msgs[] = ['success', sprintf('Connected to %s.', $port->port_name)];
         return [$msgs, 'port'];
     }
 
+    /** Wipes data from memory. */
     public static function jettison($p, $commodity, $qty) {
-        $jettisonable = array_merge(array_keys(IH_Game::COMMODITIES), ['colonists']);
-        if (!in_array($commodity, $jettisonable, true)) throw new IH_Game_Exception('Invalid cargo.');
+        if (!isset(IH_Game::COMMODITIES[$commodity])) throw new IH_Game_Exception('Invalid data class.');
         $qty = min((int) $qty, (int) $p->$commodity);
-        if ($qty <= 0) throw new IH_Game_Exception('Nothing to jettison.');
-        if ($commodity === 'colonists') {
-            self::add($p, ['colonists' => -$qty, 'alignment' => -$qty]);
-            return sprintf('You released %s colonists into space. The Chancery will hear of this.', IH_Game::fmt($qty));
-        }
+        if ($qty <= 0) throw new IH_Game_Exception('Nothing to wipe.');
         self::add($p, [$commodity => -$qty]);
-        return sprintf('Jettisoned %s units of %s.', IH_Game::fmt($qty), IH_Game::label($commodity));
+        return sprintf('Wiped %s units of %s from memory.', IH_Game::fmt($qty), IH_Game::label($commodity));
     }
 
     public static function rename_ship($p, $name) {
         $name = trim(sanitize_text_field($name));
-        if ($name === '' || strlen($name) > 41) throw new IH_Game_Exception('Ship names must be 1 to 41 characters.');
+        if ($name === '' || strlen($name) > 41) throw new IH_Game_Exception('Computer names must be 1 to 41 characters.');
         self::update($p, ['ship_name' => $name]);
-        return 'Your ship is now registered as the ' . $name . '.';
+        return 'Your computer now answers to ' . $name . '.';
     }
 
     public static function ship($p) {
         return IH_Ships::get($p->ship_type);
     }
 
-    /** Settlers travel in berths, so one cargo hold carries a group of them, not one person. */
-    public static function colonists_per_hold() {
-        return max(1, (int) IH_Settings::get('colonists_per_hold'));
+    /**
+     * What actually defends the computer: the ledger's security forces and honeypots, up to the
+     * computer type's limits. Anything above the limit waits at Aurelia Prime.
+     *
+     * @return array [security forces, honeypots]
+     */
+    public static function defense($p) {
+        $ship = self::ship($p);
+        return [min((int) $p->fighters, (int) $ship['max_fighters']), min((int) $p->shield_points, (int) $ship['max_shields'])];
     }
 
-    /** The holds a given number of colonists occupies; a part-filled hold still counts as one. */
-    public static function colonist_holds($colonists) {
-        return (int) ceil(max(0, (int) $colonists) / self::colonists_per_hold());
-    }
-
-    /** How many more colonists will fit: the empty holds, plus any space left in a part-filled one. */
-    public static function colonist_room($p) {
-        $aboard = (int) $p->colonists;
-        $slack = self::colonist_holds($aboard) * self::colonists_per_hold() - $aboard;
-        return self::holds_free($p) * self::colonists_per_hold() + $slack;
-    }
-
+    /** Memory in use: only data takes memory; the ledger takes none. */
     public static function holds_used($p) {
-        $used = self::colonist_holds($p->colonists);
+        $used = 0;
         foreach (array_keys(IH_Game::COMMODITIES) as $key) $used += (int) $p->$key;
         return $used;
     }
@@ -383,39 +384,45 @@ class IH_Player {
     public static function net_worth($p) {
         global $wpdb;
         $s = IH_Settings::all();
-        $c = IH_Game::COMMODITIES;
         $ship = self::ship($p);
         $worth = (int) $p->credits
             + $p->fighters * $s['price_fighter'] + $p->shield_points * $s['price_shield']
+            + $p->colonists * $s['price_colonist']
             + (int) ($ship['price'] / 2) + $p->worldseeds * $s['price_worldseed'];
         foreach (IH_Game::COMMODITIES as $key => $def) $worth += (int) $p->$key * $def['base'];
         $planets = $wpdb->get_row($wpdb->prepare(
             'SELECT COALESCE(SUM(bastion_vault),0) cr, COALESCE(SUM(fighters),0) f, COALESCE(SUM(colonists),0) col,
-                    COALESCE(SUM(ore),0) o, COALESCE(SUM(organics),0) g, COALESCE(SUM(equipment),0) e
+                    COALESCE(SUM(shield_points),0) hp
              FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d', $p->id
         ));
         if ($planets) {
             $worth += $planets->cr + $planets->f * $s['price_fighter'] + $planets->col * $s['price_colonist']
-                + $planets->o * $c['ore']['base'] + $planets->g * $c['organics']['base'] + $planets->e * $c['equipment']['base'];
+                + $planets->hp * $s['price_shield'];
         }
         return $worth;
     }
 
-    /** Ship destroyed: the pilot ejects to Aurelia in a replacement Freetrader and is grounded for the rest of the day. */
+    /**
+     * Computer lost, to a raid, a rival or a blue team: exactly like a ship loss in Imperial
+     * Barons. The hacker is back in Aurelia on a fresh Scrapdeck 386 and grounded for the day,
+     * having lost the computer, its data and the ledger. Credits, rank, buildings and everything
+     * in them, vaults included, are kept.
+     */
     public static function destroy($p, $reason) {
         $s = IH_Settings::all();
         self::update($p, [
             'ship_type' => IH_Ships::DEFAULT_TYPE, 'cargo_holds' => $s['starting_holds'], 'fighters' => 0, 'shield_points' => 0,
-            'ore' => 0, 'organics' => 0, 'equipment' => 0, 'isotopes' => 0, 'medicine' => 0, 'luxuries' => 0,
-            'colonists' => 0, 'worldseeds' => 0, 'survey_drones' => 0,
+            'ore' => 0, 'organics' => 0, 'equipment' => 0, 'isotopes' => 0,
+            'colonists' => 0, 'worldseeds' => 0,
             'sector_id' => 1, 'prev_sector_id' => 0, 'docked_port_id' => 0, 'landed_planet_id' => 0,
             'turns_remaining' => 0, 'last_turn_reset' => IH_Game::today(),
         ]);
         self::add($p, ['deaths' => 1]);
-        IH_Messages::system($p->id, 'Your ship was destroyed',
-            "$reason\n\nYour escape pod carried you back to Aurelia, where the Chancery issued you a replacement Freetrader. " .
-            "Your cargo and fighters were lost. You may fly again tomorrow.");
-        IH_Log::news('destroyed', sprintf('%s was destroyed. %s', $p->alias_name, $reason));
+        IH_Messages::system($p->id, 'Your computer was lost',
+            "$reason\n\nYou slipped away and made it back to Aurelia, where the Imperium Hackers Group set you up with a fresh " .
+            "Scrapdeck 386. The data in memory and everything in your ledger were lost; your credits, buildings and vaults are safe. " .
+            "You can hack again tomorrow.");
+        IH_Log::news('destroyed', sprintf('%s lost their computer. %s', $p->alias_name, $reason));
     }
 
     public static function all_active($exclude_id = 0) {
@@ -425,7 +432,7 @@ class IH_Player {
         ));
     }
 
-    /** Other players currently in a sector (not landed on a planet). */
+    /** Other hackers currently in a subnet (not inside a building). */
     public static function in_sector($sector_id, $exclude_id = 0) {
         global $wpdb;
         return $wpdb->get_results($wpdb->prepare(

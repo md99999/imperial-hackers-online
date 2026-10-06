@@ -2,67 +2,59 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Ship catalogue, sold by the shipwrights of the Imperial Drydock.
- * off/def are combat odds multipliers applied to fighters.
+ * Computer system types, sold at the Imperial Network Building.
+ *
+ * A computer is a hacker's ship: its memory (the engine's cargo holds) caps how much data it
+ * carries. max_fighters and max_shields cap how many security forces and honeypots from the
+ * ledger can defend it; anything beyond that waits at Aurelia Prime. off/def are combat odds
+ * multipliers applied to security forces.
  */
 class IH_Ships {
-    const DEFAULT_TYPE = 'freetrader';
+    const DEFAULT_TYPE = 'scrapdeck_386';
 
     public static function all() {
         return [
-            'freetrader' => [
-                'name' => 'Freetrader', 'base_holds' => 20, 'max_holds' => 75,
-                'max_fighters' => 2500, 'max_shields' => 400, 'price' => 41300,
+            'scrapdeck_386' => [
+                'name' => 'Scrapdeck 386', 'base_holds' => 30, 'max_holds' => 75,
+                'max_fighters' => 2500, 'max_shields' => 400, 'price' => 20000,
                 'off' => 1.0, 'def' => 1.0,
-                'desc' => 'The dependable workhorse the Chancery grants every newly chartered trader.',
+                'desc' => 'A beige tower held together with tape. The Imperium Hackers Group hands one to every new recruit.',
             ],
-            'outrider_skiff' => [
-                'name' => 'Outrider Skiff', 'base_holds' => 10, 'max_holds' => 25,
-                'max_fighters' => 250, 'max_shields' => 100, 'price' => 15950,
-                'off' => 1.1, 'def' => 0.9,
-                'desc' => 'A cheap, nimble scout favoured by frontier surveyors. Poor cargo space.',
+            'alley_rig' => [
+                'name' => 'Alley Rig', 'base_holds' => 40, 'max_holds' => 100,
+                'max_fighters' => 1500, 'max_shields' => 500, 'price' => 30000,
+                'off' => 0.9, 'def' => 1.0,
+                'desc' => 'Salvaged parts in a milk crate, but there is room for more memory.',
             ],
-            'guild_hauler' => [
-                'name' => 'Guild Hauler', 'base_holds' => 30, 'max_holds' => 65,
-                'max_fighters' => 300, 'max_shields' => 500, 'price' => 33400,
-                'off' => 0.8, 'def' => 1.0,
-                'desc' => 'Built to Merchant Guild pattern: roomy holds, light armament.',
+            'packetmule_workstation' => [
+                'name' => 'Packetmule Workstation', 'base_holds' => 60, 'max_holds' => 150,
+                'max_fighters' => 2000, 'max_shields' => 1000, 'price' => 55000,
+                'off' => 0.8, 'def' => 1.1,
+                'desc' => 'A dependable hauler for serious data runs. Light on offence.',
             ],
-            'bulwark_freighter' => [
-                'name' => 'Bulwark Freighter', 'base_holds' => 50, 'max_holds' => 125,
-                'max_fighters' => 400, 'max_shields' => 1000, 'price' => 51950,
-                'off' => 0.6, 'def' => 1.2,
-                'desc' => 'A heavily shielded bulk carrier for serious trade routes.',
+            'darkfiber_server' => [
+                'name' => 'Darkfiber Server', 'base_holds' => 80, 'max_holds' => 250,
+                'max_fighters' => 1000, 'max_shields' => 600, 'price' => 75000,
+                'off' => 0.6, 'def' => 1.0,
+                'desc' => 'Racks of memory on a private fibre line. The biggest hauls, the thinnest defences.',
             ],
-            'pilgrim_ark' => [
-                'name' => 'Pilgrim Ark', 'base_holds' => 50, 'max_holds' => 250,
-                'max_fighters' => 200, 'max_shields' => 500, 'price' => 63600,
-                'off' => 0.5, 'def' => 1.0,
-                'desc' => 'Cavernous holds for carrying settlers from the Crown World to new colonies.',
-            ],
-            'warden_gunship' => [
-                'name' => 'Warden Gunship', 'base_holds' => 12, 'max_holds' => 50,
-                'max_fighters' => 10000, 'max_shields' => 3000, 'price' => 79000,
-                'off' => 1.3, 'def' => 1.3,
-                'desc' => 'A compact patrol warship with excellent combat odds.',
-            ],
-            'lancer_frigate' => [
-                'name' => 'Lancer Frigate', 'base_holds' => 12, 'max_holds' => 60,
-                'max_fighters' => 5000, 'max_shields' => 400, 'price' => 100000,
-                'off' => 1.5, 'def' => 1.1,
-                'desc' => 'Strikes hard and fast, but its shields are thin.',
-            ],
-            'sovereign_dreadnought' => [
-                'name' => 'Sovereign Dreadnought', 'base_holds' => 16, 'max_holds' => 80,
-                'max_fighters' => 10000, 'max_shields' => 750, 'price' => 110000,
+            'blackice_sentinel' => [
+                'name' => 'Blackice Sentinel', 'base_holds' => 30, 'max_holds' => 80,
+                'max_fighters' => 10000, 'max_shields' => 3000, 'price' => 90000,
                 'off' => 1.4, 'def' => 1.4,
-                'desc' => 'The backbone of every baronial war fleet.',
+                'desc' => 'A hardened attack platform with excellent combat odds and little room for loot.',
             ],
-            'baronial_flagship' => [
-                'name' => 'Baronial Flagship', 'base_holds' => 20, 'max_holds' => 85,
-                'max_fighters' => 20000, 'max_shields' => 1500, 'price' => 163500,
-                'off' => 1.3, 'def' => 1.5, 'captain_only' => true,
-                'desc' => 'A floating court. Available only to team captains.',
+            'spectre_mainframe' => [
+                'name' => 'Spectre Mainframe', 'base_holds' => 50, 'max_holds' => 200,
+                'max_fighters' => 8000, 'max_shields' => 1500, 'price' => 125000,
+                'off' => 1.3, 'def' => 1.3,
+                'desc' => 'Balanced, fast and quiet: the machine of a hacker who means business.',
+            ],
+            'quantum_throne' => [
+                'name' => 'Quantum Throne', 'base_holds' => 60, 'max_holds' => 300,
+                'max_fighters' => 20000, 'max_shields' => 2500, 'price' => 175000,
+                'off' => 1.5, 'def' => 1.5,
+                'desc' => 'The end-game machine. Few hackers have ever seen one switched on.',
             ],
         ];
     }

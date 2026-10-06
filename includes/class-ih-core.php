@@ -18,7 +18,7 @@ class IH_Game_Exception extends Exception {
 }
 
 class IH_DB {
-    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'teams', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
+    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
 
     public static function t($name) {
         global $wpdb;
@@ -31,18 +31,17 @@ class IH_Settings {
 
     public static function defaults() {
         return [
-            'turns_per_day'        => 10,
+            'turns_per_day'        => 25,
             'starting_credits'     => 5000,
             'starting_fighters'    => 30,
             'starting_shields'     => 0,
-            'starting_holds'       => 20,
+            'starting_holds'       => 30,
             'move_turn_cost'       => 1,
             'dock_turn_cost'       => 1,
             'attack_turn_cost'     => 1,
             'port_regen_percent'   => 5,
             'max_haggle_attempts'  => 3,
             'core_sectors'     => 10,
-            'team_max_members'     => 6,
             'news_retention_days'  => 14,
             'allow_new_players'    => 1,
             'price_fighter'        => 50,
@@ -50,11 +49,11 @@ class IH_Settings {
             'price_hold_base'      => 200,
             'price_worldseed'        => 20000,
             'price_colonist'       => 5,
-            'colonists_per_hold'   => 50,
             'planet_output_percent' => 300,
-            'price_survey_drone'   => 400,
             'price_nebula_chart'   => 1500,
             'discovery_chance'     => 30,
+            'raid_chance'          => 4,
+            'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];
     }
@@ -89,7 +88,7 @@ class IH_Settings {
 }
 
 class IH_Log {
-    /** Public "Imperial Gazette" item shown to all players. */
+    /** Public Imperial Hacker News item shown to all players. */
     public static function news($type, $message) {
         global $wpdb;
         $wpdb->insert(IH_DB::t('news'), [
@@ -113,21 +112,21 @@ class IH_Log {
 
 class IH_Game {
     /**
-     * Tradeable goods.
+     * Data classes: the commerce of the net.
      *
-     * Every trading port (classes 1-8) handles the three staples, and the port's class code is
-     * its buy/sell stance on them. Specialist goods are rarer, dearer and swing further in price;
-     * a port deals in at most one of them, and only some ports do at all. 'col' is the port's
-     * column prefix for staples, while specialists live in the port's spec_* columns.
+     * Every trading system (classes 1-8) handles the three data classes, and the system's class
+     * code is its buy/sell stance on them. Crypto Vaults are the one rare find: dearer, swinging
+     * further in price, and dealt in by only some systems. 'col' is the system's column prefix
+     * for the three classes, while Crypto Vaults live in the system's spec_* columns.
      * 'vol' scales how far the price moves from base as stock or demand changes.
+     *
+     * The keys are the engine's original column names, kept so the schema stays simple.
      */
     const COMMODITIES = [
-        'ore'       => ['label' => 'Ferrium Ore',   'base' => 30,  'col' => 'ore', 'vol' => 1.0, 'specialist' => false],
-        'organics'  => ['label' => 'Biostock',      'base' => 50,  'col' => 'org', 'vol' => 1.0, 'specialist' => false],
-        'equipment' => ['label' => 'Machinery',     'base' => 90,  'col' => 'equ', 'vol' => 1.0, 'specialist' => false],
-        'isotopes'  => ['label' => 'Rare Isotopes', 'base' => 320, 'col' => '',    'vol' => 1.7, 'specialist' => true],
-        'medicine'  => ['label' => 'Medicine',      'base' => 200, 'col' => '',    'vol' => 1.5, 'specialist' => true],
-        'luxuries'  => ['label' => 'Luxuries',      'base' => 480, 'col' => '',    'vol' => 1.9, 'specialist' => true],
+        'ore'       => ['label' => 'Private Data',       'short' => 'Class 1', 'base' => 30,  'col' => 'ore', 'vol' => 1.0, 'specialist' => false],
+        'organics'  => ['label' => 'Consortium Secrets', 'short' => 'Class 2', 'base' => 50,  'col' => 'org', 'vol' => 1.0, 'specialist' => false],
+        'equipment' => ['label' => 'Imperial Data',      'short' => 'Class 3', 'base' => 90,  'col' => 'equ', 'vol' => 1.0, 'specialist' => false],
+        'isotopes'  => ['label' => 'Crypto Vaults',      'short' => 'Rare',    'base' => 320, 'col' => '',    'vol' => 1.7, 'specialist' => true],
     ];
 
     /** @return string[] commodity keys: staples by default, specialists when $specialist is true. */
@@ -145,18 +144,22 @@ class IH_Game {
 
     /** Experience thresholds and titles, lowest first. */
     const RANKS = [
-        0 => 'Vagrant', 2 => 'Freeholder', 8 => 'Yeoman', 16 => 'Squire',
-        32 => 'Knight-Errant', 64 => 'Knight', 128 => 'Knight Banneret',
-        256 => 'Baronet', 512 => 'Baron', 1000 => 'High Baron',
-        2000 => 'Viscount', 3500 => 'Earl', 5000 => 'Count Palatine',
-        7500 => 'Marquess', 10000 => 'Margrave', 15000 => 'Duke',
-        22000 => 'Grand Duke', 30000 => 'Archduke', 45000 => 'Prince',
-        65000 => 'Prince-Elector', 90000 => 'Lord Regent', 130000 => 'Imperial Paragon',
+        0 => 'Vagrant', 2 => 'Script Kiddie', 8 => 'Zapper', 32 => 'Lurker',
+        64 => 'Phreaker', 128 => 'Packet Rat', 256 => 'Cracker', 512 => 'PC Baron',
+        1000 => 'Netrunner', 2000 => 'Root Knight', 5000 => 'Shadow Count', 10000 => 'Cipher Lord',
+        15000 => 'Duke', 30000 => 'Grand Duke of Data', 65000 => 'Archon of the Net', 130000 => 'Imperial Hacker',
     ];
 
-    /** Display name for a cargo/stock column key. */
+    /** Names players see for the engine's ledger columns. */
+    const LEDGER_LABELS = [
+        'colonists' => 'Scammers', 'fighters' => 'Security forces', 'shield_points' => 'Honeypots',
+        'worldseeds' => 'BuildingSeeds', 'cargo_holds' => 'Memory',
+    ];
+
+    /** Display name for a memory/ledger column key. */
     public static function label($key) {
         if (isset(self::COMMODITIES[$key])) return self::COMMODITIES[$key]['label'];
+        if (isset(self::LEDGER_LABELS[$key])) return self::LEDGER_LABELS[$key];
         return ucfirst(str_replace('_', ' ', $key));
     }
 
@@ -190,6 +193,11 @@ class IH_Game {
 
     public static function today() {
         return current_time('Y-m-d');
+    }
+
+    /** A subnet number as players see it: three digits, so sector 7 is subnet 007. */
+    public static function subnet($id) {
+        return sprintf('%03d', (int) $id);
     }
 
     public static function fmt($n) {

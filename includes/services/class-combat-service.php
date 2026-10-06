@@ -2,14 +2,18 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Fighter combat, sector defenses and sector-entry encounters.
+ * Security-force combat, deployed defences, subnet-entry encounters and Federal Security
+ * Forces raids.
+ *
+ * Honeypots (the engine's shield points) are decoys: an attack spends itself on them first,
+ * because it is chasing a fake target, before it ever reaches the real security forces.
  */
 class IH_Combat {
 
     /**
-     * Resolves one engagement. Attacking fighters first burn through shields,
-     * then trade blows with defending fighters. Each side's fighters are weighted
-     * by its odds and a +/-15% luck roll.
+     * Resolves one engagement. Attacking security forces first waste themselves on honeypots,
+     * then trade blows with the defending security forces. Each side is weighted by its odds and
+     * a +/-15% luck roll.
      *
      * @return array att_lost, def_fighters_lost, def_shields_lost, destroyed
      */
@@ -41,11 +45,16 @@ class IH_Combat {
         ];
     }
 
+    /** Commits security forces from the ledger, up to what the computer can run. */
     private static function prepare_attack($p, $fighters) {
-        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Combat is forbidden in the Imperial Core.');
+        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Attacks are forbidden in the Imperial Core.');
         $fighters = (int) $fighters;
-        if ($fighters <= 0) throw new IH_Game_Exception('Commit at least one fighter.');
-        if ($fighters > (int) $p->fighters) throw new IH_Game_Exception(sprintf('You only have %s fighters.', IH_Game::fmt($p->fighters)));
+        if ($fighters <= 0) throw new IH_Game_Exception('Commit at least one security force.');
+        list($usable) = IH_Player::defense($p);
+        if ($fighters > $usable) {
+            throw new IH_Game_Exception(sprintf('Your computer can direct %s security forces (your ledger holds %s, and a %s runs up to %s).',
+                IH_Game::fmt($usable), IH_Game::fmt($p->fighters), IH_Player::ship($p)['name'], IH_Game::fmt(IH_Player::ship($p)['max_fighters'])));
+        }
         IH_Player::spend_turns($p, (int) IH_Settings::get('attack_turn_cost'));
         return $fighters;
     }
@@ -53,16 +62,16 @@ class IH_Combat {
     public static function attack_player($p, $target_id, $fighters) {
         $target = IH_Player::get($target_id);
         if (!$target || (int) $target->id === (int) $p->id || (int) $target->sector_id !== (int) $p->sector_id || (int) $target->landed_planet_id) {
-            throw new IH_Game_Exception('That ship is not in this sector.');
+            throw new IH_Game_Exception('That computer is not in this subnet.');
         }
-        if ((int) $p->team_id && (int) $p->team_id === (int) $target->team_id) throw new IH_Game_Exception('You cannot attack a teammate.');
         $fighters = self::prepare_attack($p, $fighters);
 
-        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $target->fighters, $target->shield_points, IH_Player::ship($target)['def']);
+        list($def_f, $def_s) = IH_Player::defense($target);
+        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $def_f, $def_s, IH_Player::ship($target)['def']);
         IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_fighters_lost'] / 10)]);
         IH_Player::add($target, ['fighters' => -$r['def_fighters_lost'], 'shield_points' => -$r['def_shields_lost']]);
 
-        $summary = sprintf('You lost %s fighters. %s lost %s fighters and %s shield points.',
+        $summary = sprintf('You lost %s security forces. %s lost %s security forces and %s honeypots.',
             IH_Game::fmt($r['att_lost']), $target->alias_name, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']));
 
         if ($r['destroyed']) {
@@ -71,17 +80,16 @@ class IH_Combat {
                 'experience' => 50 + (int) ($target->experience / 20),
                 'alignment' => (int) $target->alignment >= 0 ? -25 : 25,
             ]);
-            IH_Player::destroy($target, sprintf('Destroyed by %s in sector %d.', $p->alias_name, $p->sector_id));
-            if ((int) $p->team_id) IH_Teams::award_medal($p->team_id);
-            return $summary . sprintf(' %s\'s ship explodes in a brilliant fireball!', $target->alias_name);
+            IH_Player::destroy($target, sprintf('Taken down by %s in subnet %s.', $p->alias_name, IH_Game::subnet($p->sector_id)));
+            return $summary . sprintf(' %s\'s computer crashes for good. Blue screen!', $target->alias_name);
         }
-        IH_Log::news('combat', sprintf('%s %s attacked %s in sector %d; both ships survived the exchange.',
-            IH_Game::rank_title($p->experience), $p->alias_name, $target->alias_name, $p->sector_id));
+        IH_Log::news('combat', sprintf('%s %s attacked %s in subnet %s; both computers survived the exchange.',
+            IH_Game::rank_title($p->experience), $p->alias_name, $target->alias_name, IH_Game::subnet($p->sector_id)));
         IH_Messages::system($target->id, 'You were attacked', sprintf(
-            '%s attacked you in sector %d. You lost %s fighters and %s shield points; they lost %s fighters.',
-            $p->alias_name, $p->sector_id, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
+            '%s attacked you in subnet %s. You lost %s security forces and %s honeypots; they lost %s security forces.',
+            $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
         ));
-        return $summary . ' Their ship survived.';
+        return $summary . ' Their computer survived.';
     }
 
     public static function fleets_in_sector($sector_id) {
@@ -90,9 +98,7 @@ class IH_Combat {
     }
 
     public static function fleet_is_friendly($p, $fleet) {
-        if ((int) $fleet->owner_player_id === 0) return false;
-        if ((int) $fleet->owner_player_id === (int) $p->id) return true;
-        return (int) $p->team_id > 0 && (int) $fleet->team_id === (int) $p->team_id;
+        return (int) $fleet->owner_player_id > 0 && (int) $fleet->owner_player_id === (int) $p->id;
     }
 
     public static function fleet_owner_label($fleet) {
@@ -119,8 +125,8 @@ class IH_Combat {
     public static function attack_fleet($p, $fleet_id, $fighters) {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
-        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those fighters are not in this sector.');
-        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those are friendly fighters.');
+        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those security forces are not in this subnet.');
+        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those are your own security forces.');
         $fighters = self::prepare_attack($p, $fighters);
 
         $owner = self::fleet_owner_label($fleet);
@@ -128,7 +134,7 @@ class IH_Combat {
         $killed = $r['def_fighters_lost'];
         $left = self::reduce_fleet($fleet, $killed);
         $deltas = ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($killed / 10)];
-        $msg = sprintf('You lost %s fighters and destroyed %s %s fighters.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner);
+        $msg = sprintf('You lost %s security forces and knocked out %s of %s.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner);
 
         if (!(int) $fleet->owner_player_id) {
             $faction = IH_Factions::get($fleet->faction);
@@ -136,21 +142,21 @@ class IH_Combat {
                 $bounty = $killed * $faction['bounty'];
                 $deltas['credits'] = $bounty;
                 $deltas['alignment'] = $faction['alignment'] * max(1, (int) round($killed / 50));
-                if ($bounty) $msg .= sprintf(' The Imperial Chancery pays a bounty of %s credits.', IH_Game::fmt($bounty));
-                if ($faction['alignment'] < 0) $msg .= ' The Chancery frowns on attacking peaceful patrols.';
+                if ($bounty) $msg .= sprintf(' The Imperium Hackers Group pays a bounty of %s credits.', IH_Game::fmt($bounty));
+                if ($faction['alignment'] < 0) $msg .= ' The Imperium frowns on attacking harmless researchers.';
             }
         } else {
-            IH_Messages::system($fleet->owner_player_id, 'Sector fighters attacked', sprintf(
-                '%s attacked your fighters in sector %d, destroying %s of them. %s remain.',
-                $p->alias_name, $p->sector_id, IH_Game::fmt($killed), IH_Game::fmt($left)
+            IH_Messages::system($fleet->owner_player_id, 'Subnet defences attacked', sprintf(
+                '%s attacked your security forces in subnet %s, knocking out %s of them. %s remain.',
+                $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($killed), IH_Game::fmt($left)
             ));
         }
         IH_Player::add($p, $deltas);
         if ($left === 0) {
-            $msg .= ' The sector is clear.';
+            $msg .= ' The subnet is clear.';
             if (!(int) $fleet->owner_player_id && $killed >= 50) {
-                IH_Log::news('combat', sprintf('%s %s broke a %s force of %s fighters in sector %d.',
-                    IH_Game::rank_title($p->experience), $p->alias_name, $owner, IH_Game::fmt($killed), $p->sector_id));
+                IH_Log::news('combat', sprintf('%s %s broke a %s defence group of %s in subnet %s.',
+                    IH_Game::rank_title($p->experience), $p->alias_name, $owner, IH_Game::fmt($killed), IH_Game::subnet($p->sector_id)));
             }
         }
         return $msg;
@@ -158,36 +164,39 @@ class IH_Combat {
 
     public static function attack_planet($p, $planet_id, $fighters) {
         $planet = IH_Planets::get($planet_id);
-        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That planet is not in this sector.');
-        if ($planet->planet_class === IH_Planets::CROWN_WORLD) throw new IH_Game_Exception('Attacking the Crown World would bring the entire Imperium down on you.');
-        if (IH_Planets::is_friendly($p, $planet)) throw new IH_Game_Exception('That planet is yours.');
-        if ((int) $planet->fighters === 0) throw new IH_Game_Exception('The planet has no fighters. Land on it and claim it.');
+        if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That building is not in this subnet.');
+        if ($planet->planet_class === IH_Planets::CROWN_WORLD) throw new IH_Game_Exception('Attacking Aurelia Prime would bring the whole Imperium Hackers Group down on you.');
+        if (IH_Planets::is_friendly($p, $planet)) throw new IH_Game_Exception('That building is yours.');
+        if ((int) $planet->fighters === 0) throw new IH_Game_Exception('The building has no security forces. Enter it and claim it.');
         $fighters = self::prepare_attack($p, $fighters);
 
         global $wpdb;
-        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $planet->fighters, 0, IH_Planets::defense_odds($planet));
+        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $planet->fighters, $planet->shield_points, IH_Planets::defense_odds($planet));
         $left = max(0, (int) $planet->fighters - $r['def_fighters_lost']);
-        $wpdb->update(IH_DB::t('planets'), ['fighters' => $left], ['id' => $planet->id]);
+        $pots = max(0, (int) $planet->shield_points - $r['def_shields_lost']);
+        $wpdb->update(IH_DB::t('planets'), ['fighters' => $left, 'shield_points' => $pots], ['id' => $planet->id]);
         IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_fighters_lost'] / 10)]);
 
-        $msg = sprintf('You lost %s fighters. The planet lost %s fighters (%s remain).',
-            IH_Game::fmt($r['att_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($left));
+        $msg = sprintf('You lost %s security forces. The building lost %s honeypots and %s security forces (%s remain).',
+            IH_Game::fmt($r['att_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($left));
         if ($left === 0) {
-            $msg .= ' Its defenses are down. Land and claim it!';
-            IH_Log::news('combat', sprintf('%s %s broke the defenses of %s in sector %d.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $planet->planet_name, $planet->sector_id));
+            $msg .= ' Its defences are down. Enter and claim it!';
+            IH_Log::news('combat', sprintf('%s %s broke the defences of %s in subnet %s.',
+                IH_Game::rank_title($p->experience), $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
         if ((int) $planet->owner_player_id) {
-            IH_Messages::system($planet->owner_player_id, 'Planet under attack', sprintf(
-                '%s attacked %s in sector %d. %s defending fighters remain.', $p->alias_name, $planet->planet_name, $planet->sector_id, IH_Game::fmt($left)
+            IH_Messages::system($planet->owner_player_id, 'Building under attack', sprintf(
+                '%s attacked %s in subnet %s. %s security forces and %s honeypots remain.', $p->alias_name, $planet->planet_name,
+                IH_Game::subnet($planet->sector_id), IH_Game::fmt($left), IH_Game::fmt($pots)
             ));
         }
         return $msg;
     }
 
     /**
-     * Called after a ship enters a sector: offensive fighters and lance batteries fire.
-     * @return string[] messages; $p->destroyed is set when the ship did not survive.
+     * Called after a computer arrives in a subnet: offensive defence groups and counter-hack
+     * turrets fire.
+     * @return string[] messages; $p->destroyed is set when the computer did not survive.
      */
     public static function sector_entry($p) {
         $p->destroyed = false;
@@ -198,20 +207,21 @@ class IH_Combat {
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if ($fleet->fleet_mode !== 'offensive' || self::fleet_is_friendly($p, $fleet)) continue;
             $owner = self::fleet_owner_label($fleet);
-            $r = self::resolve($fleet->fighter_count, self::fleet_odds($fleet), $p->fighters, $p->shield_points, $ship['def']);
+            list($def_f, $def_s) = IH_Player::defense($p);
+            $r = self::resolve($fleet->fighter_count, self::fleet_odds($fleet), $def_f, $def_s, $ship['def']);
             self::reduce_fleet($fleet, $r['att_lost']);
             IH_Player::add($p, ['fighters' => -$r['def_fighters_lost'], 'shield_points' => -$r['def_shields_lost']]);
-            $msgs[] = sprintf('%s %s fighters attack! You lose %s fighters and %s shield points, and destroy %s of them.',
-                IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost']));
+            $msgs[] = sprintf('%s %s security forces attack! Your honeypots soak up %s of the attack, you lose %s security forces, and you knock out %s of theirs.',
+                IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['att_lost']));
             if ((int) $fleet->owner_player_id) {
-                IH_Messages::system($fleet->owner_player_id, 'Sector fighters engaged', sprintf(
-                    'Your fighters in sector %d engaged %s. They destroyed %s of their fighters and lost %s.',
-                    $p->sector_id, $p->alias_name, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['att_lost'])
+                IH_Messages::system($fleet->owner_player_id, 'Subnet defences engaged', sprintf(
+                    'Your security forces in subnet %s engaged %s. They knocked out %s of their security forces and lost %s.',
+                    IH_Game::subnet($p->sector_id), $p->alias_name, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['att_lost'])
                 ));
             }
             if ($r['destroyed']) {
-                IH_Player::destroy($p, sprintf('Destroyed by %s fighters in sector %d.', $owner, $p->sector_id));
-                $msgs[] = 'Your ship has been destroyed! You eject in your escape pod...';
+                IH_Player::destroy($p, sprintf('Taken down by %s security forces in subnet %s.', $owner, IH_Game::subnet($p->sector_id)));
+                $msgs[] = 'Your computer has been taken down! You slip away and head back to Aurelia...';
                 $p->destroyed = true;
                 return $msgs;
             }
@@ -219,17 +229,15 @@ class IH_Combat {
 
         foreach (IH_Planets::in_sector($p->sector_id) as $planet) {
             if ((int) $planet->bastion_level < 3 || !IH_Planets::is_hostile($p, $planet)) continue;
-            $shot = min((int) $planet->ore, 100 * ((int) $planet->bastion_level - 2));
-            if ($shot <= 0) continue;
-            global $wpdb;
-            $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET ore = ore - %d WHERE id = %d', $shot, $planet->id));
-            $shields = min((int) $p->shield_points, $shot);
-            $hull = min((int) $p->fighters, $shot - $shields);
+            $shot = 100 * ((int) $planet->bastion_level - 2);
+            list($def_f, $def_s) = IH_Player::defense($p);
+            $shields = min($def_s, $shot);
+            $hull = min($def_f, $shot - $shields);
             IH_Player::add($p, ['shield_points' => -$shields, 'fighters' => -$hull]);
-            $msgs[] = sprintf('The Lance Battery on %s fires! You lose %s shield points and %s fighters.', $planet->planet_name, IH_Game::fmt($shields), IH_Game::fmt($hull));
+            $msgs[] = sprintf('The counter-hack turret at %s fires! You lose %s honeypots and %s security forces.', $planet->planet_name, IH_Game::fmt($shields), IH_Game::fmt($hull));
             if ($shot - $shields - $hull > 0) {
-                IH_Player::destroy($p, sprintf('Destroyed by the Lance Battery of %s in sector %d.', $planet->planet_name, $p->sector_id));
-                $msgs[] = 'Your ship has been destroyed! You eject in your escape pod...';
+                IH_Player::destroy($p, sprintf('Taken down by the counter-hack turret at %s in subnet %s.', $planet->planet_name, IH_Game::subnet($p->sector_id)));
+                $msgs[] = 'Your computer has been taken down! You slip away and head back to Aurelia...';
                 $p->destroyed = true;
                 return $msgs;
             }
@@ -237,17 +245,78 @@ class IH_Combat {
         return $msgs;
     }
 
+    /**
+     * Federal Security Forces raids. You are the raider now, so the law comes looking for you:
+     * outside the Imperial Core, every route hop and every connection can draw a raid, more often
+     * the further you are from Aurelia.
+     *
+     * 1. Honeypots decide whether they find you. Each is a decoy sending the raid after a fake
+     *    computer; the more you have against the raid's strength, the better the chance to slip
+     *    away untouched. Escaping uses some of them up.
+     * 2. If they find you, your security forces fight. Win and you drive them off and earn
+     *    experience; lose and your computer is seized, with the same losses as any computer loss.
+     *
+     * @return string[] messages; $p->destroyed is set when the computer was seized.
+     */
+    public static function raid($p) {
+        $p->destroyed = !empty($p->destroyed);
+        if ($p->destroyed || IH_Game::is_core($p->sector_id)) return [];
+        $chance = max(0, (int) IH_Settings::get('raid_chance'));
+        if ($chance === 0) return [];
+
+        $dist = IH_Pathfinder::distances(null, 1);
+        $hops = isset($dist[(int) $p->sector_id]) ? (int) $dist[(int) $p->sector_id] : 10;
+        // The base chance at the edge of the Core, rising by a tenth of itself every hop further out.
+        $odds = $chance * (1 + 0.1 * max(0, $hops - 1));
+        if (mt_rand(1, 1000) > (int) round($odds * 10)) return [];
+
+        $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
+        $strength = max(5, (int) round(mt_rand(20, 50 + 10 * $hops) * $scale));
+        list($forces, $pots) = IH_Player::defense($p);
+        $where = IH_Game::subnet($p->sector_id);
+        $msgs = [sprintf('Federal Security Forces raid! A team of %s agents is tracing you in subnet %s.', IH_Game::fmt($strength), $where)];
+
+        $escape = $pots > 0 ? min(0.9, $pots / ($pots + $strength)) : 0;
+        if ($escape > 0 && mt_rand() / mt_getrandmax() < $escape) {
+            $used = min($pots, max(1, (int) round($strength * mt_rand(10, 30) / 100)));
+            IH_Player::add($p, ['shield_points' => -$used, 'experience' => 2]);
+            $msgs[] = sprintf('Your honeypots send them chasing ghosts. You slip away untouched, burning %s honeypots. (+2 experience)', IH_Game::fmt($used));
+            return $msgs;
+        }
+
+        $r = self::resolve($strength, 1.0, $forces, 0, IH_Player::ship($p)['def']);
+        IH_Player::add($p, ['fighters' => -$r['def_fighters_lost']]);
+        if ($r['destroyed']) {
+            IH_Player::destroy($p, sprintf('Seized in a Federal Security Forces raid in subnet %s.', $where));
+            $msgs[] = $pots > 0
+                ? 'They see through your honeypots, overwhelm your security forces and seize your computer!'
+                : 'With no honeypots to throw them off, they find you, overwhelm your security forces and seize your computer!';
+            $msgs[] = 'You slip away and head back to Aurelia...';
+            $p->destroyed = true;
+            return $msgs;
+        }
+        $exp = 5 + (int) ceil($strength / 10);
+        IH_Player::add($p, ['experience' => $exp]);
+        $msgs[] = sprintf('They find you, but your security forces drive them off. You lose %s security forces. (+%d experience)',
+            IH_Game::fmt($r['def_fighters_lost']), $exp);
+        if ($strength >= 50) {
+            IH_Log::news('raid', sprintf('%s %s fought off a Federal Security Forces raid in subnet %s.',
+                IH_Game::rank_title($p->experience), $p->alias_name, $where));
+        }
+        return $msgs;
+    }
+
     public static function deploy($p, $qty, $mode) {
         global $wpdb;
-        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Fighters may not be deployed in the Imperial Core.');
+        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Security forces may not be deployed in the Imperial Core.');
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > (int) $p->fighters) throw new IH_Game_Exception(sprintf('You only have %s fighters.', IH_Game::fmt($p->fighters)));
+        if ($qty > (int) $p->fighters) throw new IH_Game_Exception(sprintf('Your ledger only holds %s security forces.', IH_Game::fmt($p->fighters)));
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
-            if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile fighters hold this sector. Destroy them first.');
-            if ((int) $fleet->owner_player_id === (int) $p->id) $existing = $fleet;
+            if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile security forces hold this subnet. Defeat them first.');
+            $existing = $fleet;
         }
         IH_Player::add($p, ['fighters' => -$qty]);
         if ($existing) {
@@ -256,39 +325,35 @@ class IH_Combat {
             ));
         } else {
             $wpdb->insert(IH_DB::t('fleets'), [
-                'faction' => '', 'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'sector_id' => $p->sector_id,
+                'faction' => '', 'owner_player_id' => $p->id, 'sector_id' => $p->sector_id,
                 'fighter_count' => $qty, 'fleet_mode' => $mode, 'created_at' => current_time('mysql'),
             ]);
         }
         if ($qty >= 100) {
-            IH_Log::news('combat', sprintf('%s %s garrisoned sector %d with %s %s fighters.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $p->sector_id, IH_Game::fmt($qty), $mode));
+            IH_Log::news('combat', sprintf('%s %s locked down subnet %s with %s %s security forces.',
+                IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($qty), $mode));
         }
-        return sprintf('Deployed %s %s fighters in sector %d.', IH_Game::fmt($qty), $mode, $p->sector_id);
+        return sprintf('Left %s %s security forces guarding subnet %s.', IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id));
     }
 
     public static function recall($p, $fleet_id, $qty) {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
         if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id || !self::fleet_is_friendly($p, $fleet)) {
-            throw new IH_Game_Exception('You have no fighters here to recall.');
+            throw new IH_Game_Exception('You have no security forces here to take back.');
         }
         $qty = min((int) $qty, (int) $fleet->fighter_count);
-        $room = IH_Player::ship($p)['max_fighters'] - (int) $p->fighters;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > $room) throw new IH_Game_Exception(sprintf('Your ship can only carry %s more fighters.', IH_Game::fmt(max(0, $room))));
         self::reduce_fleet($fleet, $qty);
         IH_Player::add($p, ['fighters' => $qty]);
-        return sprintf('Recalled %s fighters to your ship.', IH_Game::fmt($qty));
+        return sprintf('Took %s security forces back into your ledger.', IH_Game::fmt($qty));
     }
 
-    /** All fighters a player has deployed across the galaxy. */
     /**
-     * Hostile fighters deployed in each of the given sectors, in one query rather than one per
-     * sector. Hostile means not yours and not your team's, the same test fleet_is_friendly()
-     * applies to a single fleet.
+     * Hostile security forces deployed in each of the given subnets, in one query rather than one
+     * per subnet. Hostile means not yours, the same test fleet_is_friendly() applies to one group.
      *
-     * @return array [sector_id => fighters]
+     * @return array [sector_id => security forces]
      */
     public static function hostiles_by_sector($p, array $sectors) {
         global $wpdb;
@@ -297,9 +362,9 @@ class IH_Combat {
         $in = implode(',', array_fill(0, count($sectors), '%d'));
         $sql = 'SELECT sector_id, SUM(fighter_count) total FROM ' . IH_DB::t('fleets')
             . " WHERE fighter_count > 0 AND sector_id IN ($in)"
-            . ' AND NOT (owner_player_id = %d OR (owner_player_id > 0 AND %d > 0 AND team_id = %d))'
+            . ' AND owner_player_id <> %d'
             . ' GROUP BY sector_id';
-        $args = array_merge($sectors, [(int) $p->id, (int) $p->team_id, (int) $p->team_id]);
+        $args = array_merge($sectors, [(int) $p->id]);
         $out = [];
         foreach ($wpdb->get_results($wpdb->prepare($sql, $args)) as $row) {
             $out[(int) $row->sector_id] = (int) $row->total;
@@ -307,6 +372,7 @@ class IH_Combat {
         return $out;
     }
 
+    /** All security forces a hacker has deployed across the net. */
     public static function deployed_by($player_id) {
         global $wpdb;
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));

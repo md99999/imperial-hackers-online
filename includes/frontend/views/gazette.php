@@ -1,13 +1,13 @@
 <?php
 /**
- * The Imperial Gazette: the galaxy's news, readable by anyone, signed in or not.
+ * Imperial Hacker News: the net's news, readable by anyone, signed in or not.
  *
  * Shortcode attributes, for putting the feed elsewhere (a sidebar widget, say):
- *   [ih_gazette limit="10" compact="1"]
+ *   [ih_news limit="10" compact="1"]
  * limit   how many dispatches to show; 40 by default on a page, 10 when compact, 200 at most
  * compact "1" for a plain list with no table or buttons, which suits a narrow column
  *
- * @var object|null $p the pilot, when one is signed in
+ * @var object|null $p the hacker, when one is signed in
  */
 if (!defined('ABSPATH')) exit;
 
@@ -17,9 +17,9 @@ $limit = max(1, min(200, $limit));
 $news = IH_Messages::news($limit);
 
 $labels = [
-    'forge' => 'Creation', 'bigbang' => 'Creation', 'new_player' => 'New pilot', 'destroyed' => 'Ship lost',
-    'planet' => 'Planets', 'worldseed' => 'Worldseed', 'ship' => 'Shipyard', 'team' => 'Teams',
-    'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion',
+    'forge' => 'Founding', 'new_player' => 'New hacker', 'destroyed' => 'Computer lost',
+    'planet' => 'Buildings', 'worldseed' => 'BuildingSeed', 'ship' => 'Computers',
+    'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion', 'raid' => 'Raid',
     'trade' => 'Trade', 'bastion' => 'Bastion', 'combat' => 'Combat', 'explore' => 'Exploration',
 ];
 ?>
@@ -42,14 +42,14 @@ $labels = [
 
 <div class="ih-panel">
     <h2><?php echo esc_html(IH_GAZETTE_NAME); ?></h2>
-    <p class="ih-small ih-dim">Dispatches from across the Imperium: pilots joining and flying their last turn of the day,
-        worlds claimed, seeded and fortified, great trades struck, ships bought and lost, alien fleets broken, titles won,
-        houses founded, and what befalls pilots out on the frontier.
+    <p class="ih-small ih-dim">Dispatches from across the net: hackers jacking in and using their last turn of the day,
+        buildings claimed, raised and fortified, big scores hacked and sold, computers bought and lost, raids fought off,
+        blue teams broken, titles won, and what befalls hackers out on the frontier.
         Showing the last <?php echo (int) $limit; ?> dispatches;
         <?php echo (int) IH_Settings::get('news_retention_days'); ?> days of news are kept.</p>
 
     <?php if (!$news) : ?>
-        <p class="ih-dim">The Gazette has nothing to report yet.</p>
+        <p class="ih-dim">Nothing to report yet.</p>
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
@@ -69,7 +69,7 @@ $labels = [
 
     <?php if (empty($p)) : ?>
         <p>
-            <a class="ih-btn" href="<?php echo esc_url(wp_login_url(get_permalink())); ?>">Sign in to fly</a>
+            <a class="ih-btn" href="<?php echo esc_url(wp_login_url(get_permalink())); ?>">Sign in to play</a>
             <?php if (get_option('users_can_register')) : ?>
                 <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(wp_registration_url()); ?>">Create an account</a>
             <?php endif; ?>
