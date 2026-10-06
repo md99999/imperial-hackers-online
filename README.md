@@ -428,7 +428,10 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   also deals in Crypto Vaults, as in *System Salted Hash Exchange BSB +R*. Every system has a
   random cyber-security in-joke for a name. Prices follow stock, several Syndicates may compete for
   the same data, and systems restock every hour.
-- **Haggling.** Offer a better price than the system lists. The sysop may accept (bonus
+- **DataHouses do not trade.** A DataHouse's S classes are **Available**: data waiting to be
+  stolen. You **Take** it for a fixed **cost effort** in credits, with no haggling, as much as your
+  hacking tool allows. Syndicates are the real market, where data is bought, sold and haggled over.
+- **Haggling.** Only Syndicates haggle. Offer a better price than the system lists. The sysop may accept (bonus
   experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
 - **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells storage, security
   forces, honeypots and network charts, and recruits scammers (so does **Aurelia Prime**, the Crown
@@ -441,7 +444,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   a building you own, **Assign** sends them from the Room to the building and **Remove** sends them
   back; a computer has no transport, so the assignment is made from the Room. Your computer runs up
   to its type's limit of security forces and honeypots from the Room to defend itself.
-- **Hacking tools.** Each time you connect to a system with data to take, a tool is rolled: the
+- **Hacking tools.** Each time you connect to a DataHouse, a tool is rolled: the
   **System Scanner** (most often) lets you fill half your storage on that connection, the **MD
   Exploit Tool** three quarters, and the rare **RE Shell** all of it, plus bonus experience. Storage
   is measured in **datacrons**: one datacron holds one unit of data.

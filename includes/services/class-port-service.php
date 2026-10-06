@@ -138,7 +138,7 @@ class IH_Ports {
             $p->raid_messages = [$p->kicked];
             return $port;
         }
-        $tool = self::sells_data($port) ? self::roll_tool() : 0;
+        $tool = self::is_datahouse($port) && self::sells_data($port) ? self::roll_tool() : 0;
         $left = $tool ? (int) floor((int) $p->cargo_holds * self::TOOLS[$tool]['share']) : 0;
         IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0, 'hack_tool' => $tool, 'hack_left' => $left]);
         if ($tool && self::TOOLS[$tool]['exp']) IH_Player::add($p, ['experience' => self::TOOLS[$tool]['exp']]);
@@ -146,7 +146,16 @@ class IH_Ports {
         return $port;
     }
 
-    /** True when the system sells at least one data class, so there is something to hack. */
+    /**
+     * DataHouses do not trade: their data is there to be taken, for a fixed cost effort in credits,
+     * with no haggling, and how much can be taken depends on the hacking tool rolled on connect.
+     * Syndicates are the real market, where data is bought and sold and haggled over.
+     */
+    public static function is_datahouse($port) {
+        return self::is_trading_port($port) && self::kind($port) === 'DataHouse';
+    }
+
+    /** True when the system has at least one data class available (S), so there is something to take. */
     public static function sells_data($port) {
         foreach (self::goods($port) as $key) {
             if (self::mode($port, $key) === 'selling') return true;
@@ -194,14 +203,15 @@ class IH_Ports {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
 
         $label = IH_Game::COMMODITIES[$commodity]['label'];
+        $datahouse = self::is_datahouse($port);
         $col = self::col($commodity) . '_qty';
         $stock = self::qty($port, $commodity);
         $list = self::price($port, $commodity);
 
         if ($mode === 'selling') {
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s to hack.', IH_Game::fmt($stock), $label));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', IH_Game::fmt($stock), $label, $datahouse ? 'available' : 'for sale'));
             if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
-            if ($qty > (int) $p->hack_left) {
+            if ($datahouse && $qty > (int) $p->hack_left) {
                 $tool = self::TOOLS[(int) $p->hack_tool]['name'] ?? 'your tool';
                 throw new IH_Game_Exception((int) $p->hack_left > 0
                     ? sprintf('Your %s can only take %s more datacrons on this connection.', $tool, IH_Game::fmt($p->hack_left))
@@ -212,7 +222,8 @@ class IH_Ports {
             if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', IH_Game::fmt($stock), $label));
         }
 
-        list($unit, $exp) = self::haggle($p, $port, $commodity, $mode, $list, (int) $offer);
+        // Only Syndicates haggle. A DataHouse's cost effort is what it is.
+        list($unit, $exp) = $datahouse ? [$list, 0] : self::haggle($p, $port, $commodity, $mode, $list, (int) $offer);
         $total = (int) round($unit * $qty);
 
         // Claim the port's stock/demand first so two traders can't take the same units.
@@ -228,8 +239,10 @@ class IH_Ports {
                 $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET $col = $col + %d WHERE id = %d", $qty, $port->id));
                 throw $e;
             }
-            IH_Player::add($p, [$commodity => $qty, 'hack_left' => -$qty, 'experience' => 1 + $exp]);
-            $msg = sprintf('You hacked %s datacrons of %s at %s cr each, spending %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
+            IH_Player::add($p, [$commodity => $qty, 'hack_left' => $datahouse ? -$qty : 0, 'experience' => 1 + $exp]);
+            $msg = $datahouse
+                ? sprintf('You took %s datacrons of %s, at a cost effort of %s cr each: %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total))
+                : sprintf('You bought %s datacrons of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         } else {
             // Selling is what climbs the ranks, so a sale is worth more experience than a hack.
             IH_Player::add($p, [$commodity => -$qty, 'credits' => $total, 'experience' => 2 + $exp]);
@@ -238,7 +251,7 @@ class IH_Ports {
         if ($exp > 1) $msg .= ' "Fine, you drive a hard bargain, hacker." (+' . $exp . ' experience)';
         if ($total >= self::NEWSWORTHY_TRADE) {
             IH_Log::news('trade', sprintf('%s %s %s %s datacrons of %s at %s for %s credits.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? 'hacked' : 'sold',
+                IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? ($datahouse ? 'took' : 'bought') : 'sold',
                 IH_Game::fmt($qty), $label, $port->port_name, IH_Game::fmt($total)));
         }
         return $msg;

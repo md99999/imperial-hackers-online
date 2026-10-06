@@ -23,9 +23,9 @@ $kind = IH_Ports::kind($port);
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
         <p>The Imperial Network Building: computer system types, hardware, network charts and BuildingSeeds.</p>
     <?php elseif ($kind === 'DataHouse') : ?>
-        <p>A <strong>DataHouse</strong>: it mostly sells data. Connect and Hack, spending credits to load what it sells into storage.</p>
+        <p>A <strong>DataHouse</strong>: it does not sell, it has data available to be taken. Connect and Hack, then Take it for a fixed cost effort in credits. No haggling.</p>
     <?php else : ?>
-        <p>A <strong>Syndicate</strong>: it mostly buys data. Connect and Sell what you hacked elsewhere.</p>
+        <p>A <strong>Syndicate</strong>: the real market. Connect and Sell what you took elsewhere, or buy from it, and haggle over the price.</p>
     <?php endif; ?>
 
     <?php if (!$docked) : ?>
@@ -41,10 +41,11 @@ $kind = IH_Ports::kind($port);
 
 <?php if (IH_Ports::is_trading_port($port)) : ?>
 <div class="ih-panel">
-    <h3>Data market</h3>
+    <?php $ih_dh = IH_Ports::is_datahouse($port); ?>
+    <h3><?php echo $ih_dh ? 'Data available' : 'Data market'; ?></h3>
     <div class="ih-table-wrap">
     <table class="ih-table ih-trade">
-        <thead><tr><th>Data class</th><th>System</th><th>Datacrons</th><th>Price/unit</th><th>In storage</th><?php if ($docked) : ?><th>Trade</th><?php endif; ?></tr></thead>
+        <thead><tr><th>Data class</th><th>Status</th><th>Datacrons</th><th><?php echo $ih_dh ? 'Cost effort/datacron' : 'Price/datacron'; ?></th><th>In storage</th><?php if ($docked) : ?><th><?php echo $ih_dh ? 'Hack' : 'Trade'; ?></th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ports::goods($port) as $key) :
             $c = IH_Game::COMMODITIES[$key];
@@ -55,7 +56,7 @@ $kind = IH_Ports::kind($port);
             $price = IH_Ports::price($port, $key);
             $pct = $max ? round(100 * $qty / $max) : 0;
             if ($mode === 'selling') {
-                $suggest = max(0, min($qty, IH_Player::holds_free($p), (int) $p->hack_left, (int) floor($p->credits / max(1, $price))));
+                $suggest = max(0, min($qty, IH_Player::holds_free($p), $ih_dh ? (int) $p->hack_left : PHP_INT_MAX, (int) floor($p->credits / max(1, $price))));
             } else {
                 $suggest = max(0, min($qty, (int) $p->$key));
             }
@@ -63,7 +64,7 @@ $kind = IH_Ports::kind($port);
             ?>
             <tr>
                 <td><span class="ih-dim"><?php echo esc_html($c['short']); ?></span> <?php echo esc_html($c['label']); ?><?php if ($special) : ?> <span class="ih-special" title="Rare find: scarce, valuable and volatile">+R</span><?php endif; ?></td>
-                <td class="<?php echo $mode === 'selling' ? 'ih-sell' : 'ih-buy'; ?>"><?php echo $mode === 'selling' ? 'Selling' : 'Buying'; ?></td>
+                <td class="<?php echo $mode === 'selling' ? 'ih-sell' : 'ih-buy'; ?>"><?php echo $mode === 'selling' ? ($ih_dh ? 'Available' : 'Selling') : 'Buying'; ?></td>
                 <td><?php echo IH_Game::fmt($qty); ?> <span class="ih-dim">(<?php echo $pct; ?>%)</span></td>
                 <td><?php echo IH_Game::fmt($price); ?></td>
                 <td><?php echo (int) $p->$key; ?></td>
@@ -73,11 +74,15 @@ $kind = IH_Ports::kind($port);
                         <?php echo IH_UI::form_open('trade', 'ih-inline ih-trade-form'); ?>
                             <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                             <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label>
-                            <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per unit. Haggle for a better deal."></label>
-                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Spend' : 'Sell'; ?></button>
+                            <?php if ($ih_dh) : ?>
+                                <span class="ih-small">Cost effort <?php echo IH_Game::fmt($price); ?> each</span>
+                            <?php else : ?>
+                                <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per datacron. Haggle for a better deal."></label>
+                            <?php endif; ?>
+                            <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? ($ih_dh ? 'Take' : 'Buy') : 'Sell'; ?></button>
                         </form>
                     <?php else : ?>
-                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? 'No storage, tool allowance, credits or stock' : 'Nothing to sell'; ?></span>
+                        <span class="ih-dim ih-small"><?php echo $mode === 'selling' ? ($ih_dh ? 'No storage, tool allowance, credits or data left' : 'No storage, credits or stock') : 'Nothing to sell'; ?></span>
                     <?php endif; ?>
                 </td>
                 <?php endif; ?>
@@ -88,7 +93,9 @@ $kind = IH_Ports::kind($port);
     </div>
     <p class="ih-small ih-dim"><span class="ih-special">+R</span> marks Crypto Vaults: scarce and valuable, stocked in small
         quantities and swinging further in price than the three classes. Only some systems deal in them, more often out on the frontier.<br>
-        Tip: enter a lower offer when spending or a higher one when selling to haggle.
+        <?php echo $ih_dh
+            ? 'A DataHouse does not trade or haggle: its data is there to be taken for a fixed cost effort in credits, and your hacking tool sets how much you can take on this connection.'
+            : 'Syndicates are the market: enter a lower offer when buying or a higher one when selling to haggle.'; ?>
         You have <?php echo IH_Player::holds_free($p); ?> datacrons of free storage and <?php echo IH_Game::fmt($p->credits); ?> credits.</p>
 </div>
 <?php endif; ?>
