@@ -4,7 +4,12 @@ if (!defined('ABSPATH')) exit;
 global $wpdb;
 $news = IH_Messages::news(12);
 ?>
-<?php if (!$p) : ?>
+<?php if (!$p && !IH_Settings::get('allow_new_players')) : ?>
+    <div class="ih-panel">
+        <h2>Hacker Registration</h2>
+        <p>New hacker registration is closed just now. Check back later.</p>
+    </div>
+<?php elseif (!$p) : ?>
     <div class="ih-panel">
         <h2>Hacker Registration</h2>
         <p>The Cryptara Prime net is vast, lawless beyond the Imperial Core, and full of profit for a hacker with nerve.
