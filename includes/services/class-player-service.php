@@ -260,6 +260,12 @@ class IH_Player {
             throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', IH_Game::subnet($p->sector_id), IH_Game::subnet($to)));
         }
         self::spend_turns($p, (int) IH_Settings::get('move_turn_cost'));
+        $kicked = IH_Combat::detect($p, $to, 'route');
+        if ($kicked) {
+            // Traced on the way in: the hop is wasted and the hacker stays where they were.
+            $p->hostile_contact = true;
+            return [['warning', $kicked]];
+        }
         self::update($p, ['sector_id' => $to, 'prev_sector_id' => $p->sector_id, 'docked_port_id' => 0, 'landed_planet_id' => 0]);
         $msgs = array_map(function ($m) { return ['success', $m]; }, self::arrive($p));
         $combat = IH_Combat::sector_entry($p);
@@ -288,7 +294,7 @@ class IH_Player {
             }
             $msgs = array_merge($msgs, self::move($p, $next));
             if (!empty($p->hostile_contact)) {
-                if (empty($p->destroyed)) $msgs[] = ['warning', sprintf('Auto-Route stopped in subnet %s: hostile contact.', IH_Game::subnet($p->sector_id))];
+                if (empty($p->destroyed)) $msgs[] = ['warning', sprintf('Auto-Route stopped in subnet %s.', IH_Game::subnet($p->sector_id))];
                 break;
             }
         }
@@ -334,7 +340,7 @@ class IH_Player {
         }
         IH_Ports::dock($p);
         foreach ($p->raid_messages as $m) $msgs[] = ['warning', $m];
-        if (!empty($p->destroyed)) return [$msgs, 'sector'];
+        if (!empty($p->destroyed) || !empty($p->kicked)) return [$msgs, 'sector'];
         $msgs[] = ['success', IH_Ports::tool_message($p, $port)];
         return [$msgs, 'port'];
     }

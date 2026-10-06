@@ -80,6 +80,7 @@ class IH_Actions {
                 $port = IH_Ports::dock($p);
                 $msgs = array_map(function ($m) { return ['warning', $m]; }, $p->raid_messages);
                 if (!empty($p->destroyed)) return [$msgs, 'dashboard'];
+                if (!empty($p->kicked)) return [$msgs, 'sector'];
                 $msgs[] = ['success', IH_Ports::tool_message($p, $port)];
                 return [$msgs, 'port'];
             case 'undock':

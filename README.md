@@ -449,6 +449,10 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   output** setting, 300% by default, plus 10% for every bastion level. Your scammers build bastions
   (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
   level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
+- **Colonial Defenders detection.** Outside the Imperial Core, a blue team defensive tool (an
+  Intrusion Detection Sentinel, a Packet Sniffer, a Canary Token and others) can spot you on any
+  connection or route hop. You are kicked off at once: the turn is lost, nothing is gained, and a
+  fine of a few percent of your credits on hand is taken (5% chance and 3% fine by default).
 - **Federal Security Forces raids.** You are the raider now. Outside the Imperial Core, any route hop
   or connection can draw a raid, more often the further you are from Aurelia. Honeypots are decoys
   that send the raid after fake computers, so the more you carry, the better your chance to slip away

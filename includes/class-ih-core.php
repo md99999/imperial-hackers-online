@@ -53,6 +53,8 @@ class IH_Settings {
             'price_nebula_chart'   => 1500,
             'discovery_chance'     => 30,
             'raid_chance'          => 3,
+            'detect_chance'        => 5,
+            'detect_penalty_percent' => 3,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];

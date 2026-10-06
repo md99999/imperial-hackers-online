@@ -306,6 +306,31 @@ class IH_Combat {
         return $msgs;
     }
 
+    /** The Colonial Defenders' defensive tools: what spots a hacker on a connection or a route hop. */
+    const DEFENSIVE_TOOLS = ['an Intrusion Detection Sentinel', 'a Packet Sniffer', 'a SIEM Correlator', 'a Canary Token',
+        'an EDR Agent', 'a Log Watcher', 'a Honeytoken Tripwire', 'a Deep Packet Inspector'];
+
+    /**
+     * Blue team detection. Outside the Imperial Core, a connection or a route hop can trip one of the
+     * Colonial Defenders' defensive tools. The hacker is kicked off at once: the turn already spent
+     * is lost, nothing is gained, and a fine comes off the credits on hand.
+     *
+     * @param int $sector the subnet being entered or connected in
+     * @param string $what 'connect' or 'route'
+     * @return string the message to show, or '' when nobody noticed
+     */
+    public static function detect($p, $sector, $what) {
+        if (IH_Game::is_core($sector)) return '';
+        $chance = max(0, (int) IH_Settings::get('detect_chance'));
+        if (!$chance || mt_rand(1, 100) > $chance) return '';
+        $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('detect_penalty_percent')) / 100)));
+        if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
+        $tool = self::DEFENSIVE_TOOLS[array_rand(self::DEFENSIVE_TOOLS)];
+        $doing = $what === 'connect' ? 'you were kicked off' : sprintf('you were bounced back to subnet %s', IH_Game::subnet($p->sector_id));
+        return sprintf('A Colonial Defenders defensive tool, %s, detected you in subnet %s: %s and lost %s credits. Better luck next time.',
+            $tool, IH_Game::subnet($sector), $doing, IH_Game::fmt($fine));
+    }
+
     public static function deploy($p, $qty, $mode) {
         global $wpdb;
         if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Security forces may not be deployed in the Imperial Core.');

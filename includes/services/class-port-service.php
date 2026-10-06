@@ -121,8 +121,9 @@ class IH_Ports {
     }
 
     /**
-     * Connects to the subnet's system: one turn, charged once. Outside the Imperial Core a
-     * connection can draw a Federal Security Forces raid; its report is left in
+     * Connects to the subnet's system: one turn, charged once. Outside the Imperial Core a blue
+     * team tool may detect the hacker and kick them off ($p->kicked is set and they are not
+     * connected), or the connection can draw a Federal Security Forces raid. The report is left in
      * $p->raid_messages, and $p->destroyed is set if the computer was seized.
      */
     public static function dock($p) {
@@ -131,6 +132,12 @@ class IH_Ports {
         if (!$port) throw new IH_Game_Exception('There is no system in this subnet.');
         if ((int) $p->docked_port_id === (int) $port->id) return $port;
         IH_Player::spend_turns($p, (int) IH_Settings::get('dock_turn_cost'));
+        $p->kicked = IH_Combat::detect($p, (int) $p->sector_id, 'connect');
+        if ($p->kicked) {
+            IH_Player::update($p, ['docked_port_id' => 0]);
+            $p->raid_messages = [$p->kicked];
+            return $port;
+        }
         $tool = self::sells_data($port) ? self::roll_tool() : 0;
         $left = $tool ? (int) floor((int) $p->cargo_holds * self::TOOLS[$tool]['share']) : 0;
         IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0, 'hack_tool' => $tool, 'hack_left' => $left]);

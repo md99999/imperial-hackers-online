@@ -36,6 +36,10 @@ $fields = [
         'raid_chance' => ['Raid chance %', 'Chance of a raid on each route hop or connection just outside the Imperial Core; it rises by a tenth of itself for every hop further from Aurelia. 0 turns raids off.'],
         'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid. 100 is the default.'],
     ],
+    'Colonial Defenders detection' => [
+        'detect_chance' => ['Detection chance %', 'Chance that a blue team defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost and you pay a fine. 0 turns detection off.'],
+        'detect_penalty_percent' => ['Fine (% of credits on hand)', 'What a detection costs, at least 25 credits.'],
+    ],
     'Network' => [
         'core_sectors' => ['Imperial Core subnets', 'Subnets 001-N are the protected Imperial Core. Applied at the next network founding.'],
         'vraxori_regeneration_rate' => ['Cobalt Wardens regeneration / hour', 'Security forces per group, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
