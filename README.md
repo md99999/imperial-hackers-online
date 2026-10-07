@@ -432,6 +432,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   stolen. It never buys anything, so the classes it does not have show as a dash (`SS-`).
   Buying and selling data happen only at Syndicates. You **Take** it for a fixed **cost effort** in credits, with no haggling, as much as your
   hacking tool allows. Syndicates are the real market, where data is bought, sold and haggled over.
+- **Two ways to build wealth.** Trading stolen data between Syndicates pays if you buy low from one
+  and sell high to another. Taking the data straight from a DataHouse makes even more profit, since
+  you pay only the cost effort and then sell it to a Syndicate.
 - **Haggling.** Only Syndicates haggle. Offer a better price than the system lists. The sysop may accept (bonus
   experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
 - **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells storage, security
