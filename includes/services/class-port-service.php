@@ -32,6 +32,27 @@ class IH_Ports {
         3 => ['name' => 'RE Shell',        'weight' => 7,  'share' => 1.0,  'exp' => 3],
     ];
 
+    /** Exploits a hacker finds on the way into a DataHouse; the connect message names one at random. */
+    const EXPLOITS = [
+        'Interactive Security Agent', 'Call-Back Connector', 'Secure Call-Back Connector',
+        'Waiting Service Listener', 'Script Delivery Platform', 'Credential Validation Scanner',
+        'Credential Auditor', 'Remote Access Auditor', 'Network Discovery Tool', 'Remote Desktop Enumerator',
+        'File Transfer Service Scanner', 'Web Service Identifier', 'Database Discovery Tool',
+        'Database Inspector', 'Code Application Validator', 'Framework Exposure Tester',
+        'Middleware Assessment Tool', 'Website Platform Validator', 'Collaboration Platform Tester',
+        'Messaging Platform Validator', 'Directory Discovery Tool', 'Domain Security Reviewer',
+        'Authentication Validator', 'Administrative Access Validator', 'Windows Management Tester',
+        'Automation Framework Tester', 'Credential Exposure Demonstrator', 'Identity Delegation Tester',
+        'Credential Reuse Demonstrator', 'Authorization Boundary Tester', 'Exposure Recommendation Engine',
+        'Network Pivot Manager', 'Pivoting Gateway', 'Host Discovery Tool', 'Service Discovery Tool',
+        'Naming Infrastructure Explorer', 'Device Information Collector', 'Assessment Workbench',
+        'System Facts Collector', 'Process Viewer', 'Password Audit Extractor', 'Process Relocation Tool',
+        'Keyboard Activity Monitor', 'Camera Access Demonstrator', 'File Transfer Manager',
+        'Network Pivot Controller', 'Advanced Remote Agent', 'Encrypted Remote Agent',
+        'Web-Based Remote Agent', 'Basic Command Shell', 'Protected Command Shell', 'Waiting Command Shell',
+        'Application Server Agent'
+    ];
+
     /** A single trade worth at least this many credits is reported in the news. */
     const NEWSWORTHY_TRADE = 10000;
 
@@ -142,13 +163,26 @@ class IH_Ports {
         if (!$port) throw new IH_Game_Exception('There is no system in this subnet.');
         if ((int) $p->docked_port_id === (int) $port->id) return $port;
         IH_Player::spend_turns($p, (int) IH_Settings::get('dock_turn_cost'));
-        $p->kicked = IH_Combat::detect($p, (int) $p->sector_id, 'connect');
+        // Hitting the same DataHouse again and again gets noticed: past the free visits, every
+        // connection in the last 24 hours adds to the chance of being caught and getting nothing.
+        $extra = 0;
+        $note = '';
+        if (self::is_datahouse($port)) {
+            $visits = self::record_visit($p, $port);
+            $over = max(0, $visits - 1 - (int) IH_Settings::get('repeat_free_visits'));
+            if ($over > 0) {
+                $extra = $over * max(0, (int) IH_Settings::get('repeat_detect_step'));
+                $note = sprintf('You have hit %s %d times in 24 hours, and its defenders were waiting for you.', $port->port_name, $visits);
+            }
+        }
+        $p->kicked = IH_Combat::detect($p, (int) $p->sector_id, 'connect', $extra, $note);
         if ($p->kicked) {
             IH_Player::update($p, ['docked_port_id' => 0]);
             $p->raid_messages = [$p->kicked];
             return $port;
         }
         $tool = self::is_datahouse($port) && self::sells_data($port) ? self::roll_tool() : 0;
+        $p->exploit = $tool ? self::EXPLOITS[array_rand(self::EXPLOITS)] : '';
         $left = $tool ? (int) floor((int) $p->cargo_holds * self::TOOLS[$tool]['share']) : 0;
         IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0, 'hack_tool' => $tool, 'hack_left' => $left]);
         if ($tool && self::TOOLS[$tool]['exp']) IH_Player::add($p, ['experience' => self::TOOLS[$tool]['exp']]);
@@ -181,14 +215,41 @@ class IH_Ports {
         return 1;
     }
 
-    /** "You connected to X and used the System Scanner: ..." for the connection just made. */
+    /**
+     * How a DataHouse connection went: "Zero found an exploit, Pivoting Gateway, and was able to
+     * hack into X. Using the System Scanner, you can take up to 15 datacrons on this connection."
+     */
     public static function tool_message($p, $port) {
         $tool = (int) $p->hack_tool;
         if (!$tool || !isset(self::TOOLS[$tool])) return sprintf('Connected to %s.', $port->port_name);
         $t = self::TOOLS[$tool];
-        return sprintf('You connected to %s and used the %s: you can take up to %s datacrons of data on this connection.%s',
-            $port->port_name, $t['name'], IH_Game::fmt($p->hack_left),
+        $exploit = !empty($p->exploit) ? $p->exploit : self::EXPLOITS[array_rand(self::EXPLOITS)];
+        return sprintf('%s found an exploit, %s, and was able to hack into %s. Using the %s, you can take up to %s datacrons on this connection.%s',
+            $p->alias_name, $exploit, $port->port_name, $t['name'], IH_Game::fmt($p->hack_left),
             $t['exp'] ? sprintf(' (+%d experience)', $t['exp']) : '');
+    }
+
+    /**
+     * Records a connection to a DataHouse and returns how many this hacker has made to it in the
+     * last 24 hours, this one included. Kept in a transient per hacker and DataHouse.
+     */
+    public static function record_visit($p, $port) {
+        $key = 'ih_visits_' . (int) $p->id . '_' . (int) $port->id;
+        $now = time();
+        $list = array_values(array_filter((array) get_transient($key), function ($t) use ($now) {
+            return is_int($t) && $t > $now - DAY_IN_SECONDS;
+        }));
+        $list[] = $now;
+        set_transient($key, $list, DAY_IN_SECONDS);
+        return count($list);
+    }
+
+    /** Connections this hacker has made to a DataHouse in the last 24 hours, for the page. */
+    public static function recent_visits($p, $port) {
+        $now = time();
+        return count(array_filter((array) get_transient('ih_visits_' . (int) $p->id . '_' . (int) $port->id), function ($t) use ($now) {
+            return is_int($t) && $t > $now - DAY_IN_SECONDS;
+        }));
     }
 
     public static function require_docked($p) {

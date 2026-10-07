@@ -24,6 +24,13 @@ $kind = IH_Ports::kind($port);
         <p>The Imperial Network Building: computer system types, hardware, network charts and Shell Companies.</p>
     <?php elseif ($kind === 'DataHouse') : ?>
         <p>A <strong>DataHouse</strong>: it does not sell, it has data available to be taken. Connect and Hack, then Take it for a fixed cost effort in credits. No haggling.</p>
+        <?php $ih_visits = IH_Ports::recent_visits($p, $port);
+        $ih_free = (int) IH_Settings::get('repeat_free_visits');
+        if ($ih_visits > $ih_free) : ?>
+            <p class="ih-bad ih-small">You have connected here <?php echo (int) $ih_visits; ?> times in the last 24 hours. Its defenders are getting wise to you: every extra visit raises your chance of being caught.</p>
+        <?php elseif ($ih_visits > 0) : ?>
+            <p class="ih-dim ih-small">Connections here in the last 24 hours: <?php echo (int) $ih_visits; ?>. Hit the same DataHouse more than <?php echo $ih_free; ?> times a day and its defenders start watching for you.</p>
+        <?php endif; ?>
     <?php else : ?>
         <p>A <strong>Syndicate</strong>: the real market. Connect and Sell what you took elsewhere, or buy from it, and haggle over the price.</p>
     <?php endif; ?>

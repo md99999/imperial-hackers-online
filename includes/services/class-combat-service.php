@@ -356,16 +356,16 @@ class IH_Combat {
      * @param string $what 'connect' or 'route'
      * @return string the message to show, or '' when nobody noticed
      */
-    public static function detect($p, $sector, $what) {
-        if (IH_Game::is_core($sector)) return '';
-        $chance = max(0, (int) IH_Settings::get('detect_chance'));
-        if (!$chance || mt_rand(1, 100) > $chance) return '';
+    public static function detect($p, $sector, $what, $extra = 0, $note = '') {
+        $chance = (IH_Game::is_core($sector) ? 0 : max(0, (int) IH_Settings::get('detect_chance'))) + max(0, (int) $extra);
+        $chance = min(80, $chance);
+        if ($chance <= 0 || mt_rand(1, 100) > $chance) return '';
         $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('detect_penalty_percent')) / 100)));
         if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
         $tool = self::DEFENSIVE_TOOLS[array_rand(self::DEFENSIVE_TOOLS)];
         $doing = $what === 'connect' ? 'you were kicked off' : sprintf('you were bounced back to subnet %s', IH_Game::subnet($p->sector_id));
-        return sprintf('A Colonial Defenders defensive tool, %s, detected you in subnet %s: %s and lost %s credits. Better luck next time.',
-            $tool, IH_Game::subnet($sector), $doing, IH_Game::fmt($fine));
+        return sprintf('A Colonial Defenders defensive tool, %s, detected you in subnet %s: %s and lost %s credits.%s Better luck next time.',
+            $tool, IH_Game::subnet($sector), $doing, IH_Game::fmt($fine), $note !== '' ? ' ' . $note : '');
     }
 
     public static function deploy($p, $qty, $mode) {

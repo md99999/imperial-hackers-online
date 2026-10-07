@@ -40,6 +40,8 @@ $fields = [
     'Colonial Defenders detection' => [
         'detect_chance' => ['Detection chance %', 'Chance that a Colonial Defenders defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost and you pay a fine. 0 turns detection off.'],
         'detect_penalty_percent' => ['Fine (% of credits on hand)', 'What a detection costs, at least 25 credits.'],
+        'repeat_free_visits' => ['Free repeat visits to a DataHouse', 'Connections to the same DataHouse within 24 hours before its defenders start watching for you.'],
+        'repeat_detect_step' => ['Extra detection % per repeat visit', 'Added to the chance of being caught for each connection to the same DataHouse beyond the free ones, in the last 24 hours (capped at 80%). This applies in the Imperial Core too.'],
     ],
     'Network' => [
         'core_sectors' => ['Imperial Core subnets', 'Subnets 001-N are the protected Imperial Core. Applied at the next network founding.'],

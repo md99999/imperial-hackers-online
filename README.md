@@ -448,6 +448,10 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   a building you own, **Assign** sends them from the Room to the building and **Remove** sends them
   back; a computer has no transport, so the assignment is made from the Room. Your computer runs up
   to its type's limit of security forces and honeypots from the Room to defend itself.
+- **Exploits and heat.** Each DataHouse connection names the exploit you used to get in ("Zero found
+  an exploit, Pivoting Gateway, and was able to hack into Hunter2 Data Vault"). Connect to the same
+  DataHouse more than twice in 24 hours and each extra visit adds 15% to the chance of being caught
+  and kicked off with no datacrons, even in the Imperial Core. Both numbers are admin settings.
 - **Hacking tools.** Each time you connect to a DataHouse, a tool is rolled: the
   **System Scanner** (most often) lets you fill half your storage on that connection, the **MD
   Exploit Tool** three quarters, and the rare **RE Shell** all of it, plus bonus experience. Storage
