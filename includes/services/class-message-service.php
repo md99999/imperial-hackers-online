@@ -93,8 +93,18 @@ class IH_Messages {
         return (int) $msg->sender_player_id ? IH_Player::name($msg->sender_player_id) : 'The Imperium Hackers Group';
     }
 
+    /** News items since a moment (site time), counted by kind: [event_type => count]. */
+    public static function news_counts_since($since) {
+        global $wpdb;
+        $out = [];
+        foreach ($wpdb->get_results($wpdb->prepare(
+            'SELECT event_type, COUNT(*) n FROM ' . IH_DB::t('news') . ' WHERE created_at >= %s GROUP BY event_type', $since
+        )) as $r) $out[$r->event_type] = (int) $r->n;
+        return $out;
+    }
+
     public static function news($limit = 15) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('news') . ' ORDER BY id DESC LIMIT %d', $limit));
+        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('news') . ' ORDER BY created_at DESC, id DESC LIMIT %d', $limit));
     }
 }

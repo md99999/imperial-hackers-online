@@ -268,3 +268,9 @@
 .ih-game .ih-kind { display: inline-block; padding: 0 6px; border: 1px solid var(--ih-border); border-radius: 3px; font-size: 12px; }
 .ih-game .ih-kind-datahouse { color: var(--ih-cyan); }
 .ih-game .ih-kind-syndicate { color: var(--ih-green); }
+
+/* Imperial Hacker News: the day's summary and the day headings in the dispatch table. */
+.ih-game .ih-today { border: 1px solid var(--ih-border); border-radius: 4px; padding: 8px 12px; margin: 8px 0 12px; }
+.ih-game .ih-today h3 { margin: 0 0 4px; }
+.ih-game .ih-today p { margin: 0; }
+.ih-game.ih-game .ih-table tr.ih-day th { text-align: left; color: var(--ih-yellow); border-top: 1px solid var(--ih-border); padding-top: 10px; }
