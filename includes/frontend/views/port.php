@@ -9,6 +9,7 @@ $port = IH_Ports::in_sector($p->sector_id);
         <p>There is no system in subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?>. Pick one below and route straight to it.</p>
     </div>
     <?php include IH_PATH . 'includes/frontend/views/_next-run.php'; ?>
+    <?php include IH_PATH . 'includes/frontend/views/_shops.php'; ?>
     <?php $ih_panel_page = 'port'; include IH_PATH . 'includes/frontend/views/_computer-panel.php'; ?>
 <?php return; endif;
 
@@ -237,5 +238,6 @@ $kind = IH_Ports::kind($port);
 /* The loop a hacker actually repeats - sell, choose the next system, route, connect - lives here,
    so it never means a trip to the Scanner and back between runs. */
 include IH_PATH . 'includes/frontend/views/_next-run.php';
+include IH_PATH . 'includes/frontend/views/_shops.php';
 $ih_panel_page = 'port';
 include IH_PATH . 'includes/frontend/views/_computer-panel.php';
