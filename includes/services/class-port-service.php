@@ -193,8 +193,8 @@ class IH_Ports {
         // Some hacks make the news, so other hackers see who is working which DataHouse; the rare
         // RE Shell always does.
         if ($tool && ($tool === 3 || self::makes_news())) {
-            IH_Log::news('hack', sprintf('%s %s found an exploit, %s, and hacked into %s with the %s.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $p->exploit, $port->port_name, self::TOOLS[$tool]['name']));
+            IH_Log::news('hack', sprintf('%s %s found an exploit, %s, and was able to hack into %s. Using the %s, they could take up to %s datacrons.',
+                IH_Game::rank_title($p->experience), $p->alias_name, $p->exploit, $port->port_name, self::TOOLS[$tool]['name'], IH_Game::fmt($left)));
         }
         $p->raid_messages = IH_Combat::raid($p);
         return $port;
