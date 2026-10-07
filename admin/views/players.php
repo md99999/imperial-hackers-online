@@ -3,6 +3,16 @@ if (!defined('ABSPATH')) exit;
 global $wpdb;
 $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER BY alias_name');
 ?>
+<div class="ih-box" style="max-width:760px">
+    <h2 style="margin-top:0">Send a message to all hackers</h2>
+    <p class="description">Delivered to every hacker's in-game inbox, from the Imperium Hackers Group, with "Sysop announcement:" in front of the subject.</p>
+    <?php echo IH_Admin::form_open('broadcast', 'onsubmit="return confirm(\'Send this message to every hacker?\')"'); ?>
+        <p><label>Subject<br><input type="text" name="subject" maxlength="90" class="regular-text"></label></p>
+        <p><label>Message<br><textarea name="message" rows="5" maxlength="5000" class="large-text" required></textarea></label></p>
+        <?php submit_button('Send to all hackers', 'primary', 'submit', false); ?>
+    </form>
+</div>
+
 <?php if (!$players) : ?>
     <p>No hackers have registered yet.</p>
 <?php else : ?>

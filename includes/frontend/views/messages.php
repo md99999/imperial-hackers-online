@@ -50,3 +50,16 @@ IH_Messages::mark_all_read($p->id);
         </form>
     <?php endif; ?>
 </div>
+
+<?php if (current_user_can('manage_options')) : ?>
+<div class="ih-panel" id="ih-broadcast">
+    <h3>Admin: send a message to all hackers</h3>
+    <p class="ih-small ih-dim">Only site administrators see this. The message goes to every hacker's inbox, including yours,
+        from the Imperium Hackers Group, with "Sysop announcement:" in front of the subject.</p>
+    <?php echo IH_UI::form_open('broadcast', 'ih-stack'); ?>
+        <label>Subject <input type="text" name="subject" maxlength="90"></label>
+        <label>Message <textarea name="message" rows="5" maxlength="5000" required></textarea></label>
+        <button type="submit" class="ih-btn" data-confirm="Send this message to every hacker?">Send to all hackers</button>
+    </form>
+</div>
+<?php endif; ?>

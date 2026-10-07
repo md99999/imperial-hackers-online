@@ -511,6 +511,10 @@ The full guide is under **How to play** on the Imperial Hackers home page.
 
 Dashboard · Network Founding · Settings · Hackers · Systems · Buildings · Maintenance · Logs
 
+Administrators can message every hacker at once: **Send to all hackers** on the in-game Messages page
+(when the administrator has a hacker) or on the **Hackers** admin screen. It arrives in every inbox as a
+"Sysop announcement".
+
 Destructive actions (founding or resetting the network) require a warning checkbox, a typed
 confirmation and administrator rights, and every admin action is recorded in the audit log.
 See the `docs/` folder for details.

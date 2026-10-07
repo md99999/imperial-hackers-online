@@ -25,6 +25,30 @@ class IH_Messages {
         return sprintf('Message transmitted to %s.', $recipient->alias_name);
     }
 
+    /**
+     * A site administrator's announcement, delivered to every hacker's inbox in one statement.
+     * The caller must already have checked manage_options; this checks again so it can never be
+     * reached by an ordinary player.
+     *
+     * @return int how many hackers it was sent to
+     */
+    public static function broadcast($subject, $text) {
+        global $wpdb;
+        if (!current_user_can('manage_options')) throw new IH_Game_Exception('Only a site administrator can message every hacker.');
+        $subject = trim(sanitize_text_field($subject));
+        $text = trim(sanitize_textarea_field($text));
+        if ($text === '') throw new IH_Game_Exception('Write a message first.');
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        $subject = substr('Sysop announcement: ' . ($subject !== '' ? $subject : 'news for all hackers'), 0, 120);
+        $sent = (int) $wpdb->query($wpdb->prepare(
+            'INSERT INTO ' . IH_DB::t('messages') . ' (sender_player_id, recipient_player_id, subject, message_text, is_read, created_at)
+             SELECT 0, id, %s, %s, 0, %s FROM ' . IH_DB::t('players'),
+            $subject, $text, current_time('mysql')
+        ));
+        IH_Log::admin('broadcast', sprintf('Sent "%s" to %d hackers.', $subject, $sent));
+        return $sent;
+    }
+
     public static function system($recipient_id, $subject, $text) {
         global $wpdb;
         $wpdb->insert(IH_DB::t('messages'), [

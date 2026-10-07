@@ -20,7 +20,7 @@ class IH_Admin {
     ];
 
     const POST_ACTIONS = ['setup_pages', 'forge', 'reset_universe', 'export', 'save_settings', 'player_update',
-                          'player_delete', 'ports_restock', 'run_maintenance'];
+                          'player_delete', 'ports_restock', 'run_maintenance', 'broadcast'];
 
     public static function init() {
         add_action('admin_menu', [__CLASS__, 'menu']);
@@ -288,6 +288,11 @@ class IH_Admin {
         $wpdb->delete(IH_DB::t('players'), ['id' => $p->id]);
         IH_Log::admin('player', sprintf('Deleted hacker %s (#%d).', $p->alias_name, $p->id));
         self::notice('success', sprintf('Deleted %s. Their buildings are now unclaimed.', $p->alias_name));
+    }
+
+    private static function do_broadcast() {
+        $n = IH_Messages::broadcast(self::post('subject'), self::post('message'));
+        self::notice('success', sprintf('Announcement sent to %d hacker(s).', $n));
     }
 
     private static function do_ports_restock() {
