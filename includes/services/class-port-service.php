@@ -177,6 +177,10 @@ class IH_Ports {
         }
         $p->kicked = IH_Combat::detect($p, (int) $p->sector_id, 'connect', $extra, $note);
         if ($p->kicked) {
+            if (self::is_datahouse($port) && self::makes_news()) {
+                IH_Log::news('caught', sprintf('%s %s was caught trying to break into %s and got kicked off empty-handed.',
+                    IH_Game::rank_title($p->experience), $p->alias_name, $port->port_name));
+            }
             IH_Player::update($p, ['docked_port_id' => 0]);
             $p->raid_messages = [$p->kicked];
             return $port;
@@ -186,6 +190,12 @@ class IH_Ports {
         $left = $tool ? (int) floor((int) $p->cargo_holds * self::TOOLS[$tool]['share']) : 0;
         IH_Player::update($p, ['docked_port_id' => $port->id, 'landed_planet_id' => 0, 'hack_tool' => $tool, 'hack_left' => $left]);
         if ($tool && self::TOOLS[$tool]['exp']) IH_Player::add($p, ['experience' => self::TOOLS[$tool]['exp']]);
+        // Some hacks make the news, so other hackers see who is working which DataHouse; the rare
+        // RE Shell always does.
+        if ($tool && ($tool === 3 || self::makes_news())) {
+            IH_Log::news('hack', sprintf('%s %s found an exploit, %s, and hacked into %s with the %s.',
+                IH_Game::rank_title($p->experience), $p->alias_name, $p->exploit, $port->port_name, self::TOOLS[$tool]['name']));
+        }
         $p->raid_messages = IH_Combat::raid($p);
         return $port;
     }
@@ -197,6 +207,11 @@ class IH_Ports {
      */
     public static function is_datahouse($port) {
         return self::is_trading_port($port) && self::kind($port) === 'DataHouse';
+    }
+
+    private static function makes_news() {
+        $chance = max(0, min(100, (int) IH_Settings::get('hack_news_chance')));
+        return $chance > 0 && mt_rand(1, 100) <= $chance;
     }
 
     /** True when the system has at least one data class available (S), so there is something to take. */

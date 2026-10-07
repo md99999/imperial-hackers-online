@@ -55,6 +55,7 @@ class IH_Settings {
             'raid_chance'          => 3,
             'detect_chance'        => 5,
             'repeat_free_visits'   => 2,
+            'hack_news_chance'     => 35,
             'repeat_detect_step'   => 15,
             'loot_percent'         => 25,
             'detect_penalty_percent' => 3,

@@ -3,8 +3,8 @@
  * Imperial Hacker News: the net's news, readable by anyone, signed in or not.
  *
  * Shortcode attributes, for putting the feed elsewhere (a sidebar widget, say):
- *   [ih_news limit="10" compact="1"]
- * limit   how many dispatches to show; 40 by default on a page, 10 when compact, 200 at most
+ *   [ih_news limit="20" compact="1"]
+ * limit   how many dispatches to show; 40 by default on a page, 20 when compact, 200 at most
  * compact "1" for a plain list with no table or buttons, which suits a narrow column
  *
  * @var object|null $p the hacker, when one is signed in
@@ -12,14 +12,14 @@
 if (!defined('ABSPATH')) exit;
 
 $compact = (bool) IH_Shortcodes::att('compact', false);
-$limit = (int) IH_Shortcodes::att('limit', $compact ? 10 : 40);
+$limit = (int) IH_Shortcodes::att('limit', $compact ? 20 : 40);
 $limit = max(1, min(200, $limit));
 $news = IH_Messages::news($limit);
 
 $labels = [
     'forge' => 'Founding', 'new_player' => 'New hacker', 'destroyed' => 'Computer lost',
     'planet' => 'Buildings', 'worldseed' => 'Shell Company', 'ship' => 'Computers',
-    'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion', 'raid' => 'Raid',
+    'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion', 'raid' => 'Raid', 'hack' => 'Hack', 'caught' => 'Caught',
     'trade' => 'Trade', 'bastion' => 'Security Stack', 'combat' => 'Combat', 'explore' => 'Exploration',
 ];
 ?>

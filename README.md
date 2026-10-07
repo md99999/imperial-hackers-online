@@ -177,10 +177,10 @@ account to read. Add a **Shortcode** block (or a page builder's Shortcode elemen
 footer and paste:
 
 ```
-[ih_news limit="10" compact="1"]
+[ih_news limit="20" compact="1"]
 ```
 
-`limit` sets how many dispatches to show (40 on a page, 10 when compact, 200 at most), and `compact`
+`limit` sets how many dispatches to show (40 on a page, 20 when compact, 200 at most), and `compact`
 renders a plain list sized for a narrow column, with no game title, status bar, navigation or footer.
 `[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
@@ -495,14 +495,14 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   as well as rival hackers. If your computer is destroyed or seized you return to Aurelia on a fresh
   Scrapdeck 386 and cannot hack until tomorrow, exactly like a ship loss in Imperial Barons: the
   computer, its data and your Room are lost; credits, rank, buildings and vaults are kept.
-- **Imperial Hacker News.** A public news page, readable without an account: hackers joining,
+- **Imperial Hacker News.** A public news page, readable without an account: DataHouse hacks (who found which exploit and broke into where) and hackers caught in the act, hackers joining,
   buildings claimed and fortified, big scores, computers bought and lost, raids fought off, the Colonial Defenders
   broken, promotions, and what befalls hackers on the frontier. Its masthead is the `IH_GAZETTE_NAME`
   constant in the plugin's main file. The feed can go anywhere with its shortcode:
 
   ```
   [ih_news]                         the full page: 40 dispatches in a table
-  [ih_news limit="10" compact="1"]  a plain list for a sidebar widget; 200 dispatches at most
+  [ih_news limit="20" compact="1"]  a plain list for a sidebar widget; 200 dispatches at most
   ```
 
 The full guide is under **How to play** on the Imperial Hackers home page.
