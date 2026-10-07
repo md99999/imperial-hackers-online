@@ -169,7 +169,7 @@ class IH_Ports {
         $note = '';
         if (self::is_datahouse($port)) {
             $visits = self::record_visit($p, $port);
-            $over = max(0, $visits - 1 - (int) IH_Settings::get('repeat_free_visits'));
+            $over = max(0, $visits - (int) IH_Settings::get('repeat_free_visits'));
             if ($over > 0) {
                 $extra = $over * max(0, (int) IH_Settings::get('repeat_detect_step'));
                 $note = sprintf('You have hit %s %d times in 24 hours, and its defenders were waiting for you.', $port->port_name, $visits);
