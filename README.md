@@ -190,7 +190,7 @@ The game relies on two scheduled jobs:
 
 | Job | When | Does |
 |---|---|---|
-| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces, the Colonial Defenders regenerate and roam |
+| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces and set up honeypots, the Colonial Defenders regenerate and roam |
 | Daily | midnight (site timezone) | turns reset, scammer crews grow, old news and read mail are purged |
 
 #### Why a real cron job is needed
@@ -470,7 +470,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Buildings.** Claim unowned buildings or set up new ones with Shell Companies. Scammers earn credits
   every hour, paid into the building's vault, turn up the three data classes from their exploits
   (stored in the building until you Download them into storage, as Barons planets stockpiled goods),
-  and recruit security forces; a crew grows 5% a day up
+  and recruit security forces and honeypots (1 honeypot a day per 1,000 scammers); a crew grows 5% a day up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and

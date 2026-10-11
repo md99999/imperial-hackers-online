@@ -131,21 +131,22 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             <?php if ($friendly) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
             <tr><th>Data stored here</th><td><?php printf('%s Private Data, %s Consortium Secrets, %s Imperial Data (datacrons)',
                     IH_Game::fmt($planet->ore), IH_Game::fmt($planet->organics), IH_Game::fmt($planet->equipment)); ?></td></tr>
-            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits; %s Private Data, %s Consortium Secrets, %s Imperial Data; %s security forces',
+            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits; %s Private Data, %s Consortium Secrets, %s Imperial Data; %s security forces; %s honeypot',
                     IH_Game::fmt(round($rates['credits'])), IH_Game::fmt(round($rates['ore'], 1)), IH_Game::fmt(round($rates['organics'], 1)),
-                    IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1))); ?>
+                    IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1)), IH_Game::fmt($rates['shield_points'])); ?>
                 <?php if ($level) : ?>
                     <span class="ih-good ih-small">includes +<?php echo 10 * $level; ?>% from the Security Stack</span>
                 <?php endif; ?>
                 <span class="ih-dim ih-small">(base rate for a <?php echo esc_html($def['name']); ?>:
                     <?php echo IH_Game::fmt($def['credits']); ?> credits, <?php echo (int) $def['ore']; ?>/<?php echo (int) $def['organics']; ?>/<?php echo (int) $def['equipment']; ?> data,
-                    <?php echo (int) $def['fighters']; ?> security forces)</span></td></tr>
+                    <?php echo (int) $def['fighters']; ?> security forces; the honeypot is the same for every building)</span></td></tr>
             <?php if ((int) $planet->colonists > 0) :
                 $share = $planet->colonists / 1000; ?>
-                <tr><th>At this crew's size</th><td><?php printf('%s credits, %s datacrons of data and %s security forces a day',
+                <tr><th>At this crew's size</th><td><?php printf('%s credits, %s datacrons of data, %s security forces and %s honeypots a day',
                     IH_Game::fmt(round($rates['credits'] * $share)),
                     IH_Game::fmt(round(($rates['ore'] + $rates['organics'] + $rates['equipment']) * $share, 1)),
-                    IH_Game::fmt(round($rates['fighters'] * $share, 1))); ?>
+                    IH_Game::fmt(round($rates['fighters'] * $share, 1)),
+                    IH_Game::fmt(round($rates['shield_points'] * $share, 1))); ?>
                     <span class="ih-dim">(the crew also grows 5% a day on its own; earnings go into the vault)</span></td></tr>
             <?php endif; ?>
         </table>

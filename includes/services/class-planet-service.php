@@ -290,12 +290,17 @@ class IH_Planets {
         return $pct / 100 * (1 + 0.10 * $level);
     }
 
-    /** This building's daily output per 1,000 scammers, after the multiplier. */
+    /** Honeypots a day per 1,000 scammers, in any building type; not scaled by the output multiplier. */
+    const HONEYPOTS_PER_1000 = 1;
+
+    /** This building's daily output per 1,000 scammers, after the multiplier (honeypots excepted). */
     public static function output_rates($planet) {
         $def = isset(self::CLASSES[$planet->planet_class]) ? self::CLASSES[$planet->planet_class] : self::CLASSES['T'];
         $multiplier = self::output_multiplier($planet);
         $rates = [];
         foreach (['credits', 'ore', 'organics', 'equipment', 'fighters'] as $k) $rates[$k] = $def[$k] * $multiplier;
+        // Every building's scammers also set up honeypots: a flat one a day per 1,000 scammers.
+        $rates['shield_points'] = self::HONEYPOTS_PER_1000;
         return $rates;
     }
 
@@ -305,7 +310,7 @@ class IH_Planets {
         return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
     }
 
-    /** Hourly: scammers pay credits into the vault, pile up data from their exploits and recruit security forces. */
+    /** Hourly: scammers pay credits into the vault, pile up data from their exploits, recruit security forces and set up honeypots. */
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');
@@ -317,8 +322,8 @@ class IH_Planets {
             if (array_sum($gain) === 0) continue;
             $wpdb->query($wpdb->prepare(
                 "UPDATE $t SET bastion_vault = bastion_vault + %d, ore = ore + %d, organics = organics + %d,
-                    equipment = equipment + %d, fighters = fighters + %d WHERE id = %d",
-                $gain['credits'], $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $pl->id
+                    equipment = equipment + %d, fighters = fighters + %d, shield_points = shield_points + %d WHERE id = %d",
+                $gain['credits'], $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'], $pl->id
             ));
         }
         return count($planets);
