@@ -145,10 +145,17 @@ class IH_Ports {
         $max = self::max($port, $commodity);
         $ratio = $max > 0 ? self::qty($port, $commodity) / $max : 0;
         $vol = isset($c['vol']) ? (float) $c['vol'] : 1.0;
-        $deviation = self::mode($port, $commodity) === 'selling'
+        $selling = self::mode($port, $commodity) === 'selling';
+        $deviation = $selling
             ? 0.25 - 0.35 * $ratio
             : -0.25 + 0.45 * $ratio;
-        return max(1, (int) round($c['base'] * (1 + $vol * $deviation)));
+        $price = $c['base'] * (1 + $vol * $deviation);
+        // A DataHouse's cost effort is the market price less a discount (30% by default): stealing
+        // the data costs less than buying it from a Syndicate.
+        if ($selling && self::is_datahouse($port)) {
+            $price *= 1 - max(0, min(90, (int) IH_Settings::get('datahouse_discount_percent'))) / 100;
+        }
+        return max(1, (int) round($price));
     }
 
     /**

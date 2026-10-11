@@ -40,6 +40,7 @@ class IH_Settings {
             'dock_turn_cost'       => 1,
             'attack_turn_cost'     => 1,
             'port_regen_percent'   => 5,
+            'datahouse_discount_percent' => 30,
             'max_haggle_attempts'  => 3,
             'core_sectors'     => 10,
             'news_retention_days'  => 14,
