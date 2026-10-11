@@ -66,13 +66,13 @@ class IH_Combat {
         }
         $fighters = self::prepare_attack($p, $fighters);
 
-        list($def_f, $def_s) = IH_Player::defense($target);
-        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $def_f, $def_s, IH_Player::ship($target)['def']);
-        IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_fighters_lost'] / 10)]);
-        IH_Player::add($target, ['fighters' => -$r['def_fighters_lost'], 'shield_points' => -$r['def_shields_lost']]);
+        // A computer in a subnet is defended by its honeypots alone.
+        $r = self::resolve($fighters, IH_Player::ship($p)['off'], 0, IH_Player::honeypots($target), IH_Player::ship($target)['def']);
+        IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_shields_lost'] / 10)]);
+        IH_Player::add($target, ['shield_points' => -$r['def_shields_lost']]);
 
-        $summary = sprintf('You lost %s security forces. %s lost %s security forces and %s honeypots.',
-            IH_Game::fmt($r['att_lost']), $target->alias_name, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']));
+        $summary = sprintf('You lost %s security forces. %s lost %s honeypots.',
+            IH_Game::fmt($r['att_lost']), $target->alias_name, IH_Game::fmt($r['def_shields_lost']));
 
         if ($r['destroyed']) {
             IH_Player::add($p, [
@@ -89,8 +89,8 @@ class IH_Combat {
         IH_Log::news('combat', sprintf('%s %s attacked %s in subnet %s; both computers survived the exchange.',
             IH_Game::rank_title($p->experience), $p->alias_name, $target->alias_name, IH_Game::subnet($p->sector_id)));
         IH_Messages::system($target->id, 'You were attacked', sprintf(
-            '%s attacked you in subnet %s. You lost %s security forces and %s honeypots; they lost %s security forces.',
-            $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
+            '%s attacked you in subnet %s. Your honeypots took the hit: you lost %s of them; they lost %s security forces.',
+            $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
         ));
         return $summary . ' Their computer survived.';
     }
@@ -244,16 +244,14 @@ class IH_Combat {
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if ($fleet->fleet_mode !== 'offensive' || self::fleet_is_friendly($p, $fleet)) continue;
             $owner = self::fleet_owner_label($fleet);
-            list($def_f, $def_s) = IH_Player::defense($p);
-            $r = self::resolve($fleet->fighter_count, self::fleet_odds($fleet), $def_f, $def_s, $ship['def']);
-            self::reduce_fleet($fleet, $r['att_lost']);
-            IH_Player::add($p, ['fighters' => -$r['def_fighters_lost'], 'shield_points' => -$r['def_shields_lost']]);
-            $msgs[] = sprintf('%s %s security forces attack! Your honeypots soak up %s of the attack, you lose %s security forces, and you knock out %s of theirs.',
-                IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['att_lost']));
+            $r = self::resolve($fleet->fighter_count, self::fleet_odds($fleet), 0, IH_Player::honeypots($p), $ship['def']);
+            IH_Player::add($p, ['shield_points' => -$r['def_shields_lost']]);
+            $msgs[] = sprintf('%s %s security forces attack! Your honeypots soak up %s of the attack.',
+                IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_shields_lost']));
             if ((int) $fleet->owner_player_id) {
                 IH_Messages::system($fleet->owner_player_id, 'Subnet defences engaged', sprintf(
-                    'Your security forces in subnet %s engaged %s. They knocked out %s of their security forces and lost %s.',
-                    IH_Game::subnet($p->sector_id), $p->alias_name, IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($r['att_lost'])
+                    'Your security forces in subnet %s engaged %s and burned through %s of their honeypots.',
+                    IH_Game::subnet($p->sector_id), $p->alias_name, IH_Game::fmt($r['def_shields_lost'])
                 ));
             }
             if ($r['destroyed']) {
@@ -267,12 +265,10 @@ class IH_Combat {
         foreach (IH_Planets::in_sector($p->sector_id) as $planet) {
             if ((int) $planet->bastion_level < 3 || !IH_Planets::is_hostile($p, $planet)) continue;
             $shot = 100 * ((int) $planet->bastion_level - 2);
-            list($def_f, $def_s) = IH_Player::defense($p);
-            $shields = min($def_s, $shot);
-            $hull = min($def_f, $shot - $shields);
-            IH_Player::add($p, ['shield_points' => -$shields, 'fighters' => -$hull]);
-            $msgs[] = sprintf('The counter-hack turret at %s fires! You lose %s honeypots and %s security forces.', $planet->planet_name, IH_Game::fmt($shields), IH_Game::fmt($hull));
-            if ($shot - $shields - $hull > 0) {
+            $shields = min(IH_Player::honeypots($p), $shot);
+            IH_Player::add($p, ['shield_points' => -$shields]);
+            $msgs[] = sprintf('The counter-hack turret at %s fires! Your honeypots soak up %s of the shot.', $planet->planet_name, IH_Game::fmt($shields));
+            if ($shot - $shields > 0) {
                 IH_Player::destroy($p, sprintf('Taken down by the counter-hack turret at %s in subnet %s.', $planet->planet_name, IH_Game::subnet($p->sector_id)));
                 $msgs[] = 'Your computer has been taken down! You slip away and head back to Aurelia...';
                 $p->destroyed = true;
@@ -290,8 +286,10 @@ class IH_Combat {
      * 1. Honeypots decide whether they find you. Each is a decoy sending the raid after a fake
      *    computer; the more you have against the raid's strength, the better the chance to slip
      *    away untouched. Escaping uses some of them up.
-     * 2. If they find you, your security forces fight. Win and you drive them off and earn
-     *    experience; lose and your computer is seized, with the same losses as any computer loss.
+     * 2. If they find you, the remaining honeypots are all that stands between them and your
+     *    computer: enough of them and the raid wears itself out on decoys; too few and your
+     *    computer is seized, with the same losses as any computer loss. Security forces never
+     *    defend a computer in a subnet; they are for buildings.
      *
      * @return string[] messages; $p->destroyed is set when the computer was seized.
      */
@@ -309,7 +307,7 @@ class IH_Combat {
 
         $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
         $strength = max(5, (int) round(mt_rand(10, 20 + 5 * $hops) * $scale));
-        list($forces, $pots) = IH_Player::defense($p);
+        $pots = IH_Player::honeypots($p);
         $where = IH_Game::subnet($p->sector_id);
         $msgs = [sprintf('Federal Security Forces raid! A team of %s agents is tracing you in subnet %s.', IH_Game::fmt($strength), $where)];
 
@@ -321,21 +319,21 @@ class IH_Combat {
             return $msgs;
         }
 
-        $r = self::resolve($strength, 1.0, $forces, 0, IH_Player::ship($p)['def']);
-        IH_Player::add($p, ['fighters' => -$r['def_fighters_lost']]);
+        $r = self::resolve($strength, 1.0, 0, $pots, IH_Player::ship($p)['def']);
+        IH_Player::add($p, ['shield_points' => -$r['def_shields_lost']]);
         if ($r['destroyed']) {
             IH_Player::destroy($p, sprintf('Seized in a Federal Security Forces raid in subnet %s.', $where));
             $msgs[] = $pots > 0
-                ? 'They see through your honeypots, overwhelm your security forces and seize your computer!'
-                : 'With no honeypots to throw them off, they find you, overwhelm your security forces and seize your computer!';
+                ? 'They see through your honeypots, burn through the rest and seize your computer!'
+                : 'With no honeypots to throw them off, they find you and seize your computer!';
             $msgs[] = 'You slip away and head back to Aurelia...';
             $p->destroyed = true;
             return $msgs;
         }
         $exp = 5 + (int) ceil($strength / 10);
         IH_Player::add($p, ['experience' => $exp]);
-        $msgs[] = sprintf('They find you, but your security forces drive them off. You lose %s security forces. (+%d experience)',
-            IH_Game::fmt($r['def_fighters_lost']), $exp);
+        $msgs[] = sprintf('They find you, but the raid wears itself out on your honeypots. You burn %s of them. (+%d experience)',
+            IH_Game::fmt($r['def_shields_lost']), $exp);
         if ($strength >= 50) {
             IH_Log::news('raid', sprintf('%s %s fought off a Federal Security Forces raid in subnet %s.',
                 IH_Game::rank_title($p->experience), $p->alias_name, $where));
@@ -370,6 +368,8 @@ class IH_Combat {
 
     public static function deploy($p, $qty, $mode) {
         global $wpdb;
+        // Security forces are assigned to buildings only; a subnet cannot be garrisoned.
+        throw new IH_Game_Exception('Security forces can only be assigned to buildings. In a subnet, your honeypots are your only defence.');
         if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Security forces may not be deployed in the Imperial Core.');
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';

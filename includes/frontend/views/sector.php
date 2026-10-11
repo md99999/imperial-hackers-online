@@ -135,12 +135,12 @@ list($usable) = IH_Player::defense($p);
     <h3>Computers in subnet</h3>
     <?php if (!$ships) : ?><p class="ih-dim">No other computers detected.</p><?php endif; ?>
     <?php foreach ($ships as $s) :
-        list($their_forces) = IH_Player::defense($s); ?>
+        $their_pots = IH_Player::honeypots($s); ?>
         <div class="ih-row">
             <div>
                 <strong><?php echo esc_html(IH_Game::rank_title($s->experience) . ' ' . $s->alias_name); ?></strong>
                 <span class="ih-dim">on <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
-                <span class="ih-small"><?php echo IH_Game::fmt($their_forces); ?> security forces</span>
+                <span class="ih-small">defended by <?php echo IH_Game::fmt($their_pots); ?> honeypots</span>
             </div>
             <div>
                 <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $s->id])); ?>">Message</a>
@@ -187,16 +187,5 @@ list($usable) = IH_Player::defense($p);
         </div>
     <?php endforeach; ?>
 
-    <?php if (!$fed && (int) $p->fighters > 0 && !$hostile_fleets) : ?>
-        <?php echo IH_UI::form_open('deploy', 'ih-inline ih-deploy'); ?>
-            <label>Assign <input type="number" name="qty" min="1" max="<?php echo (int) $p->fighters; ?>" value="<?php echo min(50, (int) $p->fighters); ?>" class="ih-num"> security forces from your Room as</label>
-            <select name="mode" aria-label="Security force mode">
-                <option value="defensive">Defensive (guard only)</option>
-                <option value="offensive">Offensive (attack intruders)</option>
-            </select>
-            <button type="submit" class="ih-btn">Assign</button>
-        </form>
-    <?php elseif ($fed) : ?>
-        <p class="ih-dim ih-small">Security forces cannot be deployed in the Imperial Core.</p>
-    <?php endif; ?>
+    <p class="ih-dim ih-small">Security forces can only be assigned to buildings. Out here, your honeypots are your only defence.</p>
 </div>

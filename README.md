@@ -87,7 +87,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
   data and the best places to sell it.
 - **Build a hacked empire:** claim buildings or set up Shell Companies, staff them with scammers who earn credits,
   and fortify them with a Security Stack, security forces and honeypots.
-- **Command the routes:** deploy security forces to hold territory, and defeat Colonial Defenders defences,
+- **Command your empire:** assign security forces to defend your buildings, carry honeypots to protect your computer, and defeat Colonial Defenders defences,
   Federal Security Forces raids and rival hackers.
 
 The **Rankings** page shows who leads the net in net worth, experience and combat. Each hacker
@@ -484,7 +484,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Federal Security Forces raids.** You are the raider now. Outside the Imperial Core, any route hop
   or connection can draw a raid, more often the further you are from Aurelia. Honeypots are decoys
   that send the raid after fake computers, so the more you carry, the better your chance to slip away
-  untouched. If they find you, your security forces fight; lose, and your computer is seized.
+  untouched. If they find you, the raid has to burn through your remaining honeypots; if it gets
+  past them, your computer is seized. Security forces never defend a computer in a subnet: they
+  are assigned to buildings only.
 - **Hacker against hacker.** Outside the Imperial Core you can attack a rival's computer or
   building. Taking down a computer loots a share (25% by default) of the credits they carry and of
   the data in their storage, as far as your storage allows; vaults are out of reach. That goes

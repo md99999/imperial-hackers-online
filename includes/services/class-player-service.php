@@ -383,6 +383,14 @@ class IH_Player {
      *
      * @return array [security forces, honeypots]
      */
+    /**
+     * In a subnet a computer's only defence is its honeypots: security forces are for buildings
+     * (and for attacking), never for guarding the computer itself.
+     */
+    public static function honeypots($p) {
+        return min((int) $p->shield_points, (int) self::ship($p)['max_shields']);
+    }
+
     public static function defense($p) {
         $ship = self::ship($p);
         return [min((int) $p->fighters, (int) $ship['max_fighters']), min((int) $p->shield_points, (int) $ship['max_shields'])];

@@ -34,6 +34,11 @@ class IH_Installer {
         dbDelta($sql);
         // DataHouses (classes 4-7) never buy, so any Crypto Vaults they deal in are available, not wanted.
         $wpdb->query('UPDATE ' . IH_DB::t('ports') . " SET spec_mode = 'S' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> ''");
+        // Security forces may no longer guard subnets: any a hacker left in one go back to their Room.
+        foreach ((array) $wpdb->get_results('SELECT owner_player_id, SUM(fighter_count) n FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0 GROUP BY owner_player_id') as $row) {
+            $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET fighters = fighters + %d WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));
+        }
+        $wpdb->query('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0');
         update_option('ih_db_version', IH_DB_VERSION);
     }
 
