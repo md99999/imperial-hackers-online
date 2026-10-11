@@ -41,12 +41,13 @@ $has_universe = IH_Game::universe_exists();
                 <p class="ih-dim">No hackers have logged on yet. The first name on this board could be yours.</p>
             <?php else : ?>
                 <table class="ih-table">
-                    <thead><tr><th>#</th><th>Hacker</th><th>Experience</th><th>Net worth</th></tr></thead>
+                    <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Experience</th><th>Net worth</th></tr></thead>
                     <tbody>
                     <?php foreach ($leaders as $i => $pl) : ?>
                         <tr>
                             <td><?php echo $i + 1; ?></td>
-                            <td><?php echo esc_html(IH_Game::rank_title($pl->experience) . ' ' . $pl->alias_name); ?></td>
+                            <td><?php echo esc_html($pl->alias_name); ?></td>
+                            <td><?php echo esc_html(IH_Game::rank_title($pl->experience)); ?></td>
                             <td><?php echo IH_Game::fmt($pl->experience); ?></td>
                             <td><?php echo IH_Game::fmt($pl->worth); ?></td>
                         </tr>

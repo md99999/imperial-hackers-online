@@ -185,8 +185,8 @@ class IH_Ports {
         $p->kicked = IH_Combat::detect($p, (int) $p->sector_id, 'connect', $extra, $note);
         if ($p->kicked) {
             if (self::is_datahouse($port) && self::makes_news()) {
-                IH_Log::news('caught', sprintf('%s %s was caught trying to break into %s and got kicked off empty-handed.',
-                    IH_Game::rank_title($p->experience), $p->alias_name, $port->port_name));
+                IH_Log::news('caught', sprintf('%s was caught trying to break into %s and got kicked off empty-handed.',
+                    $p->alias_name, $port->port_name));
             }
             IH_Player::update($p, ['docked_port_id' => 0]);
             $p->raid_messages = [$p->kicked];
@@ -200,8 +200,8 @@ class IH_Ports {
         // Some hacks make the news, so other hackers see who is working which DataHouse; the rare
         // RE Shell always does.
         if ($tool && ($tool === 3 || self::makes_news())) {
-            IH_Log::news('hack', sprintf('%s %s found an exploit, %s, and was able to hack into %s. Using the %s, they could take up to %s datacrons.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $p->exploit, $port->port_name, self::TOOLS[$tool]['name'], IH_Game::fmt($left)));
+            IH_Log::news('hack', sprintf('%s found an exploit, %s, and was able to hack into %s. Using the %s, they could take up to %s datacrons.',
+                $p->alias_name, $p->exploit, $port->port_name, self::TOOLS[$tool]['name'], IH_Game::fmt($left)));
         }
         $p->raid_messages = IH_Combat::raid($p);
         return $port;
@@ -343,8 +343,8 @@ class IH_Ports {
         }
         if ($exp > 1) $msg .= ' "Fine, you drive a hard bargain, hacker." (+' . $exp . ' experience)';
         if ($total >= self::NEWSWORTHY_TRADE) {
-            IH_Log::news('trade', sprintf('%s %s %s %s datacrons of %s at %s for %s credits.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $mode === 'selling' ? ($datahouse ? 'took' : 'bought') : 'sold',
+            IH_Log::news('trade', sprintf('%s %s %s datacrons of %s at %s for %s credits.',
+                $p->alias_name, $mode === 'selling' ? ($datahouse ? 'took' : 'bought') : 'sold',
                 IH_Game::fmt($qty), $label, $port->port_name, IH_Game::fmt($total)));
         }
         return $msg;

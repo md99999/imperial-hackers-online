@@ -91,8 +91,8 @@ class IH_Combat {
             return $summary . sprintf(' %s\'s computer crashes for good. Blue screen!', $target->alias_name)
                 . ($loot ? ' You loot ' . $loot . '.' : '');
         }
-        IH_Log::news('combat', sprintf('%s %s attacked %s in subnet %s; both computers survived the exchange.',
-            IH_Game::rank_title($p->experience), $p->alias_name, $target->alias_name, IH_Game::subnet($p->sector_id)));
+        IH_Log::news('combat', sprintf('%s attacked %s in subnet %s; both computers survived the exchange.',
+            $p->alias_name, $target->alias_name, IH_Game::subnet($p->sector_id)));
         IH_Messages::system($target->id, 'You were attacked', sprintf(
             '%s attacked you in subnet %s. Your honeypots took the hit: you lost %s of them; they lost %s security forces.',
             $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['att_lost'])
@@ -203,8 +203,8 @@ class IH_Combat {
         if ($left === 0) {
             $msg .= ' The subnet is clear.';
             if (!(int) $fleet->owner_player_id && $killed >= 50) {
-                IH_Log::news('combat', sprintf('%s %s broke a %s defence group of %s in subnet %s.',
-                    IH_Game::rank_title($p->experience), $p->alias_name, $owner, IH_Game::fmt($killed), IH_Game::subnet($p->sector_id)));
+                IH_Log::news('combat', sprintf('%s broke a %s defence group of %s in subnet %s.',
+                    $p->alias_name, $owner, IH_Game::fmt($killed), IH_Game::subnet($p->sector_id)));
             }
         }
         return $msg;
@@ -229,8 +229,8 @@ class IH_Combat {
             IH_Game::fmt($r['att_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($left));
         if ($left === 0) {
             $msg .= ' Its defences are down. Enter and claim it!';
-            IH_Log::news('combat', sprintf('%s %s broke the defences of %s in subnet %s.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
+            IH_Log::news('combat', sprintf('%s broke the defences of %s in subnet %s.',
+                $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
         if ((int) $planet->owner_player_id) {
             IH_Messages::system($planet->owner_player_id, 'Building under attack', sprintf(
@@ -355,8 +355,8 @@ class IH_Combat {
         $msgs[] = sprintf('They find you, but the raid wears itself out on your honeypots. You burn %s of them. (+%d experience)',
             IH_Game::fmt($r['def_shields_lost']), $exp);
         if ($strength >= 50) {
-            IH_Log::news('raid', sprintf('%s %s fought off a Federal Security Forces raid in subnet %s.',
-                IH_Game::rank_title($p->experience), $p->alias_name, $where));
+            IH_Log::news('raid', sprintf('%s fought off a Federal Security Forces raid in subnet %s.',
+                $p->alias_name, $where));
         }
         return $msgs;
     }
@@ -425,8 +425,8 @@ class IH_Combat {
             ]);
         }
         if ($qty >= 100) {
-            IH_Log::news('combat', sprintf('%s %s seeded subnet %s with %s %s honeypots.',
-                IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($qty), $mode));
+            IH_Log::news('combat', sprintf('%s seeded subnet %s with %s %s honeypots.',
+                $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($qty), $mode));
         }
         return sprintf('Deployed %s %s honeypots to hold subnet %s. %s',
             IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id),

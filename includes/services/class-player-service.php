@@ -126,8 +126,8 @@ class IH_Player {
         }
         $p->turns_remaining -= $n;
         if ($p->turns_remaining === 0) {
-            IH_Log::news('turns_spent', sprintf('%s %s has used the last turn of the day.',
-                IH_Game::rank_title($p->experience), $p->alias_name));
+            IH_Log::news('turns_spent', sprintf('%s has used the last turn of the day.',
+                $p->alias_name));
         }
     }
 
@@ -249,8 +249,8 @@ class IH_Player {
             'SELECT COUNT(*) FROM ' . IH_DB::t('explored') . ' WHERE player_id = %d AND visited = 1', $p->id
         ));
         if ($visited > 0 && $visited % 50 === 0) {
-            IH_Log::news('explore', sprintf('%s %s has now visited %s subnets of the Cryptara Prime net.',
-                IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::fmt($visited)));
+            IH_Log::news('explore', sprintf('%s has now visited %s subnets of the Cryptara Prime net.',
+                $p->alias_name, IH_Game::fmt($visited)));
         }
     }
 

@@ -29,7 +29,8 @@ $news = IH_Messages::news(12);
         <div class="ih-panel">
             <h2>Hacker's Log</h2>
             <table class="ih-table ih-kv">
-                <tr><th>Hacker</th><td><?php echo esc_html(IH_Game::rank_title($p->experience) . ' ' . $p->alias_name); ?></td></tr>
+                <tr><th>Hacker</th><td><?php echo esc_html($p->alias_name); ?></td></tr>
+                <tr><th>Rank</th><td><?php echo esc_html(IH_Game::rank_title($p->experience)); ?></td></tr>
                 <tr><th>Computer</th><td><?php echo esc_html($p->ship_name); ?> <span class="ih-dim">(<?php echo esc_html(IH_Player::ship($p)['name']); ?>)</span></td></tr>
                 <tr><th>Experience</th><td><?php echo IH_Game::fmt($p->experience); ?></td></tr>
                 <tr><th>Alignment</th><td><?php echo esc_html(IH_Game::alignment_label($p->alignment)); ?> (<?php echo (int) $p->alignment; ?>)</td></tr>

@@ -138,7 +138,8 @@ list($usable) = IH_Player::defense($p);
         $their_pots = IH_Player::honeypots($s); ?>
         <div class="ih-row">
             <div>
-                <strong><?php echo esc_html(IH_Game::rank_title($s->experience) . ' ' . $s->alias_name); ?></strong>
+                <strong><?php echo esc_html($s->alias_name); ?></strong>
+                <span class="ih-dim">(<?php echo esc_html(IH_Game::rank_title($s->experience)); ?>)</span>
                 <span class="ih-dim">on <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
                 <span class="ih-small">defended by <?php echo IH_Game::fmt($their_pots); ?> honeypots</span>
             </div>

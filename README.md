@@ -80,7 +80,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
   to Syndicates. **Net worth**, which counts your credits, vaults, computer, data, Room and
   buildings, is the main measure of success.
 - **Earn your title:** gain experience by hacking, selling, haggling, exploring and fighting, and
-  climb the ranks: Vagrant, Script Kiddie, Zapper, Lurker, Phreaker, Packet Rat, Cracker, PC Baron,
+  climb the ranks: Vagrant, Script Kiddie, Zapper, Lurker, Phreaker, Packet Rat, System Cracker, PC Baron,
   Netrunner, Root Knight, Shadow Count, Cipher Lord, Duke, Grand Duke of Data, Archon of the Net,
   and finally Imperial Hacker. Selling data earns the most.
 - **Explore the Cryptara Prime net:** chart subnets, systems and routes to find the most valuable

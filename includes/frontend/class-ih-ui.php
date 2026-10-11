@@ -274,7 +274,8 @@ class IH_UI {
     public static function footer_bar($p) {
         $items = [];
         if ($p) {
-            $items['Hacker'] = esc_html(IH_Game::rank_title($p->experience) . ' ' . $p->alias_name);
+            $items['Hacker'] = esc_html($p->alias_name);
+            $items['Rank'] = esc_html(IH_Game::rank_title($p->experience));
             $items['Subnet'] = IH_Game::subnet($p->sector_id);
             $items['Turns'] = (int) $p->turns_remaining . ' of ' . (int) IH_Settings::get('turns_per_day');
             $items['Credits'] = IH_Game::fmt($p->credits);

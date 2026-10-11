@@ -25,12 +25,13 @@ if (!isset($tabs[$by])) $by = 'networth';
     usort($players, $sorters[$by]); ?>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>#</th><th>Hacker</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Kills</th><th>Net worth</th></tr></thead>
+        <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Kills</th><th>Net worth</th></tr></thead>
         <tbody>
         <?php foreach (array_slice($players, 0, 100) as $i => $pl) : ?>
             <tr<?php echo (int) $pl->id === (int) $p->id ? ' class="ih-current"' : ''; ?>>
                 <td><?php echo $i + 1; ?></td>
-                <td><?php echo esc_html(IH_Game::rank_title($pl->experience) . ' ' . $pl->alias_name); ?></td>
+                <td><?php echo esc_html($pl->alias_name); ?></td>
+                <td><?php echo esc_html(IH_Game::rank_title($pl->experience)); ?></td>
                 <td><?php echo esc_html(IH_Ships::get($pl->ship_type)['name']); ?></td>
                 <td><?php echo IH_Game::fmt($pl->experience); ?></td>
                 <td><?php echo esc_html(IH_Game::alignment_label($pl->alignment)); ?></td>

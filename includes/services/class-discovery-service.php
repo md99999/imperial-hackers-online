@@ -30,8 +30,8 @@ class IH_Discovery {
 
     /** Files a short news item about something that befell a hacker out on the frontier. */
     private static function report($p, $line) {
-        IH_Log::news('discovery', sprintf('%s %s, in subnet %s: %s',
-            IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), $line));
+        IH_Log::news('discovery', sprintf('%s, in subnet %s: %s',
+            $p->alias_name, IH_Game::subnet($p->sector_id), $line));
     }
 
     private static function dump_name() {

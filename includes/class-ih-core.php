@@ -152,7 +152,7 @@ class IH_Game {
     /** Experience thresholds and titles, lowest first. */
     const RANKS = [
         0 => 'Vagrant', 2 => 'Script Kiddie', 8 => 'Zapper', 32 => 'Lurker',
-        64 => 'Phreaker', 128 => 'Packet Rat', 256 => 'Cracker', 512 => 'PC Baron',
+        64 => 'Phreaker', 128 => 'Packet Rat', 256 => 'System Cracker', 512 => 'PC Baron',
         1000 => 'Netrunner', 2000 => 'Root Knight', 5000 => 'Shadow Count', 10000 => 'Cipher Lord',
         15000 => 'Duke', 30000 => 'Grand Duke of Data', 65000 => 'Archon of the Net', 130000 => 'Imperial Hacker',
     ];
