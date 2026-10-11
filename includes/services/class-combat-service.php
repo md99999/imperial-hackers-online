@@ -5,6 +5,11 @@ if (!defined('ABSPATH')) exit;
  * Security-force combat, deployed defences, subnet-entry encounters and Federal Security
  * Forces raids.
  *
+ * Deployed defences in a subnet (the fleets table) are of two kinds. A group with an owner is a
+ * hacker's honeypot field, and fighter_count is its honeypots: hackers hold subnets with decoys,
+ * never with security forces, which go to buildings only. A group without an owner is a Colonial
+ * Defenders division, and fighter_count is its security forces.
+ *
  * Honeypots (the engine's shield points) are decoys: an attack spends itself on them first,
  * because it is chasing a fake target, before it ever reaches the real security forces.
  */
@@ -162,16 +167,22 @@ class IH_Combat {
     public static function attack_fleet($p, $fleet_id, $fighters) {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
-        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those security forces are not in this subnet.');
-        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those are your own security forces.');
+        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those defences are not in this subnet.');
+        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those are your own honeypots.');
         $fighters = self::prepare_attack($p, $fighters);
 
         $owner = self::fleet_owner_label($fleet);
-        $r = self::resolve($fighters, IH_Player::ship($p)['off'], $fleet->fighter_count, 0, self::fleet_odds($fleet));
-        $killed = $r['def_fighters_lost'];
+        $pots = self::is_honeypot_field($fleet);
+        // A honeypot field soaks up the attack decoy by decoy; a Colonial Defenders division fights back.
+        $r = $pots
+            ? self::resolve($fighters, IH_Player::ship($p)['off'], 0, $fleet->fighter_count, 1.0)
+            : self::resolve($fighters, IH_Player::ship($p)['off'], $fleet->fighter_count, 0, self::fleet_odds($fleet));
+        $killed = $pots ? $r['def_shields_lost'] : $r['def_fighters_lost'];
         $left = self::reduce_fleet($fleet, $killed);
         $deltas = ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($killed / 10)];
-        $msg = sprintf('You lost %s security forces and knocked out %s of %s.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner);
+        $msg = $pots
+            ? sprintf('You lost %s security forces and burned through %s of %s\'s honeypots.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner)
+            : sprintf('You lost %s security forces and knocked out %s of %s.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner);
 
         if (!(int) $fleet->owner_player_id) {
             $faction = IH_Factions::get($fleet->faction);
@@ -183,8 +194,8 @@ class IH_Combat {
                 if ($faction['alignment'] < 0) $msg .= ' The Imperium frowns on attacking harmless researchers.';
             }
         } else {
-            IH_Messages::system($fleet->owner_player_id, 'Subnet defences attacked', sprintf(
-                '%s attacked your security forces in subnet %s, knocking out %s of them. %s remain.',
+            IH_Messages::system($fleet->owner_player_id, 'Honeypots attacked', sprintf(
+                '%s attacked your honeypots in subnet %s and burned through %s of them. %s remain.',
                 $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($killed), IH_Game::fmt($left)
             ));
         }
@@ -244,18 +255,27 @@ class IH_Combat {
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if ($fleet->fleet_mode !== 'offensive' || self::fleet_is_friendly($p, $fleet)) continue;
             $owner = self::fleet_owner_label($fleet);
+            $field = self::is_honeypot_field($fleet);
             $r = self::resolve($fleet->fighter_count, self::fleet_odds($fleet), 0, IH_Player::honeypots($p), $ship['def']);
             IH_Player::add($p, ['shield_points' => -$r['def_shields_lost']]);
-            $msgs[] = sprintf('%s %s security forces attack! Your honeypots soak up %s of the attack.',
-                IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_shields_lost']));
-            if ((int) $fleet->owner_player_id) {
-                IH_Messages::system($fleet->owner_player_id, 'Subnet defences engaged', sprintf(
-                    'Your security forces in subnet %s engaged %s and burned through %s of their honeypots.',
-                    IH_Game::subnet($p->sector_id), $p->alias_name, IH_Game::fmt($r['def_shields_lost'])
+            // A field's decoys burn out one for one with the intruder's honeypots they tangle with.
+            if ($field) self::reduce_fleet($fleet, $r['def_shields_lost']);
+            $msgs[] = $field
+                ? sprintf('You route straight into %s\'s field of %s honeypots! Their decoys tangle with yours, and your honeypots soak up %s of the trap.',
+                    $owner, IH_Game::fmt($fleet->fighter_count), IH_Game::fmt($r['def_shields_lost']))
+                : sprintf('%s %s security forces attack! Your honeypots soak up %s of the attack.',
+                    IH_Game::fmt($fleet->fighter_count), $owner, IH_Game::fmt($r['def_shields_lost']));
+            if ($field) {
+                IH_Messages::system($fleet->owner_player_id, 'Honeypots sprung', sprintf(
+                    '%s routed into your honeypots in subnet %s, which burned through %s of their honeypots.%s',
+                    $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($r['def_shields_lost']),
+                    $r['destroyed'] ? ' Their computer went down.' : ''
                 ));
             }
             if ($r['destroyed']) {
-                IH_Player::destroy($p, sprintf('Taken down by %s security forces in subnet %s.', $owner, IH_Game::subnet($p->sector_id)));
+                IH_Player::destroy($p, $field
+                    ? sprintf('Taken down by %s\'s honeypots in subnet %s.', $owner, IH_Game::subnet($p->sector_id))
+                    : sprintf('Taken down by %s security forces in subnet %s.', $owner, IH_Game::subnet($p->sector_id)));
                 $msgs[] = 'Your computer has been taken down! You slip away and head back to Aurelia...';
                 $p->destroyed = true;
                 return $msgs;
@@ -366,21 +386,30 @@ class IH_Combat {
             $tool, IH_Game::subnet($sector), $doing, IH_Game::fmt($fine), $note !== '' ? ' ' . $note : '');
     }
 
+    /** Whether a deployed group is a hacker's honeypot field rather than a Colonial Defenders division. */
+    public static function is_honeypot_field($fleet) {
+        return (int) $fleet->owner_player_id > 0;
+    }
+
+    /**
+     * Deploys honeypots from the Room into the current subnet. Security forces only go to
+     * buildings, so honeypots are how a hacker holds a subnet: a defensive field claims it (no one
+     * else can deploy there until it is cleared), an offensive field also springs on every rival
+     * computer that routes in, and can take it down if its own honeypots run out first.
+     */
     public static function deploy($p, $qty, $mode) {
         global $wpdb;
-        // Security forces are assigned to buildings only; a subnet cannot be garrisoned.
-        throw new IH_Game_Exception('Security forces can only be assigned to buildings. In a subnet, your honeypots are your only defence.');
-        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Security forces may not be deployed in the Imperial Core.');
+        if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Honeypots may not be deployed in the Imperial Core.');
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > (int) $p->fighters) throw new IH_Game_Exception(sprintf('Your Room only holds %s security forces.', IH_Game::fmt($p->fighters)));
+        if ($qty > (int) $p->shield_points) throw new IH_Game_Exception(sprintf('You only have %s honeypots.', IH_Game::fmt($p->shield_points)));
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
-            if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile security forces hold this subnet. Defeat them first.');
+            if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile defences hold this subnet. Clear them first.');
             $existing = $fleet;
         }
-        IH_Player::add($p, ['fighters' => -$qty]);
+        IH_Player::add($p, ['shield_points' => -$qty]);
         if ($existing) {
             $wpdb->query($wpdb->prepare(
                 'UPDATE ' . IH_DB::t('fleets') . ' SET fighter_count = fighter_count + %d, fleet_mode = %s WHERE id = %d', $qty, $mode, $existing->id
@@ -392,27 +421,29 @@ class IH_Combat {
             ]);
         }
         if ($qty >= 100) {
-            IH_Log::news('combat', sprintf('%s %s locked down subnet %s with %s %s security forces.',
+            IH_Log::news('combat', sprintf('%s %s seeded subnet %s with %s %s honeypots.',
                 IH_Game::rank_title($p->experience), $p->alias_name, IH_Game::subnet($p->sector_id), IH_Game::fmt($qty), $mode));
         }
-        return sprintf('Assigned %s %s security forces from your Room to guard subnet %s.', IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id));
+        return sprintf('Deployed %s %s honeypots to hold subnet %s. %s',
+            IH_Game::fmt($qty), $mode, IH_Game::subnet($p->sector_id),
+            $mode === 'offensive' ? 'They will spring on any rival computer that routes in.' : 'They claim the subnet; rivals must clear them before deploying here.');
     }
 
     public static function recall($p, $fleet_id, $qty) {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
         if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id || !self::fleet_is_friendly($p, $fleet)) {
-            throw new IH_Game_Exception('You have no security forces here to take back.');
+            throw new IH_Game_Exception('You have no honeypots here to take back.');
         }
         $qty = min((int) $qty, (int) $fleet->fighter_count);
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         self::reduce_fleet($fleet, $qty);
-        IH_Player::add($p, ['fighters' => $qty]);
-        return sprintf('Removed %s security forces back to your Room.', IH_Game::fmt($qty));
+        IH_Player::add($p, ['shield_points' => $qty]);
+        return sprintf('Took back %s honeypots.', IH_Game::fmt($qty));
     }
 
     /**
-     * Hostile security forces deployed in each of the given subnets, in one query rather than one
+     * Hostile defences (honeypots or Colonial Defenders security forces) deployed in each of the given subnets, in one query rather than one
      * per subnet. Hostile means not yours, the same test fleet_is_friendly() applies to one group.
      *
      * @return array [sector_id => security forces]
@@ -434,7 +465,7 @@ class IH_Combat {
         return $out;
     }
 
-    /** All security forces a hacker has deployed across the net. */
+    /** All honeypots a hacker has deployed across the net. */
     public static function deployed_by($player_id) {
         global $wpdb;
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));

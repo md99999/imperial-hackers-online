@@ -148,13 +148,13 @@ usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; })
 </div>
 
 <div class="ih-panel">
-    <h3>Deployed security forces</h3>
+    <h3>Deployed honeypots</h3>
     <?php $deployed = IH_Combat::deployed_by($p->id); ?>
     <?php if (!$deployed) : ?>
-        <p class="ih-dim">You have no security forces deployed.</p>
+        <p class="ih-dim">You have no honeypots deployed.</p>
     <?php else : ?>
         <table class="ih-table">
-            <thead><tr><th>Subnet</th><th>Security forces</th><th>Mode</th></tr></thead>
+            <thead><tr><th>Subnet</th><th>Honeypots</th><th>Mode</th></tr></thead>
             <tbody>
             <?php foreach ($deployed as $f) : ?>
                 <tr>

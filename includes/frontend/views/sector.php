@@ -64,7 +64,7 @@ list($usable) = IH_Player::defense($p);
         <?php foreach ($scan as $to => $s) : ?>
             <tr>
                 <td><?php echo IH_UI::button('move', IH_Game::subnet($to), ['to' => $to], 'ih-btn-small' . (isset($visited[$to]) ? ' ih-btn-alt' : ''),
-                        $s['hostile'] ? sprintf('Subnet %s holds %s hostile security forces. Route there anyway?', IH_Game::subnet($to), IH_Game::fmt($s['hostile'])) : ''); ?></td>
+                        $s['hostile'] ? sprintf('Subnet %s holds %s hostile defences (honeypots or security forces). Route there anyway?', IH_Game::subnet($to), IH_Game::fmt($s['hostile'])) : ''); ?></td>
                 <td><?php echo $s['sector'] ? esc_html($s['sector']->nebula) : ''; ?></td>
                 <td><?php echo $s['port']
                         ? IH_UI::fly_to($p, $to, $move_cost + $dock_cost, IH_Ports::class_code((int) $s['port']->port_class), true)
@@ -80,7 +80,7 @@ list($usable) = IH_Player::defense($p);
     </div>
     <p class="ih-small ih-dim">Tap a subnet number to route straight there (<?php echo $move_cost; ?> turn), or a system's
         class code to Route &amp; Connect in one go (<?php echo $move_cost + $dock_cost; ?> turns).
-        Unvisited subnets are highlighted; routing into hostile security forces asks first.
+        Unvisited subnets are highlighted; routing into hostile defences asks first.
         A system's three letters are what it does with Data Classes 1, 2 and 3, in that order,
         <span class="ih-buy">B</span> where it buys and <span class="ih-sell">S</span> where it sells;
         <span class="ih-spec-chip ih-sell">+R</span> marks a system that also deals in Crypto Vaults.
@@ -157,14 +157,15 @@ list($usable) = IH_Player::defense($p);
 </div>
 
 <div class="ih-panel">
-    <h3>Deployed security forces</h3>
-    <?php if (!$fleets) : ?><p class="ih-dim">No security forces in this subnet.</p><?php endif; ?>
+    <h3>Subnet defences</h3>
+    <?php if (!$fleets) : ?><p class="ih-dim">Nobody holds this subnet.</p><?php endif; ?>
     <?php foreach ($fleets as $f) :
         $friendly = IH_Combat::fleet_is_friendly($p, $f);
-        $faction = (int) $f->owner_player_id ? null : IH_Factions::get($f->faction); ?>
+        $field = IH_Combat::is_honeypot_field($f);
+        $faction = $field ? null : IH_Factions::get($f->faction); ?>
         <div class="ih-row">
             <div>
-                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> security forces</strong>
+                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> <?php echo $field ? 'honeypots' : 'security forces'; ?></strong>
                 belonging to <?php echo esc_html(IH_Combat::fleet_owner_label($f)); ?>
                 <span class="ih-dim">(<?php echo esc_html($f->fleet_mode); ?>)</span>
                 <?php if ($faction) : ?><br><span class="ih-small ih-dim">A Colonial Defenders division. <?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
@@ -173,19 +174,29 @@ list($usable) = IH_Player::defense($p);
                 <?php if ($friendly) : ?>
                     <?php echo IH_UI::form_open('recall', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
-                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Security forces to remove">
-                        <button type="submit" class="ih-btn ih-btn-alt">Remove</button>
+                        <input type="number" name="qty" min="1" max="<?php echo (int) $f->fighter_count; ?>" value="<?php echo (int) $f->fighter_count; ?>" class="ih-num" aria-label="Honeypots to take back">
+                        <button type="submit" class="ih-btn ih-btn-alt">Take back</button>
                     </form>
                 <?php elseif (!$fed) : ?>
                     <?php echo IH_UI::form_open('attack_fleet', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
                         <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
-                        <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack these security forces?">Attack</button>
+                        <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack these defences?">Attack</button>
                     </form>
                 <?php endif; ?>
             </div>
         </div>
     <?php endforeach; ?>
 
-    <p class="ih-dim ih-small">Security forces can only be assigned to buildings. Out here, your honeypots are your only defence.</p>
+    <?php if (!$fed && (int) $p->shield_points > 0 && !$hostile_fleets) : ?>
+        <?php echo IH_UI::form_open('deploy', 'ih-inline'); ?>
+            <label>Deploy <input type="number" name="qty" min="1" max="<?php echo (int) $p->shield_points; ?>" value="<?php echo (int) min(50, (int) $p->shield_points); ?>" class="ih-num"> honeypots</label>
+            <select name="mode" aria-label="Mode">
+                <option value="defensive">defensive (claim the subnet)</option>
+                <option value="offensive">offensive (spring on rivals who route in)</option>
+            </select>
+            <button type="submit" class="ih-btn">Deploy</button>
+        </form>
+    <?php endif; ?>
+    <p class="ih-dim ih-small">Hackers hold subnets with honeypots: security forces can only be assigned to buildings. Out here, your honeypots are also your computer's only defence, so keep enough on board.</p>
 </div>

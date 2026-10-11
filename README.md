@@ -487,6 +487,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   untouched. If they find you, the raid has to burn through your remaining honeypots; if it gets
   past them, your computer is seized. Security forces never defend a computer in a subnet: they
   are assigned to buildings only.
+- **Holding subnets:** hackers deploy honeypots, not security forces, to hold a subnet. A defensive
+  field claims it; an offensive field also springs on rival computers routing in. Rivals clear a
+  field by attacking it with security forces.
 - **Hacker against hacker.** Outside the Imperial Core you can attack a rival's computer or
   building. Taking down a computer loots a share (25% by default) of the credits they carry and of
   the data in their storage, as far as your storage allows; vaults are out of reach. That goes
