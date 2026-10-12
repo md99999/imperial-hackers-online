@@ -284,7 +284,26 @@ class IH_Player {
         if (empty($p->destroyed)) $combat = array_merge($combat, IH_Combat::raid($p));
         $p->hostile_contact = (bool) $combat;
         foreach ($combat as $m) $msgs[] = ['warning', $m];
+        if (empty($p->destroyed) && ($seen = self::buildings_here($p))) $msgs[] = ['success', $seen];
         return $msgs;
+    }
+
+    /**
+     * A note of the buildings in the subnet just routed into, so they are not missed by hackers who
+     * go straight from system to system. Aurelia Prime is left out: everyone knows where it is.
+     */
+    public static function buildings_here($p) {
+        $names = [];
+        foreach (IH_Planets::in_sector($p->sector_id) as $pl) {
+            if ($pl->planet_class === IH_Planets::CROWN_WORLD) continue;
+            if (IH_Planets::is_friendly($p, $pl)) $who = 'yours';
+            elseif (!(int) $pl->owner_player_id) $who = 'unclaimed';
+            else $who = 'owned by ' . IH_Planets::owner_label($pl);
+            $names[] = sprintf('%s (%s)', $pl->planet_name, $who);
+        }
+        if (!$names) return '';
+        return sprintf('%s in subnet %s: %s. Enter from the Subnet page.',
+            count($names) === 1 ? 'Building' : 'Buildings', IH_Game::subnet($p->sector_id), implode(', ', $names));
     }
 
     /**

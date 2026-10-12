@@ -1,8 +1,8 @@
 <?php
 /**
- * "Where to get storage, security forces and honeypots": the shops this hacker has charted, with
- * what each sells, the prices and the trip. Only shops on the hacker's own map are listed, so the
- * Imperial Network Building stays hidden until it has been found or charted.
+ * "Where to get storage, security forces, honeypots and Shell Companies": the shops this hacker has
+ * charted, with what each sells, the prices and the trip. The Imperial Network Building, the only
+ * place that sells Shell Companies and computer types, is always listed, charted or not.
  *
  * @var object $p
  */
@@ -16,9 +16,16 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
     list($ih_port, $ih_hops) = $ih_entry;
     if (in_array((int) $ih_port->port_class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) $ih_shops[] = [$ih_port, $ih_hops];
 }
+$ih_listed = array_map(function ($r) { return (int) $r[0]->port_class; }, $ih_shops);
+if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
+    global $wpdb;
+    $ih_nb = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE port_class = %d LIMIT 1', IH_Ports::SHIPYARD));
+    $ih_dist = $ih_nb ? IH_Pathfinder::distances(null, (int) $p->sector_id) : [];
+    if ($ih_nb && isset($ih_dist[(int) $ih_nb->sector_id])) $ih_shops[] = [$ih_nb, (int) $ih_dist[(int) $ih_nb->sector_id]];
+}
 ?>
 <div class="ih-panel">
-    <h3>Where to get storage, security forces and honeypots</h3>
+    <h3>Where to get storage, security forces, honeypots and Shell Companies</h3>
     <?php if (!$ih_shops) : ?>
         <p class="ih-dim">You have not charted a shop yet. The Computer Store is in Aurelia, subnet 001.</p>
     <?php else : ?>
@@ -58,7 +65,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
             </tbody>
         </table>
         </div>
-        <p class="ih-small ih-dim">Only shops on your map are listed. Prices are per unit; storage costs a little more for each
+        <p class="ih-small ih-dim">Shell Companies and computer types are sold only at the Imperial Network Building. Prices are per unit; storage costs a little more for each
             unit your computer already has. Security forces and honeypots go into your Room at Aurelia Prime.</p>
     <?php endif; ?>
 </div>
