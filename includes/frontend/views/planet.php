@@ -152,9 +152,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         </table>
 
         <?php if (!$friendly) : ?>
+            <?php if ((int) $planet->owner_player_id && IH_Planets::siege_active($planet)) : ?>
+                <p class="ih-bad">Under siege: this building cannot be claimed before <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($planet))); ?>.</p>
+            <?php endif; ?>
             <?php if ((int) $planet->fighters === 0) : ?>
                 <p><?php echo IH_UI::button('claim_planet', 'Claim this building'); ?></p>
             <?php endif; ?>
+        <?php elseif (IH_Planets::siege_active($planet)) : ?>
+            <p class="ih-bad">Under siege since <?php echo esc_html(date_i18n('M j, g:i a', strtotime($planet->siege_started_at))); ?>.
+                Attackers can claim it from <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($planet))); ?> if its security forces are down, so assign more now.</p>
         <?php endif; ?>
         <p><?php echo IH_UI::button('leave_planet', 'Leave the building', [], 'ih-btn-alt'); ?></p>
     </div>

@@ -12,6 +12,7 @@ $fields = [
         'move_turn_cost' => ['Route to an adjacent subnet', ''],
         'dock_turn_cost' => ['Connect to a system', 'Trading while connected is free.'],
         'attack_turn_cost' => ['Attack', ''],
+        'siege_hours' => ['Siege window (hours)', 'A hacker\'s building cannot be claimed until this long after the first attack on it, and never on the same day the siege began, so the owner has time to see the message and reinforce it. Unowned buildings can be claimed at once.'],
         'loot_percent' => ['Loot when you take down a hacker (%)', 'Share of the loser\'s credits on hand and of the data in their storage that the winner takes. Storage limits how much data fits. 0 turns looting off.'],
     ],
     'New hackers' => [

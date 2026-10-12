@@ -116,12 +116,56 @@ class IH_Planets {
         IH_Player::update($p, ['landed_planet_id' => 0]);
     }
 
+    /**
+     * Siege window. Another hacker's building cannot be taken in one sitting: the first attack (or
+     * the first attempt to claim it undefended) starts a siege, and it can only be claimed once the
+     * window has passed and the day has changed, so the owner has time to read the message and
+     * come back to reinforce it. A siege that has gone quiet for three windows is forgotten.
+     */
+    public static function siege_start($planet) {
+        global $wpdb;
+        if (!(int) $planet->owner_player_id || self::siege_active($planet)) return false;
+        $now = current_time('mysql');
+        $wpdb->update(IH_DB::t('planets'), ['siege_started_at' => $now], ['id' => $planet->id]);
+        $planet->siege_started_at = $now;
+        return true;
+    }
+
+    private static function siege_hours() {
+        return max(0, (int) IH_Settings::get('siege_hours'));
+    }
+
+    public static function siege_active($planet) {
+        if (empty($planet->siege_started_at)) return false;
+        $age = current_time('timestamp') - strtotime($planet->siege_started_at);
+        return $age < 3 * max(24, self::siege_hours()) * HOUR_IN_SECONDS;
+    }
+
+    /** When the building can be claimed: the later of the window's end and the start of the next day. */
+    public static function siege_ends($planet) {
+        $start = strtotime($planet->siege_started_at);
+        return max($start + self::siege_hours() * HOUR_IN_SECONDS, strtotime('tomorrow', $start));
+    }
+
     public static function claim($p) {
+        global $wpdb;
         $planet = self::require_landed($p);
         if ($planet->planet_class === self::CROWN_WORLD) throw new IH_Game_Exception('Aurelia Prime belongs to the Imperium Hackers Group.');
         if (self::is_friendly($p, $planet)) throw new IH_Game_Exception('This building is already yours.');
         if ((int) $planet->fighters > 0) throw new IH_Game_Exception('The building is still guarded.');
+        if ((int) $planet->owner_player_id) {
+            if (self::siege_start($planet)) {
+                IH_Messages::system($planet->owner_player_id, 'Building under siege', sprintf(
+                    '%s is trying to take over your undefended building %s in subnet %s. They can claim it from %s unless you assign security forces to it first.',
+                    $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id), date_i18n('M j, g:i a', self::siege_ends($planet))));
+            }
+            if (current_time('timestamp') < self::siege_ends($planet)) {
+                throw new IH_Game_Exception(sprintf('The building is under siege, and its owner has been warned. You can claim it from %s if its defences are still down.',
+                    date_i18n('M j, g:i a', self::siege_ends($planet))));
+            }
+        }
         $previous = (int) $planet->owner_player_id;
+        $wpdb->update(IH_DB::t('planets'), ['siege_started_at' => null], ['id' => $planet->id]);
         self::set_owner($planet, $p);
         IH_Player::add($p, ['experience' => 5]);
         if (!$previous) {

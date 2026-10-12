@@ -219,6 +219,7 @@ class IH_Combat {
         $fighters = self::prepare_attack($p, $fighters);
 
         global $wpdb;
+        $siege = IH_Planets::siege_start($planet);
         $r = self::resolve($fighters, IH_Player::ship($p)['off'], $planet->fighters, $planet->shield_points, IH_Planets::defense_odds($planet));
         $left = max(0, (int) $planet->fighters - $r['def_fighters_lost']);
         $pots = max(0, (int) $planet->shield_points - $r['def_shields_lost']);
@@ -227,15 +228,20 @@ class IH_Combat {
 
         $msg = sprintf('You lost %s security forces. The building lost %s honeypots and %s security forces (%s remain).',
             IH_Game::fmt($r['att_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($left));
+        $owned = (int) $planet->owner_player_id;
+        $ends = $owned ? IH_Planets::siege_ends($planet) : 0;
         if ($left === 0) {
-            $msg .= ' Its defences are down. Enter and claim it!';
+            $msg .= ($owned && current_time('timestamp') < $ends)
+                ? sprintf(' Its defences are down, but the building is under siege: you can enter and claim it from %s if they are still down.', date_i18n('M j, g:i a', $ends))
+                : ' Its defences are down. Enter and claim it!';
             IH_Log::news('combat', sprintf('%s broke the defences of %s in subnet %s.',
                 $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
         if ((int) $planet->owner_player_id) {
             IH_Messages::system($planet->owner_player_id, 'Building under attack', sprintf(
-                '%s attacked %s in subnet %s. %s security forces and %s honeypots remain.', $p->alias_name, $planet->planet_name,
-                IH_Game::subnet($planet->sector_id), IH_Game::fmt($left), IH_Game::fmt($pots)
+                '%s attacked %s in subnet %s. %s security forces and %s honeypots remain.%s', $p->alias_name, $planet->planet_name,
+                IH_Game::subnet($planet->sector_id), IH_Game::fmt($left), IH_Game::fmt($pots),
+                $siege ? sprintf(' The building is under siege: it cannot be claimed before %s, so you have until then to reinforce it.', date_i18n('M j, g:i a', $ends)) : ''
             ));
         }
         return $msg;

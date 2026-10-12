@@ -59,6 +59,7 @@ class IH_Settings {
             'hack_news_chance'     => 60,
             'repeat_detect_step'   => 15,
             'loot_percent'         => 25,
+            'siege_hours'          => 24,
             'detect_penalty_percent' => 3,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,

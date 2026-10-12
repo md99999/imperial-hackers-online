@@ -92,6 +92,7 @@ CREATE TABLE {prefix}ih_planets (
   shield_points int(11) NOT NULL DEFAULT 0,
   bastion_level tinyint(3) NOT NULL DEFAULT 0,
   bastion_vault bigint(20) NOT NULL DEFAULT 0,
+  siege_started_at datetime DEFAULT NULL,
   created_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   KEY sector_id (sector_id),
