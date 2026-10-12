@@ -5,7 +5,7 @@ Plugin URI: https://maddogproductions.online/
 Author: Bill Mantz
 Author URI: https://maddogproductions.online/
 Description: Imperial Hackers Online: a turn-based hacking, data-trading and conquest game on the colony planet Cryptara Prime. Hack data, sell it, build a criminal empire and fight your way from Vagrant to Imperial Hacker, played through WordPress pages using shortcodes.
-Version: 0.2.9
+Version: 0.3.0
 Requires PHP: 7.4
 Requires at least: 5.8
 Text Domain: imperial-hackers-online
@@ -34,7 +34,7 @@ if (!defined('ABSPATH')) exit;
 define('IH_GAME_NAME', 'Imperial Hackers Online');
 define('IH_GAZETTE_NAME', 'Imperial Hacker News');
 define('IH_SOURCE_URL', 'https://github.com/md99999/Imperial-Hackers-Online');
-define('IH_VERSION', '0.2.9');
+define('IH_VERSION', '0.3.0');
 define('IH_DB_VERSION', '6');
 define('IH_FILE', __FILE__);
 define('IH_PATH', plugin_dir_path(__FILE__));
