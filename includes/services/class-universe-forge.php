@@ -334,7 +334,7 @@ class IH_Universe_Forge {
     private function create_ports($sectors, $drydock, $density, $dist) {
         $no_spec = ['', '', 0, 0];
         $rows = [
-            array_merge([1, 'The Computer Store', IH_Ports::ARMORY, 0, 0, 0, 0, 0, 0], $no_spec),
+            array_merge([1, 'The Imperial Store', IH_Ports::ARMORY, 0, 0, 0, 0, 0, 0], $no_spec),
             array_merge([$drydock, 'The Imperial Network Building', IH_Ports::SHIPYARD, 0, 0, 0, 0, 0, 0], $no_spec),
         ];
         $class_weights = [1 => 15, 2 => 15, 3 => 15, 4 => 12, 5 => 12, 6 => 12, 7 => 9, 8 => 10];
@@ -435,7 +435,7 @@ class IH_Universe_Forge {
         $has = [];
         foreach ($classes as $c) { $parts[] = IH_Ports::class_code($c->port_class) . ': ' . $c->c; $has[(int) $c->port_class] = true; }
         $out[] = ['ok', 'Systems by class - ' . implode(', ', $parts)];
-        if (empty($has[IH_Ports::ARMORY])) $out[] = ['error', 'The Computer Store (class 0) is missing.'];
+        if (empty($has[IH_Ports::ARMORY])) $out[] = ['error', 'The Imperial Store (class 0) is missing.'];
         if (empty($has[IH_Ports::SHIPYARD])) $out[] = ['error', 'The Imperial Network Building (class 9) is missing.'];
         if (!$wpdb->get_var('SELECT id FROM ' . IH_DB::t('planets') . " WHERE planet_class = 'C'")) $out[] = ['error', 'Aurelia Prime, the Crown building, is missing.'];
         $orphans = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('players') . ' p LEFT JOIN ' . IH_DB::t('sectors') . ' s ON s.id = p.sector_id WHERE s.id IS NULL');

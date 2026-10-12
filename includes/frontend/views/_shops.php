@@ -27,7 +27,7 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
 <div class="ih-panel">
     <h3>Where to get storage, security forces, honeypots and Shell Companies</h3>
     <?php if (!$ih_shops) : ?>
-        <p class="ih-dim">You have not charted a shop yet. The Computer Store is in Aurelia, subnet 001.</p>
+        <p class="ih-dim">You have not charted a shop yet. The Imperial Store is in Aurelia, subnet 001.</p>
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">

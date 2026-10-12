@@ -35,6 +35,8 @@ class IH_Installer {
         dbDelta($sql);
         // DataHouses (classes 4-7) never buy, so any Crypto Vaults they deal in are available, not wanted.
         $wpdb->query('UPDATE ' . IH_DB::t('ports') . " SET spec_mode = 'S' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> ''");
+        // The shop in Aurelia was renamed from the Computer Store to the Imperial Store.
+        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET port_name = 'The Imperial Store' WHERE port_class = %d AND port_name = 'The Computer Store'", IH_Ports::ARMORY));
         // Security forces may no longer guard subnets: any a hacker left in one before v5 go back to
         // their Room. Groups deployed since then are honeypots and stay put.
         if ($from > 0 && $from < 5) foreach ((array) $wpdb->get_results('SELECT owner_player_id, SUM(fighter_count) n FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0 GROUP BY owner_player_id') as $row) {

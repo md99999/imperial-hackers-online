@@ -292,7 +292,7 @@ class IH_Planets {
             $port = IH_Ports::in_sector($p->sector_id);
             $at_armory = $port && (int) $port->port_class === IH_Ports::ARMORY && (int) $p->docked_port_id === (int) $port->id;
             if (!$at_armory) {
-                throw new IH_Game_Exception('Scammers are recruited inside Aurelia Prime, or at the Computer Store while connected.');
+                throw new IH_Game_Exception('Scammers are recruited inside Aurelia Prime, or at the Imperial Store while connected.');
             }
         }
         $qty = (int) $qty;

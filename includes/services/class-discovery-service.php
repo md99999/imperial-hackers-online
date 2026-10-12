@@ -140,7 +140,7 @@ class IH_Discovery {
         global $wpdb;
         $port = IH_Ports::require_docked($p);
         if (!in_array((int) $port->port_class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) {
-            throw new IH_Game_Exception('Network charts are sold only at the Computer Store and the Imperial Network Building.');
+            throw new IH_Game_Exception('Network charts are sold only at the Imperial Store and the Imperial Network Building.');
         }
         $sectors = array_map('intval', $wpdb->get_col($wpdb->prepare(
             'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE nebula = %s AND is_core = 0', $nebula

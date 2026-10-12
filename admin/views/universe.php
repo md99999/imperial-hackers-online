@@ -36,7 +36,7 @@ $validate = !empty($_GET['validate']);
 
 <div class="ih-box">
     <h2>Found the network of Cryptara Prime</h2>
-    <p>Creates a new random network: subnets linked by 1-6 routes, the Computer Store and the Crown building Aurelia Prime in subnet 001,
+    <p>Creates a new random network: subnets linked by 1-6 routes, the Imperial Store and the Crown building Aurelia Prime in subnet 001,
         the Imperial Core around it, DataHouses and Syndicates (system classes 1-8) with a random mix of data, the Imperial Network
         Building, unclaimed buildings and Colonial Defenders defence groups.</p>
     <div class="ih-danger">

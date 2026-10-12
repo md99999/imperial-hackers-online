@@ -14,7 +14,7 @@ $base = admin_url('admin.php?page=ih_ports');
     <label>Class
         <select name="class">
             <option value="">All</option>
-            <?php foreach ([0 => 'Computer Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SS- DataHouse', 5 => 'S-S DataHouse', 6 => '-SS DataHouse', 7 => 'SSS DataHouse', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
+            <?php foreach ([0 => 'Imperial Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SS- DataHouse', 5 => 'S-S DataHouse', 6 => '-SS DataHouse', 7 => 'SSS DataHouse', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
                 <option value="<?php echo $c; ?>" <?php selected($class, $c); ?>><?php echo $c . ' - ' . esc_html($label); ?></option>
             <?php endforeach; ?>
         </select>

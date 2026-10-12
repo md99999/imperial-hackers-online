@@ -84,7 +84,7 @@ list($usable) = IH_Player::defense($p);
         A system's three letters are what it does with Data Classes 1, 2 and 3, in that order,
         <span class="ih-buy">B</span> where it buys and <span class="ih-sell">S</span> where it sells;
         <span class="ih-spec-chip ih-sell">+R</span> marks a system that also deals in Crypto Vaults.
-        Network charts from the Computer Store and the Imperial Network Building chart whole zones beyond scanner range.</p>
+        Network charts from the Imperial Store and the Imperial Network Building chart whole zones beyond scanner range.</p>
 </div>
 
 <div class="ih-grid">

@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * A trading system's class (1-8) is written as three letters giving its stance on Data
  * Classes 1, 2 and 3 in that order: B = the system buys (you Sell to it), S = it sells (you
  * Spend credits to hack the data out of it). A system that mostly sells is a DataHouse; one
- * that mostly buys is a Syndicate. Class 0 is the Computer Store in Aurelia; class 9 is the
+ * that mostly buys is a Syndicate. Class 0 is the Imperial Store in Aurelia; class 9 is the
  * Imperial Network Building.
  *
  * For a data class the system SELLS, *_qty is stock on hand.
@@ -68,7 +68,7 @@ class IH_Ports {
     /** 'DataHouse' for a system that mostly sells data, 'Syndicate' for one that mostly buys it. */
     public static function kind($port) {
         $class = (int) (is_object($port) ? $port->port_class : $port);
-        if ($class === self::ARMORY) return 'Computer Store';
+        if ($class === self::ARMORY) return 'Imperial Store';
         if ($class === self::SHIPYARD) return 'Imperial Network Building';
         if (!isset(self::CLASSES[$class])) return 'System';
         return substr_count(self::CLASSES[$class], 'S') >= 2 ? 'DataHouse' : 'Syndicate';

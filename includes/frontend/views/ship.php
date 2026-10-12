@@ -60,7 +60,7 @@ list($forces, $pots) = IH_Player::defense($p);
             <tr><th>Total</th><th><?php echo IH_Player::holds_used($p); ?> / <?php echo (int) $p->cargo_holds; ?></th><td></td></tr>
             </tbody>
         </table>
-        <p class="ih-small ih-dim">Buy more storage at the Computer Store or the Imperial Network Building. New computers are sold at the Imperial Network Building.</p>
+        <p class="ih-small ih-dim">Buy more storage at the Imperial Store or the Imperial Network Building. New computers are sold at the Imperial Network Building.</p>
     </div>
 
     <div class="ih-panel">

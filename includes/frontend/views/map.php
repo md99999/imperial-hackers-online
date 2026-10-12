@@ -116,7 +116,7 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
         <li><span class="ih-key ih-n-current"></span> You</li>
         <li><span class="ih-key ih-n-fed"></span> Imperial Core</li>
         <li><span class="ih-key ih-n-port"></span> System</li>
-        <li><span class="ih-key ih-n-special"></span> Computer Store / Network Building</li>
+        <li><span class="ih-key ih-n-special"></span> Imperial Store / Network Building</li>
         <li><span class="ih-key ih-ring-mine"></span> Your building</li>
         <li><span class="ih-key ih-ring-other"></span> Other building</li>
         <li><span class="ih-key ih-n-charted"></span> Charted, not visited</li>

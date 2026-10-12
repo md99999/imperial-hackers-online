@@ -437,7 +437,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   you pay only the cost effort and then sell it to a Syndicate.
 - **Haggling.** Only Syndicates haggle. Offer a better price than the system lists. The sysop may accept (bonus
   experience), counter-offer, or refuse to haggle with you for an hour if you push too hard.
-- **Aurelia and the shops.** The **Computer Store** in Aurelia (subnet 001) sells storage, security
+- **Aurelia and the shops.** The **Imperial Store** in Aurelia (subnet 001) sells storage, security
   forces, honeypots and network charts, and recruits scammers (so does **Aurelia Prime**, the Crown
   building in the same subnet, if you enter it). The **Imperial Network Building** also sells seven
   computer system types, from the Scrapdeck 386 to the Quantum Throne, and Shell Companies; Imperial
@@ -580,7 +580,7 @@ uses the hacker names.
 | sector, `sector_id` | subnet (shown as three digits, 001) |
 | warp | route |
 | port, `port_class` 1-8 | system: DataHouse or Syndicate |
-| port class 0 / 9 (`ARMORY` / `SHIPYARD`) | Computer Store / Imperial Network Building |
+| port class 0 / 9 (`ARMORY` / `SHIPYARD`) | Imperial Store / Imperial Network Building |
 | dock / undock | connect / disconnect |
 | ship, `ship_type`, `IH_Ships` | computer system type |
 | `cargo_holds` | storage |

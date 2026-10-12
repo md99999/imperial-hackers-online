@@ -20,7 +20,7 @@ $kind = IH_Ports::kind($port);
 <div class="ih-panel">
     <h2><?php echo IH_Ports::is_trading_port($port) ? 'System ' : ''; ?><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></h2>
     <?php if ($class === IH_Ports::ARMORY) : ?>
-        <p>The Computer Store: storage, security forces, honeypots and network charts, and a back room where scammers sign on.</p>
+        <p>The Imperial Store: storage, security forces, honeypots and network charts, and a back room where scammers sign on.</p>
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
         <p>The Imperial Network Building: computer system types, hardware, network charts and Shell Companies.</p>
     <?php elseif ($kind === 'DataHouse') : ?>
