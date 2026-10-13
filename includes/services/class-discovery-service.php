@@ -54,11 +54,11 @@ class IH_Discovery {
         $qty = min(mt_rand(5, 25), IH_Player::holds_free($p));
         if ($qty <= 0) {
             $credits = self::credit_find($p, 50, 150);
-            return sprintf('You stumble on %s. Your storage is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
+            return sprintf('Your scan turns up %s. Your storage is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
         }
         IH_Player::add($p, [$commodity => $qty]);
         self::report($p, sprintf('copied %d datacrons of %s out of %s.', $qty, IH_Game::label($commodity), $dump));
-        return sprintf('You stumble on %s and copy %d datacrons of %s.', $dump, $qty, IH_Game::label($commodity));
+        return sprintf('Your scan turns up %s and you copy %d datacrons of %s.', $dump, $qty, IH_Game::label($commodity));
     }
 
     private static function find_cache($p) {
@@ -90,8 +90,8 @@ class IH_Discovery {
             'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
         ]);
-        self::report($p, 'walked into a Colonial Defenders honeypot and woke the Sentinel Corps.');
-        return 'A juicy-looking server with "passwords.xlsx" on the desktop... it is a honeypot! The Sentinel Corps lock onto you.';
+        self::report($p, 'connected to a Colonial Defenders honeypot, and the connection set off an alert in the Sentinel Corps SIEM.');
+        return 'A juicy-looking server with "passwords.xlsx" on the desktop... it is a honeypot! Your connection sets off an alert in the Sentinel Corps SIEM, and they lock onto you.';
     }
 
     /** An intrusion detection system catches the copy in progress: some of the data is wiped. */
