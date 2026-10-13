@@ -142,6 +142,8 @@ list($usable) = IH_Player::defense($p);
                 <span class="ih-dim">(<?php echo esc_html(IH_Game::rank_title($s->experience)); ?>)</span>
                 <span class="ih-dim">on <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
                 <span class="ih-small">defended by <?php echo IH_Game::fmt($their_pots); ?> honeypots</span>
+                <?php if (!$fed) : ?><br><span class="ih-small">Your attack: <?php echo IH_UI::rating_badge(IH_Combat::matchup_rating($p, $s),
+                    sprintf('Your full attack strength %s against %s honeypots', IH_Game::fmt(IH_Combat::offence_strength($p)), IH_Game::fmt($their_pots)), 3); ?></span><?php endif; ?>
             </div>
             <div>
                 <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $s->id])); ?>">Message</a>

@@ -53,4 +53,37 @@ $ih_s = IH_Settings::all();
         <li><strong>Hacker against hacker.</strong> Outside the Imperial Core you can attack a rival's computer in the same subnet, or a rival's building. Take down a computer and you loot <?php echo (int) $ih_s['loot_percent']; ?>% of the credits they carry and of the data in their storage (as much as your storage holds); their vaults are out of reach. Break a building's security forces and you can claim it, with its vault, scammers, data and Security Stack. A building another hacker owns can't be taken in one sitting, though: the first attack starts a <em>siege</em>, and it can only be claimed <?php echo (int) $ih_s['siege_hours']; ?> hours later and never on the same day, so the owner has time to see the warning and reinforce it.</li>
         <li><strong>Danger.</strong> The Imperial Core (subnets 001-<?php echo esc_html(IH_Game::subnet($ih_s['core_sectors'])); ?>) is safe. Beyond it, the Colonial Defenders, raids and rival hackers will attack you. If your computer is destroyed or seized you return to Aurelia on a fresh Scrapdeck 386 and cannot hack until tomorrow. You lose the computer, the data in storage and everything in your Room; your credits, rank, buildings and vaults are safe.</li>
     </ul>
+    <?php
+    $ih_hops = [2, 5, 10, 15, 20, 30];
+    $ih_attacks = [1000 => 'a modest attack', 2500 => 'a full Scrapdeck 386', 14000 => 'a full Blackice Sentinel', 30000 => 'a full Quantum Throne'];
+    ?>
+    <h3>Defence guide</h3>
+    <p><strong>Honeypots for your computer.</strong> In a subnet your honeypots are all that protects your computer. Raids grow stronger the further you are from Aurelia. The table shows the honeypots that outlast the strongest raid at each distance if it finds you, and what to carry to cover several encounters on one trip. When you plan a route on the Computer page, it works this out for that route, counting the raids, the Colonial Defenders and the turrets along it, and shows it next to the Risk reading.</p>
+    <div class="ih-table-wrap">
+    <table class="ih-table">
+        <thead><tr><th>Hops from Aurelia</th><th>Strongest raid</th><th>Survive one raid</th><th>Carry</th></tr></thead>
+        <tbody>
+        <?php foreach ($ih_hops as $ih_h) : $ih_one = IH_Combat::honeypots_for_raid($ih_h); ?>
+            <tr><td><?php echo (int) $ih_h; ?></td><td><?php echo IH_Game::fmt(IH_Combat::raid_max($ih_h)); ?> agents</td>
+                <td><?php echo IH_Game::fmt($ih_one); ?></td><td><?php echo IH_Game::fmt((int) (ceil($ih_one * 1.5 / 10) * 10)); ?></td></tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+    <p class="ih-small">Colonial Defenders groups in offensive mode attack as you route in: you need more honeypots than the group's size, a little more for the stronger divisions (Cobalt Wardens hit 1.2 times their number). A counter-hack turret hits for 100 at Security Stack level 3, rising by 100 a level to 400 at level 6. A rival hacker's attack is their security forces times their computer's attack rating, so a full Quantum Throne can hit for <?php echo IH_Game::fmt(30000); ?>: deep in rival territory, no computer carries enough, so keep moving.</p>
+
+    <p><strong>Security forces for your buildings.</strong> An attacker's strength is the security forces they commit times their computer's attack rating. Each honeypot in the building soaks up one point of it, and each security force counts for more with every Security Stack level. The table shows the security forces a building needs, with no honeypots, to hold off an attack at the attacker's luckiest. Every honeypot you add takes about one security force off the figure. Your building's page shows how big an attack it holds off right now.</p>
+    <div class="ih-table-wrap">
+    <table class="ih-table">
+        <thead><tr><th>Security Stack</th><?php foreach ($ih_attacks as $ih_a => $ih_label) : ?><th><?php echo IH_Game::fmt($ih_a); ?> <span class="ih-dim ih-small">(<?php echo esc_html($ih_label); ?>)</span></th><?php endforeach; ?></tr></thead>
+        <tbody>
+        <?php for ($ih_l = 0; $ih_l <= 6; $ih_l++) : ?>
+            <tr><td><?php echo $ih_l ? 'Level ' . $ih_l . ' ' . esc_html(IH_Planets::BASTION[$ih_l]['name']) : 'None'; ?></td>
+            <?php foreach (array_keys($ih_attacks) as $ih_a) : ?><td><?php echo IH_Game::fmt(IH_Combat::forces_to_hold($ih_a, $ih_l)); ?></td><?php endforeach; ?></tr>
+        <?php endfor; ?>
+        </tbody>
+    </table>
+    </div>
+    <p><strong>Ratings.</strong> Your Computer System page rates your computer's <em>defence</em> from Exposed through Light, Solid and Hardened to Fortified (how far from Aurelia its honeypots outlast the strongest raid: Light up to 5 hops, Solid up to 15, Hardened up to 30), and its <em>offence</em> from Weak through Moderate, Strong and Heavy to Overwhelming (attack strength up to 500, 2,500, 14,000 and 30,000). The route planner shows the defence a route calls for. In a subnet, each rival computer shows how your attack matches up against its honeypots: Outmatched, Even, Favoured or Overwhelming. Buildings are rated Exposed to Fortified by the attacks in the table above that they hold off. Hover over a rating to see the number behind it.</p>
+    <p class="ih-small">A building with no security forces can be claimed without a fight once a siege has run its course, so never leave one empty. Your scammers recruit security forces and set up honeypots every day, and a siege gives you <?php echo (int) $ih_s['siege_hours']; ?> hours to bring more.</p>
 </details>

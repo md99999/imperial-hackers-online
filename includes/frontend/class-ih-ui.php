@@ -205,6 +205,18 @@ class IH_UI {
             . $pips . ' <span class="ih-small">' . esc_html($risk['label']) . '</span></span>';
     }
 
+    /**
+     * A rating badge in the route risk's style, the other way round: more pips is better. $max is
+     * the top level (4, or 3 for a matchup); $title is the tooltip carrying the figure behind it.
+     */
+    public static function rating_badge($rating, $title, $max = 4) {
+        $level = max(0, min($max, (int) $rating['level']));
+        $class = $level >= $max - 1 ? 'ih-good' : ($level >= 2 || ($max === 3 && $level === 1) ? 'ih-special' : 'ih-bad');
+        $pips = str_repeat('&#9679;', $level) . str_repeat('&#9675;', $max - $level);
+        return '<span class="ih-risk ' . $class . '" title="' . esc_attr($title) . '">'
+            . $pips . ' <span class="ih-small">' . esc_html($rating['label']) . '</span></span>';
+    }
+
     public static function status_bar($p) {
         $ship = IH_Player::ship($p);
         $items = [

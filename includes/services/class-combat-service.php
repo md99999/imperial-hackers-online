@@ -147,7 +147,7 @@ class IH_Combat {
         return (int) $fleet->owner_player_id ? IH_Player::name($fleet->owner_player_id) : IH_Factions::name($fleet->faction);
     }
 
-    private static function fleet_odds($fleet) {
+    public static function fleet_odds($fleet) {
         if ((int) $fleet->owner_player_id) return 1.0;
         $f = IH_Factions::get($fleet->faction);
         return $f ? $f['odds'] : 1.0;
@@ -365,6 +365,130 @@ class IH_Combat {
                 $p->alias_name, $where));
         }
         return $msgs;
+    }
+
+    /**
+     * Defence guidance. Every figure comes from the formulas the fights themselves use: luck can
+     * add 15% to an attack, so "enough" means beating the attack at its luckiest.
+     */
+    const LUCK = 1.15;
+
+    /** The strongest Federal Security Forces raid at this many hops from Aurelia. */
+    public static function raid_max($hops) {
+        $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
+        return max(5, (int) round((20 + 5 * max(1, (int) $hops)) * $scale));
+    }
+
+    /** Honeypots that outlast the strongest raid at this distance, if it finds you. */
+    public static function honeypots_for_raid($hops) {
+        return (int) ceil(self::raid_max($hops) * self::LUCK) + 1;
+    }
+
+    /**
+     * Honeypots to carry for a route, building on the route risk reading. It covers the worst single
+     * thing the route can throw at the computer (the strongest raid at its furthest point, the
+     * largest hostile offensive defence group on it, or the hardest-hitting counter-hack turret),
+     * plus half again for the honeypots burned slipping past raids and encounters on the way.
+     * Like the risk reading it never says what the danger is or where.
+     *
+     * @return int 0 for a route that stays in the Imperial Core
+     */
+    public static function honeypots_for_route($p, array $path) {
+        $ahead = array_map('intval', array_slice($path, 1));
+        $ahead = array_values(array_filter($ahead, function ($s) { return !IH_Game::is_core($s); }));
+        if (!$ahead) return 0;
+        $dist = IH_Pathfinder::distances(null, 1);
+        $worst = 0;
+        foreach ($ahead as $sector) {
+            $worst = max($worst, self::raid_max(isset($dist[$sector]) ? (int) $dist[$sector] : 10));
+            foreach (self::fleets_in_sector($sector) as $fleet) {
+                if ($fleet->fleet_mode !== 'offensive' || self::fleet_is_friendly($p, $fleet)) continue;
+                $worst = max($worst, (int) ceil($fleet->fighter_count * self::fleet_odds($fleet)));
+            }
+            foreach (IH_Planets::in_sector($sector) as $planet) {
+                if ((int) $planet->bastion_level >= 3 && IH_Planets::is_hostile($p, $planet)) {
+                    $worst = max($worst, (int) ((100 * ((int) $planet->bastion_level - 2)) / self::LUCK));
+                }
+            }
+        }
+        $need = (int) ceil($worst * self::LUCK) + 1;
+        return (int) (ceil($need * 1.5 / 10) * 10);
+    }
+
+    /**
+     * The largest attack a building is sure to hold off: attack strength (security forces times the
+     * attacking computer's attack rating) it beats even at the attacker's luckiest and its own
+     * unluckiest. Honeypots soak strength one for one; security forces count with the Security
+     * Stack's odds.
+     */
+    public static function building_holds($planet) {
+        $guard = (int) $planet->shield_points + (int) $planet->fighters * IH_Planets::defense_odds($planet) * 0.85;
+        return max(0, (int) floor($guard / self::LUCK));
+    }
+
+    /** Security forces a building needs, on top of its honeypots, to hold off an attack of this strength. */
+    public static function forces_to_hold($strength, $level, $honeypots = 0) {
+        $left = $strength * self::LUCK - $honeypots;
+        if ($left <= 0) return 0;
+        return (int) ceil($left / ((1 + 0.25 * (int) $level) * 0.85));
+    }
+
+    /**
+     * Ratings: the defence guidance as a word rather than a number, levels 0-4 like the route risk.
+     * Each returns ['level', 'label', 'value'], value being the figure the rating is read from.
+     */
+    const DEFENCE_LABELS = [0 => 'Exposed', 1 => 'Light', 2 => 'Solid', 3 => 'Hardened', 4 => 'Fortified'];
+    const OFFENCE_LABELS = [0 => 'Weak', 1 => 'Moderate', 2 => 'Strong', 3 => 'Heavy', 4 => 'Overwhelming'];
+    const MATCHUP_LABELS = [0 => 'Outmatched', 1 => 'Even', 2 => 'Favoured', 3 => 'Overwhelming'];
+
+    /** A computer's defence, read from how far from Aurelia its honeypots outlast the strongest raid. */
+    public static function defence_rating($honeypots) {
+        $honeypots = (int) $honeypots;
+        $level = 0;
+        foreach ([1 => 1, 2 => 6, 3 => 16, 4 => 31] as $l => $hops) {
+            if ($honeypots >= self::honeypots_for_raid($hops)) $level = $l;
+        }
+        return ['level' => $level, 'label' => self::DEFENCE_LABELS[$level], 'value' => $honeypots];
+    }
+
+    /** The strongest attack a hacker can make: security forces the computer directs times its attack rating. */
+    public static function offence_strength($p) {
+        list($forces) = IH_Player::defense($p);
+        return (int) floor($forces * IH_Player::ship($p)['off']);
+    }
+
+    public static function offence_rating($p) {
+        $strength = self::offence_strength($p);
+        $level = 0;
+        foreach ([1 => 500, 2 => 2501, 3 => 14001, 4 => 30001] as $l => $min) {
+            if ($strength >= $min) $level = $l;
+        }
+        return ['level' => $level, 'label' => self::OFFENCE_LABELS[$level], 'value' => $strength];
+    }
+
+    /**
+     * Your offence against a rival computer's honeypots. Outmatched: even your luckiest full attack
+     * cannot get through. Even: it comes down to luck. Favoured: your unluckiest full attack gets
+     * through. Overwhelming: with twice that to spare.
+     */
+    public static function matchup_rating($p, $target) {
+        $strength = self::offence_strength($p);
+        $pots = IH_Player::honeypots($target);
+        if ($strength * self::LUCK <= $pots) $level = 0;
+        elseif ($strength * 0.85 <= $pots) $level = 1;
+        elseif ($strength * 0.85 <= 2 * $pots) $level = 2;
+        else $level = 3;
+        return ['level' => $level, 'label' => self::MATCHUP_LABELS[$level], 'value' => $strength];
+    }
+
+    /** A building's defence, read from the attacks in the guide that it holds off. */
+    public static function building_rating($planet) {
+        $holds = self::building_holds($planet);
+        $level = 0;
+        foreach ([1 => 1000, 2 => 2500, 3 => 14000, 4 => 30000] as $l => $attack) {
+            if ($holds >= $attack) $level = $l;
+        }
+        return ['level' => $level, 'label' => self::DEFENCE_LABELS[$level], 'value' => $holds];
     }
 
     /** The Colonial Defenders' defensive tools: what spots a hacker on a connection or a route hop. */

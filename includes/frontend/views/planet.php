@@ -127,6 +127,11 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             <tr><th>Owner</th><td><?php echo esc_html(IH_Planets::owner_label($planet)); ?></td></tr>
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($planet->colonists); ?> / <?php echo IH_Game::fmt($def['max_colonists']); ?></td></tr>
             <tr><th>Defences</th><td><?php echo IH_Game::fmt($planet->fighters); ?> security forces, <?php echo IH_Game::fmt($planet->shield_points); ?> honeypots</td></tr>
+            <?php if ($friendly) : $holds = IH_Combat::building_holds($planet); ?>
+                <tr><th>Defence rating</th><td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($planet), sprintf('Holds off an attack of up to %s', IH_Game::fmt($holds))); ?></td></tr>
+                <tr><th>Holds off</th><td>an attack of up to <strong><?php echo IH_Game::fmt($holds); ?></strong> strength
+                    <span class="ih-dim ih-small">(a Scrapdeck 386 attacks at full strength, a Quantum Throne at 1.5 times its security forces; a full Quantum Throne attack is <?php echo IH_Game::fmt(30000); ?>)</span></td></tr>
+            <?php endif; ?>
             <tr><th>Security Stack</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
             <?php if ($friendly) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
             <tr><th>Data stored here</th><td><?php printf('%s Private Data, %s Consortium Secrets, %s Imperial Data (datacrons)',

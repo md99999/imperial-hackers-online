@@ -40,6 +40,17 @@ usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; })
             <p>Route: <?php echo $hops; ?> hop<?php echo $hops > 1 ? 's' : ''; ?>, <?php echo $hops * $move_cost; ?> turn(s).
                 You have <?php echo (int) $p->turns_remaining; ?>.
                 Risk: <?php echo IH_UI::risk_badge(IH_Pathfinder::route_risk($p, $path)); ?></p>
+            <?php $pots_needed = IH_Combat::honeypots_for_route($p, $path);
+            if ($pots_needed > 0) :
+                $pots_have = IH_Player::honeypots($p);
+                $pots_max = (int) IH_Player::ship($p)['max_shields']; ?>
+                <p class="ih-small">Defence: <?php echo IH_UI::rating_badge(IH_Combat::defence_rating($pots_have), sprintf('%s honeypots on board', IH_Game::fmt($pots_have))); ?>,
+                    this route calls for <?php echo IH_UI::rating_badge(IH_Combat::defence_rating($pots_needed), sprintf('%s honeypots', IH_Game::fmt($pots_needed))); ?>.
+                    Honeypots recommended: <strong><?php echo IH_Game::fmt($pots_needed); ?></strong>.
+                    <span class="<?php echo $pots_have >= $pots_needed ? 'ih-good' : 'ih-bad'; ?>">Your computer carries <?php echo IH_Game::fmt($pots_have); ?>.</span>
+                    <?php if ($pots_needed > $pots_max) : ?><span class="ih-bad">That is more than a <?php echo esc_html(IH_Player::ship($p)['name']); ?> can carry (<?php echo IH_Game::fmt($pots_max); ?>).</span><?php endif; ?>
+                </p>
+            <?php endif; ?>
             <ol class="ih-path">
                 <?php foreach ($path as $sid) :
                     $port = isset($explored[$sid]) ? IH_Ports::in_sector($sid) : null; ?>
