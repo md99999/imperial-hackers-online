@@ -167,7 +167,9 @@ class IH_Planets {
         $previous = (int) $planet->owner_player_id;
         $wpdb->update(IH_DB::t('planets'), ['siege_started_at' => null], ['id' => $planet->id]);
         self::set_owner($planet, $p);
-        IH_Player::add($p, ['experience' => 5]);
+        // Taking a rival's building pays a capture bonus that grows with its Security Stack.
+        $bonus = $previous ? self::capture_bonus($planet) : 0;
+        IH_Player::add($p, ['experience' => 5 + $bonus]);
         if (!$previous) {
             IH_Log::news('planet', sprintf('%s claimed the %s %s in subnet %s.',
                 $p->alias_name, self::class_name($planet->planet_class), $planet->planet_name, IH_Game::subnet($planet->sector_id)));
@@ -176,7 +178,13 @@ class IH_Planets {
             IH_Messages::system($previous, 'Building lost', sprintf('%s has taken over your building %s in subnet %s.', $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
             IH_Log::news('planet', sprintf('%s took over the building %s in subnet %s.', $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id)));
         }
-        return sprintf('You have claimed %s!', $planet->planet_name);
+        return sprintf('You have claimed %s! (+%d experience%s)', $planet->planet_name, 5 + $bonus,
+            $bonus ? sprintf(', including a %d capture bonus for a Security Stack level %d building', $bonus, (int) $planet->bastion_level) : '');
+    }
+
+    /** Experience for taking a building from another hacker: 25, plus 25 for each Security Stack level. */
+    public static function capture_bonus($planet) {
+        return 25 + 25 * (int) $planet->bastion_level;
     }
 
     public static function set_owner($planet, $p) {
