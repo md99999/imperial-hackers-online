@@ -117,6 +117,12 @@ class IH_Actions {
                 return [[IH_Planets::transfer($p, sanitize_key(self::field('what')), sanitize_key(self::field('dir')), self::int('qty'))], null];
             case 'build_bastion':
                 return [[IH_Planets::build_bastion($p)], null];
+            case 'remote_withdraw':
+                return [[IH_Planets::remote_withdraw($p, self::int('planet_id'), self::int('amount'))], null];
+            case 'remote_withdraw_all':
+                return [[IH_Planets::remote_withdraw_all($p)], null];
+            case 'set_fence':
+                return [[IH_Planets::set_fence($p, self::int('on') === 1)], null];
             case 'vault':
                 return [[IH_Planets::vault($p, sanitize_key(self::field('dir')), self::int('amount'))], null];
             case 'rename_planet':

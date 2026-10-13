@@ -222,12 +222,13 @@ class IH_Maintenance {
             'UPDATE ' . IH_DB::t('players') . ' SET turns_remaining = %d, last_turn_reset = %s WHERE last_turn_reset IS NULL OR last_turn_reset <> %s',
             (int) IH_Settings::get('turns_per_day'), $today, $today
         ));
+        IH_Planets::daily_report();
         IH_Planets::grow();
         $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('news') . ' WHERE created_at < %s', $cutoff));
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
         update_option('ih_last_daily', current_time('mysql'), false);
-        return 'Daily maintenance: turns reset, scammer crews grew, old news and mail purged.';
+        return 'Daily maintenance: turns reset, building earnings reported, scammer crews grew, old news and mail purged.';
     }
 }

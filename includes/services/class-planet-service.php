@@ -358,19 +358,102 @@ class IH_Planets {
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');
-        $planets = $wpdb->get_results("SELECT id, planet_class, colonists, bastion_level FROM $t WHERE colonists > 0 AND planet_class <> 'C'");
+        $planets = $wpdb->get_results("SELECT id, planet_class, colonists, bastion_level, owner_player_id, fence_data FROM $t WHERE colonists > 0 AND planet_class <> 'C'");
         foreach ($planets as $pl) {
             $rates = self::output_rates($pl);
             $gain = [];
             foreach ($rates as $k => $rate) $gain[$k] = self::random_round($pl->colonists / 1000 * $rate / 24);
             if (array_sum($gain) === 0) continue;
+            // The data fence: an owned building sells its new data on the spot, into the vault.
+            $fenced = 0;
+            if ((int) $pl->owner_player_id && (int) $pl->fence_data) {
+                foreach (['ore', 'organics', 'equipment'] as $k) {
+                    $fenced += $gain[$k] * self::fence_price($k);
+                    $gain[$k] = 0;
+                }
+                $fenced = self::random_round($fenced);
+            }
             $wpdb->query($wpdb->prepare(
                 "UPDATE $t SET bastion_vault = bastion_vault + %d, ore = ore + %d, organics = organics + %d,
-                    equipment = equipment + %d, fighters = fighters + %d, shield_points = shield_points + %d WHERE id = %d",
-                $gain['credits'], $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'], $pl->id
+                    equipment = equipment + %d, fighters = fighters + %d, shield_points = shield_points + %d,
+                    earned_today = earned_today + %d, fenced_today = fenced_today + %d WHERE id = %d",
+                $gain['credits'] + $fenced, $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'],
+                $gain['credits'] + $fenced, $fenced, $pl->id
             ));
         }
         return count($planets);
+    }
+
+    /** What the data fence pays for one datacron of a data class: its base market price less the fence's cut. */
+    public static function fence_price($commodity) {
+        $pct = max(0, min(100, (int) IH_Settings::get('fence_percent'))) / 100;
+        return IH_Game::COMMODITIES[$commodity]['base'] * $pct;
+    }
+
+    public static function set_fence($p, $on) {
+        global $wpdb;
+        $planet = self::require_friendly($p);
+        $wpdb->update(IH_DB::t('planets'), ['fence_data' => $on ? 1 : 0], ['id' => $planet->id]);
+        return $on
+            ? sprintf('The data fence is on: %s now sells the data its scammers turn up, straight into the vault.', $planet->planet_name)
+            : sprintf('The data fence is off: %s keeps its data for you to download and sell yourself.', $planet->planet_name);
+    }
+
+    /**
+     * Withdraws from one of your vaults without travelling to it: allowed while connected to the
+     * Imperial Store or inside Aurelia Prime, where the Imperium's bank keeps a line to every vault.
+     */
+    public static function at_imperial_bank($p) {
+        if ((int) $p->landed_planet_id) {
+            $planet = self::get($p->landed_planet_id);
+            return $planet && $planet->planet_class === self::CROWN_WORLD && (int) $planet->sector_id === (int) $p->sector_id;
+        }
+        $port = IH_Ports::in_sector($p->sector_id);
+        return $port && (int) $port->port_class === IH_Ports::ARMORY && (int) $p->docked_port_id === (int) $port->id;
+    }
+
+    public static function remote_withdraw($p, $planet_id, $amount) {
+        global $wpdb;
+        if (!self::at_imperial_bank($p)) throw new IH_Game_Exception('Remote withdrawals are made while connected to the Imperial Store or inside Aurelia Prime.');
+        $planet = self::get($planet_id);
+        if (!$planet || !self::is_friendly($p, $planet)) throw new IH_Game_Exception('That building does not belong to you.');
+        $amount = min((int) $amount, (int) $planet->bastion_vault);
+        if ($amount <= 0) throw new IH_Game_Exception('That vault is empty.');
+        $ok = $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d', $amount, $planet->id, $amount));
+        if (!$ok) throw new IH_Game_Exception('The vault does not hold that much.');
+        IH_Player::add($p, ['credits' => $amount]);
+        return sprintf('Withdrew %s credits from the vault at %s.', IH_Game::fmt($amount), $planet->planet_name);
+    }
+
+    public static function remote_withdraw_all($p) {
+        if (!self::at_imperial_bank($p)) throw new IH_Game_Exception('Remote withdrawals are made while connected to the Imperial Store or inside Aurelia Prime.');
+        $total = 0;
+        foreach (self::owned_by($p->id) as $planet) {
+            if ((int) $planet->bastion_vault <= 0) continue;
+            self::remote_withdraw($p, $planet->id, $planet->bastion_vault);
+            $total += (int) $planet->bastion_vault;
+        }
+        if (!$total) throw new IH_Game_Exception('Your vaults are empty.');
+        return sprintf('Withdrew %s credits from all your vaults.', IH_Game::fmt($total));
+    }
+
+    /**
+     * Daily: each owner hears what their buildings earned that day, then the day's tallies roll over
+     * into yesterday's for the Buildings page and the dashboard.
+     */
+    public static function daily_report() {
+        global $wpdb;
+        $t = IH_DB::t('planets');
+        $rows = $wpdb->get_results("SELECT owner_player_id, SUM(earned_today) earned, SUM(fenced_today) fenced, COUNT(*) n
+            FROM $t WHERE owner_player_id > 0 GROUP BY owner_player_id HAVING SUM(earned_today) > 0");
+        foreach ($rows as $r) {
+            IH_Messages::system((int) $r->owner_player_id, 'Daily building earnings', sprintf(
+                'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it at the building, or from anywhere while connected to the Imperial Store or inside Aurelia Prime.',
+                (int) $r->n === 1 ? 'building' : (int) $r->n . ' buildings', IH_Game::fmt($r->earned),
+                IH_Game::fmt((int) $r->earned - (int) $r->fenced), IH_Game::fmt($r->fenced)));
+        }
+        $wpdb->query("UPDATE $t SET earned_yesterday = earned_today, fenced_yesterday = fenced_today, earned_today = 0, fenced_today = 0");
+        return count($rows);
     }
 
     /** Daily: crews grow 5% up to the building's capacity, as word gets around. */

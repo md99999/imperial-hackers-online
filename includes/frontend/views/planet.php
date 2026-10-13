@@ -45,7 +45,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             $move_cost = (int) IH_Settings::get('move_turn_cost'); ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
+                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Earned yesterday</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($mine as $pl) :
                     $here = (int) $pl->sector_id === (int) $p->sector_id;
@@ -68,6 +68,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
                         <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
                         <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
+                        <td><?php echo IH_Game::fmt($pl->earned_yesterday); ?></td>
                         <td><?php echo IH_Game::fmt($pl->bastion_vault); ?></td>
                         <td><?php echo (int) $pl->bastion_level; ?></td>
                         <td><?php if ($here) {
@@ -84,6 +85,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 </tbody>
             </table>
             </div>
+            <p><strong>Your buildings earned <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->earned_yesterday; }, $mine))); ?> credits yesterday</strong>
+                and hold <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->bastion_vault; }, $mine))); ?> in their vaults.
+                <span class="ih-small ih-dim">Withdraw from any of them while connected to the Imperial Store or inside Aurelia Prime.</span></p>
             <p class="ih-small ih-dim">Turns counts the hops there; entering is free, as are Assign and Remove once you
                 are inside. <strong>Route &amp; Enter</strong> routes you there and takes you inside with one click, and so
                 does the subnet number. Auto-Route stops early on hostile contact, a raid, or when the turns run out.<br>
@@ -106,7 +110,8 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         echo $ih_l === 1 ? ' Opens the vault for your own credits.' : ($ih_l === 3 ? ' Adds a counter-hack turret that hits rival computers routing into the subnet for 100, plus 100 for each level above.' : ''); ?></li>
                 <?php endforeach; ?>
                 </ul></li>
-            <li><strong>The vault.</strong> Credits in a vault are safe from raids, detection fines and losing your computer. They are only as safe as the building, though: a rival who takes it over gets the vault too.</li>
+            <li><strong>The data fence.</strong> Data piling up in a building is only worth something once it is sold, and hauling it uses your storage and turns. With the fence on (the default), each building sells its new data every hour at <?php echo (int) $ih_s['fence_percent']; ?>% of its base price, straight into the vault. Turn it off on the building's page to keep the data and sell it yourself for full price.</li>
+            <li><strong>The vault.</strong> You can withdraw from any of your vaults while connected to the Imperial Store or inside Aurelia Prime, without making the trip; a message each day tells you what your buildings earned. Credits in a vault are safe from raids, detection fines and losing your computer. They are only as safe as the building, though: a rival who takes it over gets the vault too.</li>
             <li><strong>Defending it.</strong> Only security forces keep a building yours. An attacker has to burn through its honeypots, then defeat every security force before they can claim it. The <em>Defence</em> column rates each building from Exposed to Fortified; aim for <em>Solid</em> (holds off a full Scrapdeck 386) as soon as you can, and <em>Hardened</em> once rivals have bigger computers. The Defence guide in How to Play has the numbers for every Security Stack level.</li>
             <li><strong>Sieges.</strong> A rival cannot take your building in one day. The first attack, or an attempt to claim it undefended, starts a siege, and they can only claim it <?php echo (int) $ih_s['siege_hours']; ?> hours later and on a later day. You get a message the moment it starts: route back, assign more security forces, and they have to break it all over again.</li>
             <li><strong>A good routine.</strong> Download the data and bank the credits on each visit, keep the crew near capacity (the security forces and honeypots it makes join the building's defences by themselves), and build the next Security Stack level when you can afford it.</li>
@@ -137,6 +142,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <?php endif; ?>
         <p><?php echo IH_UI::button('leave_planet', 'Leave the building', [], 'ih-btn-alt'); ?></p>
     </div>
+    <?php include IH_PATH . 'includes/frontend/views/_remote-vaults.php'; ?>
 
 <?php else :
     $friendly = IH_Planets::is_friendly($p, $planet);
@@ -248,7 +254,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         </div>
         <div class="ih-panel">
             <h3>Vault</h3>
-            <p class="ih-small">Scammer earnings are paid in here. Credits in a vault are safe if your computer is lost.</p>
+            <p class="ih-small">Scammer earnings are paid in here. Credits in a vault are safe if your computer is lost.
+                Earned yesterday: <strong><?php echo IH_Game::fmt($planet->earned_yesterday); ?></strong> credits<?php if ((int) $planet->fenced_yesterday) : ?> (<?php echo IH_Game::fmt($planet->fenced_yesterday); ?> from the data fence)<?php endif; ?>; so far today: <?php echo IH_Game::fmt($planet->earned_today); ?>.
+                You can also withdraw from anywhere while connected to the Imperial Store or inside Aurelia Prime.</p>
+            <?php $ih_fence = (int) $planet->fence_data; ?>
+            <p class="ih-small"><strong>Data fence: <?php echo $ih_fence ? '<span class="ih-good">on</span>' : '<span class="ih-dim">off</span>'; ?>.</strong>
+                <?php echo $ih_fence
+                    ? sprintf('The data your scammers turn up is sold every hour at %d%% of its base price, straight into the vault: no turns or storage needed.', (int) IH_Settings::get('fence_percent'))
+                    : 'The data your scammers turn up is kept here for you to download and sell yourself, for full market price.'; ?>
+                <?php echo IH_UI::button('set_fence', $ih_fence ? 'Keep the data instead' : 'Turn the fence on', ['on' => $ih_fence ? 0 : 1], 'ih-btn-small ih-btn-alt'); ?></p>
             <?php if ((int) $planet->bastion_vault > 0) : ?>
                 <?php echo IH_UI::form_open('vault', 'ih-inline'); ?>
                     <input type="hidden" name="dir" value="withdraw">

@@ -141,6 +141,7 @@ $kind = IH_Ports::kind($port);
         <p class="ih-dim ih-small">Your Room holds <?php echo IH_Game::fmt($p->colonists); ?> scammers.</p>
     <?php endif; ?>
 </div>
+<?php if ($docked) include IH_PATH . 'includes/frontend/views/_remote-vaults.php'; ?>
 <?php endif; ?>
 
 <?php if (in_array($class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) :

@@ -23,6 +23,7 @@ $fields = [
     ],
     'Economy' => [
         'port_regen_percent' => ['System regeneration % per hour', 'How fast systems restock and regain demand.'],
+        'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed. 60 by default.'],
         'datahouse_discount_percent' => ['DataHouse cost effort discount (%)', 'The cost effort at a DataHouse is the market price for the data less this much. 30 by default.'],
         'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a sysop stops haggling for an hour.'],
         'price_fighter' => ['Security force price', ''],
