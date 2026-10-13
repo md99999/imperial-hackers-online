@@ -45,7 +45,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             $move_cost = (int) IH_Settings::get('move_turn_cost'); ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
+                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($mine as $pl) :
                     $here = (int) $pl->sector_id === (int) $p->sector_id;
@@ -57,7 +57,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         : IH_Pathfinder::route_risk($p, IH_Pathfinder::shortestPath(null, (int) $p->sector_id, (int) $pl->sector_id)); ?>
                     <tr<?php echo ($here || $reachable) ? '' : ' class="ih-dim"'; ?>>
                         <td><?php echo esc_html($pl->planet_name); ?>
-                            <span class="ih-dim ih-small">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span></td>
+                            <span class="ih-dim ih-small">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span>
+                            <?php if (IH_Planets::siege_active($pl)) : ?><br><span class="ih-bad ih-small">Under siege: claimable from <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($pl))); ?></span>
+                            <?php elseif ((int) $pl->fighters === 0) : ?><br><span class="ih-bad ih-small">No security forces: a rival can start a siege</span><?php endif; ?></td>
                         <td><?php echo IH_UI::fly_to_planet($p, $pl, $turns); ?></td>
                         <td><?php echo $here ? '<span class="ih-good">here</span>' : ($hops === null ? '<span class="ih-dim">no route</span>' : $hops); ?></td>
                         <td><?php echo $here ? '0' : ($turns === null ? '-' : (int) $turns); ?></td>
@@ -65,6 +67,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <td><?php echo IH_Game::fmt($pl->colonists); ?></td>
                         <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
                         <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
+                        <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
                         <td><?php echo IH_Game::fmt($pl->bastion_vault); ?></td>
                         <td><?php echo (int) $pl->bastion_level; ?></td>
                         <td><?php if ($here) {
@@ -82,13 +85,33 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             </table>
             </div>
             <p class="ih-small ih-dim">Turns counts the hops there; entering is free, as are Assign and Remove once you
-                are inside. <strong>Route &amp; Enter</strong> routes you there and walks you in with one click, and so
+                are inside. <strong>Route &amp; Enter</strong> routes you there and takes you inside with one click, and so
                 does the subnet number. Auto-Route stops early on hostile contact, a raid, or when the turns run out.<br>
                 <strong>Risk</strong> is a reading of the route ahead &mdash; how much of it runs outside the Imperial Core,
                 how much of it you have never charted, and what is deployed along the way. It will not tell you what is
                 out there.</p>
         <?php endif; ?>
     </div>
+
+    <?php $ih_s = IH_Settings::all(); ?>
+    <details class="ih-panel ih-help"<?php echo $mine ? '' : ' open'; ?>>
+        <summary>Building guide</summary>
+        <ul>
+            <li><strong>Getting a building.</strong> Buy a Shell Company at the Imperial Network Building (<?php echo IH_Game::fmt($ih_s['price_worldseed']); ?> credits) and set it up in any subnet outside the Imperial Core, or enter an unclaimed building and claim it. A subnet holds up to <?php echo (int) IH_Planets::MAX_PER_SECTOR; ?> buildings, and each type earns differently.</li>
+            <li><strong>Scammers do the work.</strong> Recruit them at the Imperial Store or Aurelia Prime (<?php echo IH_Game::fmt($ih_s['price_colonist']); ?> credits each) and assign them to your building. They earn nothing while they wait in your Room. Every hour, the scammers in a building pay credits into its vault, turn up data you can download and sell, recruit security forces and set up honeypots (one a day per 1,000 scammers). A crew grows 5% a day by itself, up to the building's capacity.</li>
+            <li><strong>The Security Stack.</strong> Your scammers build it up a level at a time. Each level needs credits from you and enough scammers in the building, makes its security forces count for more, and adds 10% to its output.
+                <ul>
+                <?php foreach (IH_Planets::BASTION as $ih_l => $ih_b) : ?>
+                    <li>Level <?php echo (int) $ih_l; ?>, <?php echo esc_html($ih_b['name']); ?>: <?php echo IH_Game::fmt($ih_b['credits']); ?> credits and <?php echo IH_Game::fmt($ih_b['colonists']); ?> scammers.<?php
+                        echo $ih_l === 1 ? ' Opens the vault for your own credits.' : ($ih_l === 3 ? ' Adds a counter-hack turret that hits rival computers routing into the subnet for 100, plus 100 for each level above.' : ''); ?></li>
+                <?php endforeach; ?>
+                </ul></li>
+            <li><strong>The vault.</strong> Credits in a vault are safe from raids, detection fines and losing your computer. They are only as safe as the building, though: a rival who takes it over gets the vault too.</li>
+            <li><strong>Defending it.</strong> Only security forces keep a building yours. An attacker has to burn through its honeypots, then defeat every security force before they can claim it. The <em>Defence</em> column rates each building from Exposed to Fortified; aim for <em>Solid</em> (holds off a full Scrapdeck 386) as soon as you can, and <em>Hardened</em> once rivals have bigger computers. The Defence guide in How to Play has the numbers for every Security Stack level.</li>
+            <li><strong>Sieges.</strong> A rival cannot take your building in one day. The first attack, or an attempt to claim it undefended, starts a siege, and they can only claim it <?php echo (int) $ih_s['siege_hours']; ?> hours later and on a later day. You get a message the moment it starts: route back, assign more security forces, and they have to break it all over again.</li>
+            <li><strong>A good routine.</strong> Download the data and bank the credits on each visit, keep the crew near capacity (the security forces and honeypots it makes join the building's defences by themselves), and build the next Security Stack level when you can afford it.</li>
+        </ul>
+    </details>
 
     <?php include IH_PATH . 'includes/frontend/views/_nearby-ports.php'; ?>
 
