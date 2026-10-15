@@ -179,3 +179,5 @@ usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; })
     <?php endif; ?>
     <p class="ih-small">Charted subnets: <?php echo IH_Game::fmt(count($explored)); ?> (visited <?php echo IH_Game::fmt(count($visited)); ?>) of <?php echo IH_Game::fmt((int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors'))); ?>.</p>
 </div>
+
+<?php include IH_PATH . 'includes/frontend/views/_shops.php'; ?>
