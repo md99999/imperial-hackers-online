@@ -40,6 +40,8 @@ list($forces, $pots) = IH_Player::defense($p);
     </div>
 </div>
 
+<?php include IH_PATH . 'includes/frontend/views/_remote-vaults.php'; ?>
+
 <div class="ih-grid">
     <div class="ih-panel">
         <h3>Storage</h3>

@@ -1,7 +1,7 @@
 <?php
 /**
- * "Your vaults": withdraw from any building you own without travelling to it. Shown while
- * connected to the Imperial Store or inside Aurelia Prime.
+ * "Your vaults": withdraw from any building you own without travelling to it. Shown on the
+ * Computer System page, and at the Imperial Store and inside Aurelia Prime.
  *
  * @var object $p
  */
@@ -12,7 +12,7 @@ $ih_total = array_sum(array_map(function ($pl) { return (int) $pl->bastion_vault
 ?>
 <div class="ih-panel">
     <h3>Your vaults</h3>
-    <p class="ih-small">The Imperium's bank keeps a line to every vault on the net, so you can draw on your buildings' earnings from here.</p>
+    <p class="ih-small">The Imperium's bank keeps a line to every vault on the net, so you can draw on your buildings' earnings from anywhere. Credits you take out are on hand, where a rival who takes your computer down can loot them, so leave what you don't need in the vaults.</p>
     <div class="ih-table-wrap">
     <table class="ih-table">
         <thead><tr><th>Building</th><th>Subnet</th><th>Earned yesterday</th><th>In the vault</th><th></th></tr></thead>

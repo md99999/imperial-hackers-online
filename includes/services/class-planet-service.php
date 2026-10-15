@@ -408,21 +408,12 @@ class IH_Planets {
     }
 
     /**
-     * Withdraws from one of your vaults without travelling to it: allowed while connected to the
-     * Imperial Store or inside Aurelia Prime, where the Imperium's bank keeps a line to every vault.
+     * Withdraws from one of your vaults without travelling to it. The Imperium's bank keeps a line to
+     * every vault on the net, so this works from anywhere: the Computer System page, the Imperial
+     * Store and Aurelia Prime all offer it. Credits drawn out are on hand, and lootable, from then on.
      */
-    public static function at_imperial_bank($p) {
-        if ((int) $p->landed_planet_id) {
-            $planet = self::get($p->landed_planet_id);
-            return $planet && $planet->planet_class === self::CROWN_WORLD && (int) $planet->sector_id === (int) $p->sector_id;
-        }
-        $port = IH_Ports::in_sector($p->sector_id);
-        return $port && (int) $port->port_class === IH_Ports::ARMORY && (int) $p->docked_port_id === (int) $port->id;
-    }
-
     public static function remote_withdraw($p, $planet_id, $amount) {
         global $wpdb;
-        if (!self::at_imperial_bank($p)) throw new IH_Game_Exception('Remote withdrawals are made while connected to the Imperial Store or inside Aurelia Prime.');
         $planet = self::get($planet_id);
         if (!$planet || !self::is_friendly($p, $planet)) throw new IH_Game_Exception('That building does not belong to you.');
         $amount = min((int) $amount, (int) $planet->bastion_vault);
@@ -434,7 +425,6 @@ class IH_Planets {
     }
 
     public static function remote_withdraw_all($p) {
-        if (!self::at_imperial_bank($p)) throw new IH_Game_Exception('Remote withdrawals are made while connected to the Imperial Store or inside Aurelia Prime.');
         $total = 0;
         foreach (self::owned_by($p->id) as $planet) {
             if ((int) $planet->bastion_vault <= 0) continue;
@@ -456,7 +446,7 @@ class IH_Planets {
             FROM $t WHERE owner_player_id > 0 GROUP BY owner_player_id HAVING SUM(earned_today) > 0");
         foreach ($rows as $r) {
             IH_Messages::system((int) $r->owner_player_id, 'Daily building earnings', sprintf(
-                'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it at the building, or from anywhere while connected to the Imperial Store or inside Aurelia Prime.',
+                'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it from the Your vaults panel on your Computer System page.',
                 (int) $r->n === 1 ? 'building' : (int) $r->n . ' buildings', IH_Game::fmt($r->earned),
                 IH_Game::fmt((int) $r->earned - (int) $r->fenced), IH_Game::fmt($r->fenced)));
         }

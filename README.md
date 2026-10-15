@@ -490,7 +490,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   are assigned to buildings only.
 - **Building wealth:** with the data fence on (the default), a building sells the data its scammers
   turn up every hour at 60% of base price, straight into its vault. Vaults can be drawn on from
-  anywhere while connected to the Imperial Store or inside Aurelia Prime, and owners get a daily
+  anywhere on the Computer System page, and owners get a daily
   earnings message.
 - **Sieges:** another hacker's building can't be taken in one sitting. The first attack starts a
   siege; the building can only be claimed after the siege window (24 hours by default) and never on
