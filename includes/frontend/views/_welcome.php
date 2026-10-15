@@ -58,6 +58,24 @@ $has_universe = IH_Game::universe_exists();
                     <?php echo IH_Game::fmt((int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors'))); ?> subnets.</p>
             <?php endif; ?>
         </div>
+        <?php
+        $ih_crews = IH_Teams::all();
+        foreach ($ih_crews as $t) $t->worth = IH_Teams::net_worth($t->id);
+        usort($ih_crews, function ($a, $b) { return $b->worth <=> $a->worth; });
+        if ($ih_crews) : ?>
+        <div class="ih-panel">
+            <h3>Leading crews</h3>
+            <table class="ih-table">
+                <thead><tr><th>#</th><th>Crew</th><th>Members</th><th>Net worth</th></tr></thead>
+                <tbody>
+                <?php foreach (array_slice($ih_crews, 0, 10) as $i => $t) : ?>
+                    <tr><td><?php echo $i + 1; ?></td><td><?php echo esc_html($t->team_name); ?></td>
+                        <td><?php echo (int) $t->members; ?></td><td><?php echo IH_Game::fmt($t->worth); ?></td></tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
         <?php if ($news) : ?>
             <div class="ih-panel">
                 <h3><?php echo esc_html(IH_GAZETTE_NAME); ?></h3>

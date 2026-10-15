@@ -15,6 +15,27 @@ class IH_Installer {
         IH_Maintenance::unschedule();
     }
 
+    /**
+     * Sites that set up the game's pages before a new page existed get it on their own: any page
+     * in IH_UI::PAGES missing from ih_page_ids is created. Sites that never set up pages are left
+     * to the admin's Set up pages button.
+     */
+    public static function ensure_pages() {
+        $ids = get_option('ih_page_ids', []);
+        if (!$ids || !is_array($ids)) return;
+        $missing = array_diff_key(IH_UI::PAGES, $ids);
+        if (!$missing) return;
+        foreach ($missing as $key => $def) {
+            list($title, $slug, $shortcode) = $def;
+            $existing = get_page_by_path($slug);
+            $ids[$key] = ($existing && $existing->post_status !== 'trash') ? $existing->ID : wp_insert_post([
+                'post_title' => $title, 'post_name' => $slug, 'post_content' => '[' . $shortcode . ']',
+                'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed', 'ping_status' => 'closed',
+            ]);
+        }
+        update_option('ih_page_ids', $ids);
+    }
+
     public static function maybe_upgrade() {
         if (get_option('ih_db_version') !== IH_DB_VERSION) {
             self::install_schema();

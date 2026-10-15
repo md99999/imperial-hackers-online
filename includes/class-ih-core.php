@@ -18,7 +18,7 @@ class IH_Game_Exception extends Exception {
 }
 
 class IH_DB {
-    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
+    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'teams', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
 
     public static function t($name) {
         global $wpdb;
@@ -60,6 +60,7 @@ class IH_Settings {
             'hack_news_chance'     => 60,
             'repeat_detect_step'   => 15,
             'loot_percent'         => 25,
+            'team_max_members'     => 6,
             'siege_hours'          => 24,
             'detect_penalty_percent' => 3,
             'raid_strength_percent' => 100,

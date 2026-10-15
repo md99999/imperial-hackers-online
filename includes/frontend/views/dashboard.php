@@ -31,6 +31,9 @@ $news = IH_Messages::news(12);
             <table class="ih-table ih-kv">
                 <tr><th>Hacker</th><td><?php echo esc_html($p->alias_name); ?></td></tr>
                 <tr><th>Rank</th><td><?php echo esc_html(IH_Game::rank_title($p->experience)); ?></td></tr>
+                <tr><th>Crew</th><td><?php $ih_crew = IH_Teams::name($p->team_id);
+                    echo $ih_crew !== '' ? '<a href="' . esc_url(IH_UI::url('team')) . '">' . esc_html($ih_crew) . '</a>'
+                        : '<a href="' . esc_url(IH_UI::url('team')) . '" class="ih-dim">None: form or join one</a>'; ?></td></tr>
                 <?php $ih_bld = IH_Planets::owned_by($p->id); if ($ih_bld) : ?>
                     <tr><th>Buildings</th><td><?php echo count($ih_bld); ?>, earned <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->earned_yesterday; }, $ih_bld))); ?> credits yesterday</td></tr>
                 <?php endif; ?>

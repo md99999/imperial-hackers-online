@@ -135,19 +135,23 @@ list($usable) = IH_Player::defense($p);
     <h3>Computers in subnet</h3>
     <?php if (!$ships) : ?><p class="ih-dim">No other computers detected.</p><?php endif; ?>
     <?php foreach ($ships as $s) :
-        $their_pots = IH_Player::honeypots($s); ?>
+        $their_pots = IH_Player::honeypots($s);
+        $mate = IH_Teams::mates($p, $s);
+        $crew = IH_Teams::name($s->team_id); ?>
         <div class="ih-row">
             <div>
                 <strong><?php echo esc_html($s->alias_name); ?></strong>
                 <span class="ih-dim">(<?php echo esc_html(IH_Game::rank_title($s->experience)); ?>)</span>
                 <span class="ih-dim">on <?php echo esc_html($s->ship_name); ?> (<?php echo esc_html(IH_Ships::get($s->ship_type)['name']); ?>)</span><br>
                 <span class="ih-small">defended by <?php echo IH_Game::fmt($their_pots); ?> honeypots</span>
-                <?php if (!$fed) : ?><br><span class="ih-small">Your attack: <?php echo IH_UI::rating_badge(IH_Combat::matchup_rating($p, $s),
+                <?php if ($crew !== '') : ?><span class="ih-small"> &middot; Crew <?php echo esc_html($crew); ?></span><?php endif; ?>
+                <?php if ($mate) : ?><span class="ih-good ih-small"> (crewmate)</span><?php endif; ?>
+                <?php if (!$fed && !$mate) : ?><br><span class="ih-small">Your attack: <?php echo IH_UI::rating_badge(IH_Combat::matchup_rating($p, $s),
                     sprintf('Your full attack strength %s against %s honeypots', IH_Game::fmt(IH_Combat::offence_strength($p)), IH_Game::fmt($their_pots)), 3); ?></span><?php endif; ?>
             </div>
             <div>
                 <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $s->id])); ?>">Message</a>
-                <?php if (!$fed) : ?>
+                <?php if (!$fed && !$mate) : ?>
                     <?php echo IH_UI::form_open('attack_player', 'ih-inline'); ?>
                         <input type="hidden" name="target_id" value="<?php echo (int) $s->id; ?>">
                         <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">

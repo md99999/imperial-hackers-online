@@ -1,0 +1,124 @@
+<?php
+/** The Crew page. @var object $p */
+if (!defined('ABSPATH')) exit;
+$team = (int) $p->team_id ? IH_Teams::get($p->team_id) : null;
+$max = (int) IH_Settings::get('team_max_members');
+?>
+<?php if (!$team) :
+    $teams = IH_Teams::all(); ?>
+    <div class="ih-grid">
+        <div class="ih-panel">
+            <h2>Form a crew</h2>
+            <p>Crewmates share buildings and honeypot fields, cannot attack each other, talk on a private crew channel and climb the crew rankings together.<?php if ($max) : ?> A crew holds up to <?php echo (int) $max; ?> hackers.<?php endif; ?></p>
+            <?php echo IH_UI::form_open('team_create', 'ih-stack'); ?>
+                <label>Crew name <input type="text" name="team_name" maxlength="41" required></label>
+                <label>Crew password <input type="password" name="password" minlength="4" required autocomplete="new-password"></label>
+                <button type="submit" class="ih-btn">Form crew</button>
+            </form>
+        </div>
+        <div class="ih-panel">
+            <h2>Join a crew</h2>
+            <?php if (!$teams) : ?>
+                <p class="ih-dim">No crews have formed yet. Be the first!</p>
+            <?php else : ?>
+                <?php echo IH_UI::form_open('team_join', 'ih-stack'); ?>
+                    <label>Crew
+                        <select name="team_id">
+                            <?php foreach ($teams as $t) : ?>
+                                <option value="<?php echo (int) $t->id; ?>"><?php echo esc_html($t->team_name); ?> (<?php echo (int) $t->members; ?> member<?php echo (int) $t->members === 1 ? '' : 's'; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Password <input type="password" name="password" required autocomplete="off"></label>
+                    <button type="submit" class="ih-btn">Join</button>
+                </form>
+                <p class="ih-small ih-dim">Ask the crew's leader for the password.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+<?php else :
+    $members = IH_Teams::members($team->id);
+    $captain = IH_Teams::is_captain($p);
+    $planets = IH_Planets::team_planets($team->id);
+    $board = IH_Teams::board($team->id); ?>
+    <div class="ih-panel">
+        <h2><?php echo esc_html($team->team_name); ?></h2>
+        <p class="ih-dim">Takedowns: <?php echo (int) $team->combat_medals; ?> &middot; Net worth: <?php echo IH_Game::fmt(IH_Teams::net_worth($team->id)); ?>
+            &middot; <?php echo count($members); ?><?php echo $max ? ' of ' . (int) $max : ''; ?> members</p>
+        <div class="ih-table-wrap">
+        <table class="ih-table">
+            <thead><tr><th>Hacker</th><th>Rank</th><th>Subnet</th><th>Computer</th><th>Defence</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($members as $m) :
+                $m_pots = IH_Player::honeypots($m); ?>
+                <tr<?php echo (int) $m->id === (int) $p->id ? ' class="ih-current"' : ''; ?>>
+                    <td><?php echo esc_html($m->alias_name); ?>
+                        <?php if ((int) $m->id === (int) $team->captain_player_id) : ?> <span class="ih-special ih-small">Leader</span><?php endif; ?></td>
+                    <td><?php echo esc_html(IH_Game::rank_title($m->experience)); ?></td>
+                    <td><a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $m->sector_id])); ?>"><?php echo esc_html(IH_Game::subnet($m->sector_id)); ?></a></td>
+                    <td><?php echo esc_html(IH_Ships::get($m->ship_type)['name']); ?></td>
+                    <td><?php echo IH_UI::rating_badge(IH_Combat::defence_rating($m_pots), sprintf('%s honeypots on board', IH_Game::fmt($m_pots))); ?></td>
+                    <td>
+                        <?php if ((int) $m->id !== (int) $p->id) : ?>
+                            <a class="ih-btn ih-btn-alt ih-btn-small" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $m->id])); ?>">Message</a>
+                        <?php endif; ?>
+                        <?php if ($captain && (int) $m->id !== (int) $p->id) : ?>
+                            <?php echo IH_UI::button('team_captain', 'Make leader', ['member_id' => $m->id], 'ih-btn-small ih-btn-alt', 'Hand the lead to ' . $m->alias_name . '?'); ?>
+                            <?php echo IH_UI::button('team_kick', 'Remove', ['member_id' => $m->id], 'ih-btn-small ih-btn-danger', 'Remove ' . $m->alias_name . ' from the crew?'); ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        </div>
+        <p>
+            <?php echo IH_UI::button('team_leave', 'Leave crew', [], 'ih-btn-alt', 'Leave ' . $team->team_name . '?'); ?>
+            <?php if ($captain) echo IH_UI::button('team_disband', 'Disband crew', [], 'ih-btn-danger', 'Disband the crew permanently?'); ?>
+        </p>
+    </div>
+
+    <div class="ih-panel">
+        <h3>Crew buildings</h3>
+        <?php if (!$planets) : ?><p class="ih-dim">Your crew has no buildings yet.</p><?php else : ?>
+            <p class="ih-small">Any crewmate can enter these buildings, assign and remove scammers, security forces and honeypots, and draw on their vaults.</p>
+            <div class="ih-table-wrap">
+            <table class="ih-table">
+                <thead><tr><th>Building</th><th>Subnet</th><th>Owner</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Security Stack</th></tr></thead>
+                <tbody>
+                <?php foreach ($planets as $pl) : ?>
+                    <tr>
+                        <td><?php echo esc_html($pl->planet_name); ?>
+                            <?php if (IH_Planets::siege_active($pl)) : ?><br><span class="ih-bad ih-small">Under siege</span><?php endif; ?></td>
+                        <td><a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $pl->sector_id])); ?>"><?php echo esc_html(IH_Game::subnet($pl->sector_id)); ?></a></td>
+                        <td><?php echo esc_html(IH_Player::name($pl->owner_player_id)); ?></td>
+                        <td><?php echo IH_Game::fmt($pl->colonists); ?></td>
+                        <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
+                        <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
+                        <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
+                        <td><?php echo (int) $pl->bastion_level; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="ih-panel">
+        <h3>Crew channel</h3>
+        <?php echo IH_UI::form_open('team_post', 'ih-stack'); ?>
+            <textarea name="message" rows="3" maxlength="<?php echo (int) IH_Messages::MAX_LENGTH; ?>" required aria-label="Crew message"></textarea>
+            <button type="submit" class="ih-btn">Send to crew</button>
+        </form>
+        <?php if (!$board) : ?><p class="ih-dim">No messages yet.</p><?php endif; ?>
+        <ul class="ih-news">
+            <?php foreach ($board as $msg) : ?>
+                <li><span class="ih-dim"><?php echo esc_html(IH_UI::time_ago($msg->created_at)); ?></span>
+                    <strong><?php echo esc_html((int) $msg->sender_player_id ? IH_Player::name($msg->sender_player_id) : 'Crew'); ?>:</strong>
+                    <?php echo nl2br(esc_html($msg->message_text)); ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>

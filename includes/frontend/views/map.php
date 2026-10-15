@@ -26,8 +26,8 @@ foreach (array_chunk($ids, 1000) as $chunk) {
 $ports = [];
 foreach ($wpdb->get_results('SELECT sector_id, port_class FROM ' . IH_DB::t('ports')) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
 $planets = [];
-foreach ($wpdb->get_results('SELECT sector_id, owner_player_id FROM ' . IH_DB::t('planets')) as $r) {
-    $mine = (int) $r->owner_player_id === (int) $p->id;
+foreach ($wpdb->get_results('SELECT sector_id, owner_player_id, team_id FROM ' . IH_DB::t('planets')) as $r) {
+    $mine = (int) $r->owner_player_id === (int) $p->id || ((int) $p->team_id && (int) $r->owner_player_id && (int) $r->team_id === (int) $p->team_id);
     $already_mine = ($planets[(int) $r->sector_id] ?? '') === 'mine';
     $planets[(int) $r->sector_id] = ($mine || $already_mine) ? 'mine' : 'other';
 }

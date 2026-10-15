@@ -15,12 +15,13 @@ class IH_Admin {
         'ih_players'     => ['Hackers', 'players'],
         'ih_ports'       => ['Systems', 'ports'],
         'ih_planets'     => ['Buildings', 'planets'],
+        'ih_teams'       => ['Crews', 'teams'],
         'ih_maintenance' => ['Maintenance', 'maintenance'],
         'ih_logs'        => ['Logs', 'logs'],
     ];
 
     const POST_ACTIONS = ['setup_pages', 'forge', 'reset_universe', 'export', 'save_settings', 'player_update',
-                          'player_delete', 'ports_restock', 'run_maintenance', 'broadcast'];
+                          'player_delete', 'ports_restock', 'run_maintenance', 'broadcast', 'team_disband'];
 
     public static function init() {
         add_action('admin_menu', [__CLASS__, 'menu']);
@@ -281,13 +282,25 @@ class IH_Admin {
         global $wpdb;
         $p = IH_Player::get((int) self::post('player_id'));
         if (!$p) throw new IH_Game_Exception('Hacker not found.');
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0], ['owner_player_id' => $p->id]);
+        if ((int) $p->team_id) IH_Teams::leave($p);
+        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('explored'), ['player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
         $wpdb->delete(IH_DB::t('players'), ['id' => $p->id]);
         IH_Log::admin('player', sprintf('Deleted hacker %s (#%d).', $p->alias_name, $p->id));
         self::notice('success', sprintf('Deleted %s. Their buildings are now unclaimed.', $p->alias_name));
+    }
+
+    private static function do_team_disband() {
+        $team = IH_Teams::get((int) self::post('team_id'));
+        if (!$team) throw new IH_Game_Exception('Crew not found.');
+        foreach (IH_Teams::members($team->id) as $m) {
+            IH_Messages::system($m->id, 'Crew disbanded', sprintf('%s has been disbanded by the sysop.', $team->team_name));
+        }
+        IH_Teams::delete($team->id);
+        IH_Log::admin('team', sprintf('Disbanded crew %s.', $team->team_name));
+        self::notice('success', 'Crew disbanded.');
     }
 
     private static function do_broadcast() {

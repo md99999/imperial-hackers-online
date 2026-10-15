@@ -41,9 +41,11 @@ CREATE TABLE {prefix}ih_players (
   deaths int(11) NOT NULL DEFAULT 0,
   created_at datetime DEFAULT NULL,
   last_seen datetime DEFAULT NULL,
+  team_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY user_id (user_id),
-  KEY sector_id (sector_id)
+  KEY sector_id (sector_id),
+  KEY team_id (team_id)
 ) {charset_collate};
 CREATE TABLE {prefix}ih_sectors (
   id int(11) NOT NULL,
@@ -99,9 +101,21 @@ CREATE TABLE {prefix}ih_planets (
   earned_yesterday bigint(20) NOT NULL DEFAULT 0,
   fenced_yesterday bigint(20) NOT NULL DEFAULT 0,
   created_at datetime DEFAULT NULL,
+  team_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   KEY sector_id (sector_id),
-  KEY owner_player_id (owner_player_id)
+  KEY owner_player_id (owner_player_id),
+  KEY team_id (team_id)
+) {charset_collate};
+CREATE TABLE {prefix}ih_teams (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  team_name varchar(41) NOT NULL DEFAULT '',
+  password_hash varchar(255) NOT NULL DEFAULT '',
+  captain_player_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  combat_medals int(11) NOT NULL DEFAULT 0,
+  created_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY team_name (team_name)
 ) {charset_collate};
 CREATE TABLE {prefix}ih_messages (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -111,8 +125,10 @@ CREATE TABLE {prefix}ih_messages (
   message_text text NOT NULL,
   is_read tinyint(1) NOT NULL DEFAULT 0,
   created_at datetime DEFAULT NULL,
+  team_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
-  KEY recipient_player_id (recipient_player_id)
+  KEY recipient_player_id (recipient_player_id),
+  KEY team_id (team_id)
 ) {charset_collate};
 CREATE TABLE {prefix}ih_fleets (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -122,6 +138,7 @@ CREATE TABLE {prefix}ih_fleets (
   fighter_count int(11) NOT NULL DEFAULT 0,
   fleet_mode varchar(20) NOT NULL DEFAULT 'offensive',
   created_at datetime DEFAULT NULL,
+  team_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   KEY sector_id (sector_id),
   KEY owner_player_id (owner_player_id)

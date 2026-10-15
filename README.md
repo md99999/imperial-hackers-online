@@ -488,6 +488,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   untouched. If they find you, the raid has to burn through your remaining honeypots; if it gets
   past them, your computer is seized. Security forces never defend a computer in a subnet: they
   are assigned to buildings only.
+- **Crews (team play):** hackers form or join a crew with a password. Crewmates share buildings
+  and honeypot fields, cannot attack each other, chat on a crew channel and rank together by
+  combined net worth and takedowns. The leader can remove members, hand over the lead or disband.
 - **Building wealth:** with the data fence on (the default), a building sells the data its scammers
   turn up every hour at 60% of base price, straight into its vault. Vaults can be drawn on from
   anywhere on the Computer System page, and owners get a daily

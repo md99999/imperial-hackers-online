@@ -117,6 +117,22 @@ class IH_Actions {
                 return [[IH_Planets::transfer($p, sanitize_key(self::field('what')), sanitize_key(self::field('dir')), self::int('qty'))], null];
             case 'build_bastion':
                 return [[IH_Planets::build_bastion($p)], null];
+            // Crews
+            case 'team_create':
+                return [[IH_Teams::create($p, self::text('team_name'), (string) self::field('password'))], null];
+            case 'team_join':
+                return [[IH_Teams::join($p, self::int('team_id'), (string) self::field('password'))], null];
+            case 'team_leave':
+                return [[IH_Teams::leave($p)], null];
+            case 'team_kick':
+                return [[IH_Teams::kick($p, self::int('member_id'))], null];
+            case 'team_captain':
+                return [[IH_Teams::make_captain($p, self::int('member_id'))], null];
+            case 'team_disband':
+                return [[IH_Teams::disband($p)], null];
+            case 'team_post':
+                return [[IH_Teams::post($p, self::field('message'))], null];
+
             case 'remote_withdraw':
                 return [[IH_Planets::remote_withdraw($p, self::int('planet_id'), self::int('amount'))], null];
             case 'remote_withdraw_all':

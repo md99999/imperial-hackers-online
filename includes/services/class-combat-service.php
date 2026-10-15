@@ -69,6 +69,7 @@ class IH_Combat {
         if (!$target || (int) $target->id === (int) $p->id || (int) $target->sector_id !== (int) $p->sector_id || (int) $target->landed_planet_id) {
             throw new IH_Game_Exception('That computer is not in this subnet.');
         }
+        if (IH_Teams::mates($p, $target)) throw new IH_Game_Exception('You cannot attack a crewmate.');
         $fighters = self::prepare_attack($p, $fighters);
 
         // A computer in a subnet is defended by its honeypots alone.
@@ -80,6 +81,7 @@ class IH_Combat {
             IH_Game::fmt($r['att_lost']), $target->alias_name, IH_Game::fmt($r['def_shields_lost']));
 
         if ($r['destroyed']) {
+            if ((int) $p->team_id) IH_Teams::award_medal($p->team_id);
             IH_Player::add($p, [
                 'kills' => 1,
                 'experience' => 50 + (int) ($target->experience / 20),
@@ -139,8 +141,11 @@ class IH_Combat {
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE sector_id = %d AND fighter_count > 0 ORDER BY id', $sector_id));
     }
 
+    /** Your own honeypots, or your crew's. */
     public static function fleet_is_friendly($p, $fleet) {
-        return (int) $fleet->owner_player_id > 0 && (int) $fleet->owner_player_id === (int) $p->id;
+        if ((int) $fleet->owner_player_id <= 0) return false;
+        if ((int) $fleet->owner_player_id === (int) $p->id) return true;
+        return (int) $p->team_id > 0 && (int) $fleet->team_id === (int) $p->team_id;
     }
 
     public static function fleet_owner_label($fleet) {
@@ -168,7 +173,7 @@ class IH_Combat {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
         if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those defences are not in this subnet.');
-        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those are your own honeypots.');
+        if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those honeypots are yours or your crew\'s.');
         $fighters = self::prepare_attack($p, $fighters);
 
         $owner = self::fleet_owner_label($fleet);
@@ -541,7 +546,7 @@ class IH_Combat {
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile defences hold this subnet. Clear them first.');
-            $existing = $fleet;
+            if ((int) $fleet->owner_player_id === (int) $p->id) $existing = $fleet;
         }
         IH_Player::add($p, ['shield_points' => -$qty]);
         if ($existing) {
@@ -550,7 +555,7 @@ class IH_Combat {
             ));
         } else {
             $wpdb->insert(IH_DB::t('fleets'), [
-                'faction' => '', 'owner_player_id' => $p->id, 'sector_id' => $p->sector_id,
+                'faction' => '', 'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'sector_id' => $p->sector_id,
                 'fighter_count' => $qty, 'fleet_mode' => $mode, 'created_at' => current_time('mysql'),
             ]);
         }
@@ -566,7 +571,7 @@ class IH_Combat {
     public static function recall($p, $fleet_id, $qty) {
         global $wpdb;
         $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
-        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id || !self::fleet_is_friendly($p, $fleet)) {
+        if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id || (int) $fleet->owner_player_id !== (int) $p->id) {
             throw new IH_Game_Exception('You have no honeypots here to take back.');
         }
         $qty = min((int) $qty, (int) $fleet->fighter_count);
@@ -578,7 +583,7 @@ class IH_Combat {
 
     /**
      * Hostile defences (honeypots or Colonial Defenders security forces) deployed in each of the given subnets, in one query rather than one
-     * per subnet. Hostile means not yours, the same test fleet_is_friendly() applies to one group.
+     * per subnet. Hostile means not yours or your crew's, the same test fleet_is_friendly() applies to one group.
      *
      * @return array [sector_id => security forces]
      */
@@ -589,9 +594,9 @@ class IH_Combat {
         $in = implode(',', array_fill(0, count($sectors), '%d'));
         $sql = 'SELECT sector_id, SUM(fighter_count) total FROM ' . IH_DB::t('fleets')
             . " WHERE fighter_count > 0 AND sector_id IN ($in)"
-            . ' AND owner_player_id <> %d'
+            . ' AND NOT (owner_player_id = %d OR (owner_player_id > 0 AND %d > 0 AND team_id = %d))'
             . ' GROUP BY sector_id';
-        $args = array_merge($sectors, [(int) $p->id]);
+        $args = array_merge($sectors, [(int) $p->id, (int) $p->team_id, (int) $p->team_id]);
         $out = [];
         foreach ($wpdb->get_results($wpdb->prepare($sql, $args)) as $row) {
             $out[(int) $row->sector_id] = (int) $row->total;

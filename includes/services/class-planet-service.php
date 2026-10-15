@@ -76,8 +76,15 @@ class IH_Planets {
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));
     }
 
+    /** Yours, or your crew's: crewmates share buildings. */
     public static function is_friendly($p, $planet) {
-        return (int) $planet->owner_player_id === (int) $p->id;
+        if ((int) $planet->owner_player_id === (int) $p->id) return true;
+        return (int) $p->team_id > 0 && (int) $planet->owner_player_id > 0 && (int) $planet->team_id === (int) $p->team_id;
+    }
+
+    public static function team_planets($team_id) {
+        global $wpdb;
+        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE team_id = %d AND owner_player_id > 0 ORDER BY sector_id', $team_id));
     }
 
     public static function is_hostile($p, $planet) {
@@ -151,7 +158,7 @@ class IH_Planets {
         global $wpdb;
         $planet = self::require_landed($p);
         if ($planet->planet_class === self::CROWN_WORLD) throw new IH_Game_Exception('Aurelia Prime belongs to the Imperium Hackers Group.');
-        if (self::is_friendly($p, $planet)) throw new IH_Game_Exception('This building is already yours.');
+        if (self::is_friendly($p, $planet)) throw new IH_Game_Exception('This building already belongs to you or your crew.');
         if ((int) $planet->fighters > 0) throw new IH_Game_Exception('The building is still guarded.');
         if ((int) $planet->owner_player_id) {
             if (self::siege_start($planet)) {
@@ -189,7 +196,7 @@ class IH_Planets {
 
     public static function set_owner($planet, $p) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => $p->id], ['id' => $planet->id]);
+        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => $p->id, 'team_id' => (int) $p->team_id], ['id' => $planet->id]);
         // Anyone else inside is put back out on the street.
         $wpdb->query($wpdb->prepare(
             'UPDATE ' . IH_DB::t('players') . ' SET landed_planet_id = 0 WHERE landed_planet_id = %d AND id <> %d', $planet->id, $p->id
@@ -325,7 +332,7 @@ class IH_Planets {
         IH_Player::add($p, ['worldseeds' => -1, 'experience' => 10]);
         $wpdb->insert(IH_DB::t('planets'), [
             'sector_id' => $p->sector_id, 'planet_name' => substr($name, 0, 100), 'planet_class' => $class,
-            'owner_player_id' => $p->id, 'created_at' => current_time('mysql'),
+            'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'created_at' => current_time('mysql'),
         ]);
         IH_Log::news('worldseed', sprintf('%s set up a Shell Company, a new %s called %s, in subnet %s.', $p->alias_name, self::class_name($class), $name, IH_Game::subnet($p->sector_id)));
         return sprintf('Your Shell Company opens its doors: a new %s, %s, is wired into the net!', self::class_name($class), $name);
