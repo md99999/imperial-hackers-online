@@ -14,9 +14,9 @@ class IH_UI {
     const PAGES = [
         'dashboard' => ['Imperial Hackers', 'imperial-hackers-online', 'ih_dashboard', 'Home'],
         'sector'    => ['Imperial Hackers - Subnet', 'imperial-hackers-online-subnet', 'ih_subnet', 'Subnet'],
+        'computer'  => ['Imperial Hackers - Scanner', 'imperial-hackers-online-scanner', 'ih_scanner', 'Scanner'],
         'port'      => ['Imperial Hackers - Systems', 'imperial-hackers-online-systems', 'ih_systems', 'Systems'],
         'map'       => ['Imperial Hackers - Map', 'imperial-hackers-online-map', 'ih_map', 'Map'],
-        'computer'  => ['Imperial Hackers - Scanner', 'imperial-hackers-online-scanner', 'ih_scanner', 'Scanner'],
         'planet'    => ['Imperial Hackers - Buildings', 'imperial-hackers-online-buildings', 'ih_buildings', 'Buildings'],
         'ship'      => ['Imperial Hackers - Computer System', 'imperial-hackers-online-computer', 'ih_computer', 'Computer'],
         'messages'  => ['Imperial Hackers - Messages', 'imperial-hackers-online-messages', 'ih_messages', 'Messages'],
@@ -27,6 +27,8 @@ class IH_UI {
 
     public static function url($key, $args = []) {
         static $cache = [];
+        // The Subnet page lives on the Scanner page now; links and redirects to it land there.
+        if ($key === 'sector') $key = 'computer';
         if (!isset($cache[$key])) {
             $ids = get_option('ih_page_ids', []);
             $url = '';
@@ -275,6 +277,7 @@ class IH_UI {
         $unread = $p ? IH_Messages::unread_count($p->id) : 0;
         $html = '<nav class="ih-nav" aria-label="Imperial Hackers Online">';
         foreach (self::PAGES as $key => $def) {
+            if ($key === 'sector') continue;   // shown as part of the Scanner page
             $label = esc_html($def[3]);
             if ($key === 'messages' && $unread) $label .= ' <span class="ih-badge">' . $unread . '</span>';
             $html .= '<a href="' . esc_url(self::url($key)) . '"' . ($key === $current ? ' class="ih-active" aria-current="page"' : '') . '>' . $label . '</a>';

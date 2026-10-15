@@ -1,5 +1,5 @@
 <?php
-/** The Subnet page. @var object $p */
+/** The subnet you are in: the top of the Scanner page. @var object $p */
 if (!defined('ABSPATH')) exit;
 global $wpdb;
 $sid = (int) $p->sector_id;

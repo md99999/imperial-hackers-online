@@ -22,8 +22,12 @@ foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports')) as $port) {
 }
 usort($known_ports, function ($a, $b) { return $a->distance <=> $b->distance; });
 ?>
+<?php
+// The subnet you are in comes first: its routes, scan, system, buildings, computers and defences.
+include IH_PATH . 'includes/frontend/views/sector.php';
+?>
 <div class="ih-panel">
-    <h2>Scanner</h2>
+    <h2>Route planner</h2>
     <?php echo IH_UI::get_form_open('computer'); ?>
         <label>Route to subnet <input type="number" name="target" min="1" value="<?php echo $target ?: ''; ?>" class="ih-num" required></label>
         <button type="submit" class="ih-btn">Route</button>

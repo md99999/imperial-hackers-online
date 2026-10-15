@@ -302,7 +302,7 @@ class IH_Player {
             $names[] = sprintf('%s (%s)', $pl->planet_name, $who);
         }
         if (!$names) return '';
-        return sprintf('%s in subnet %s: %s. Enter from the Subnet page.',
+        return sprintf('%s in subnet %s: %s. Enter from the Scanner page.',
             count($names) === 1 ? 'Building' : 'Buildings', IH_Game::subnet($p->sector_id), implode(', ', $names));
     }
 

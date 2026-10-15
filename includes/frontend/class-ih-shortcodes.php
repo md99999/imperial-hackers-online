@@ -31,6 +31,8 @@ class IH_Shortcodes {
 
     public static function render($key, $atts = []) {
         self::$atts = $atts;
+        // The old Subnet page shows the Scanner page, which now includes the subnet.
+        if ($key === 'sector') $key = 'computer';
         // Shortcodes can run in admin/REST contexts (block editor previews); keep those cheap.
         if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
             return '<p>[Imperial Hackers Online: ' . esc_html(IH_UI::PAGES[$key][0]) . ']</p>';
