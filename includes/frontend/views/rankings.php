@@ -1,7 +1,53 @@
 <?php
-/** @var object $p */
+/**
+ * The Rankings page.
+ *
+ *   [ih_rankings compact="1" by="networth" limit="10"]
+ *
+ * compact "1" for a plain top-N list with no tabs, which suits a sidebar widget; it is public, so
+ *         visitors see it too
+ * by      networth (default), experience, kills or crews
+ * limit   how many to list when compact; 10 by default, 50 at most
+ *
+ * @var object|null $p
+ */
 if (!defined('ABSPATH')) exit;
 global $wpdb;
+
+if (IH_Shortcodes::att('compact', false)) :
+    $ih_by = sanitize_key((string) IH_Shortcodes::att('by', 'networth'));
+    if ($ih_by === 'teams') $ih_by = 'crews';
+    if (!in_array($ih_by, ['networth', 'experience', 'kills', 'crews'], true)) $ih_by = 'networth';
+    $ih_limit = max(1, min(50, (int) IH_Shortcodes::att('limit', 10)));
+    $ih_titles = ['networth' => 'Leading hackers', 'experience' => 'Most experienced hackers', 'kills' => 'Top takedowns', 'crews' => 'Leading crews'];
+    $ih_me = isset($p) && $p ? (int) $p->id : 0;
+    $ih_my_crew = isset($p) && $p ? (int) $p->team_id : 0;
+    $ih_rows = [];
+    if ($ih_by === 'crews') {
+        foreach (IH_Teams::all() as $t) $ih_rows[] = ['name' => $t->team_name, 'value' => IH_Teams::net_worth($t->id), 'unit' => 'cr', 'mine' => (int) $t->id === $ih_my_crew];
+    } else {
+        foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('players')) as $pl) {
+            $v = $ih_by === 'networth' ? IH_Player::net_worth($pl) : ($ih_by === 'experience' ? (int) $pl->experience : (int) $pl->kills);
+            $ih_rows[] = ['name' => $pl->alias_name, 'value' => $v, 'unit' => $ih_by === 'networth' ? 'cr' : ($ih_by === 'experience' ? 'xp' : ''), 'mine' => (int) $pl->id === $ih_me];
+        }
+    }
+    usort($ih_rows, function ($a, $b) { return $b['value'] <=> $a['value']; });
+    ?>
+    <div class="ih-panel ih-rankings-compact">
+        <h3><?php echo esc_html($ih_titles[$ih_by]); ?></h3>
+        <?php if (!$ih_rows) : ?>
+            <p class="ih-dim ih-small"><?php echo $ih_by === 'crews' ? 'No crews have formed yet.' : 'No hackers yet.'; ?></p>
+        <?php else : ?>
+            <ol class="ih-small">
+                <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $r) : ?>
+                    <li<?php echo $r['mine'] ? ' class="ih-current"' : ''; ?>><?php echo esc_html($r['name']); ?>
+                        <span class="ih-dim"><?php echo IH_Game::fmt($r['value']) . ($r['unit'] ? ' ' . esc_html($r['unit']) : ''); ?></span></li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
+        <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
+    </div>
+<?php return; endif;
 $tabs = ['networth' => 'Net Worth', 'experience' => 'Experience', 'kills' => 'Combat', 'teams' => 'Crews'];
 $by = isset($_GET['by']) && is_string($_GET['by']) ? sanitize_key($_GET['by']) : '';
 if (!isset($tabs[$by])) $by = 'networth';

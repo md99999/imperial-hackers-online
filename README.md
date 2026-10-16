@@ -183,6 +183,14 @@ footer and paste:
 
 `limit` sets how many dispatches to show (60 on a page, 20 when compact, 200 at most), and `compact`
 renders a plain list sized for a narrow column, with no game title, status bar, navigation or footer.
+The rankings work the same way for a sidebar, and are public in compact form:
+
+```
+[ih_rankings compact="1" by="networth" limit="10"]
+```
+
+`by` is `networth` (the default), `experience`, `kills` or `crews`; `limit` is 10 by default, 50 at
+most. Without `compact` the shortcode is the full, signed-in Rankings page.
 `[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
 ### Scheduled maintenance (cron)

@@ -47,7 +47,7 @@ class IH_Shortcodes {
         if (!empty($atts['compact'])) {
             echo '<div class="ih-game ih-page-' . esc_attr($key) . ' ih-compact">';
             $p = is_user_logged_in() ? IH_Player::current() : null;
-            if (in_array($key, self::PUBLIC_PAGES, true) && IH_Game::universe_exists()) {
+            if ((in_array($key, self::PUBLIC_PAGES, true) || $key === 'rankings') && IH_Game::universe_exists()) {
                 include IH_PATH . 'includes/frontend/views/' . ($key === 'dashboard' ? '_welcome' : $key) . '.php';
             } else {
                 echo '<div class="ih-panel"><p class="ih-small"><a href="' . esc_url(IH_UI::url('dashboard')) . '">'
