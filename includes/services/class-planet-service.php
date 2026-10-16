@@ -422,7 +422,8 @@ class IH_Planets {
     public static function remote_withdraw($p, $planet_id, $amount) {
         global $wpdb;
         $planet = self::get($planet_id);
-        if (!$planet || !self::is_friendly($p, $planet)) throw new IH_Game_Exception('That building does not belong to you.');
+        // Remote access is to your own vaults only; a crewmate's vault is drawn on inside the building.
+        if (!$planet || (int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('That building does not belong to you.');
         $amount = min((int) $amount, (int) $planet->bastion_vault);
         if ($amount <= 0) throw new IH_Game_Exception('That vault is empty.');
         $ok = $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d', $amount, $planet->id, $amount));

@@ -84,7 +84,7 @@ class IH_Teams {
         if ((int) $p->team_id) throw new IH_Game_Exception('Leave your current crew first.');
         $name = trim(sanitize_text_field($name));
         if (strlen($name) < 3 || strlen($name) > 41) throw new IH_Game_Exception('Crew names must be 3 to 41 characters.');
-        if (strlen($password) < 4) throw new IH_Game_Exception('Choose a crew password of at least 4 characters.');
+        if (strlen($password) < 4 || strlen($password) > 64) throw new IH_Game_Exception('Choose a crew password of 4 to 64 characters.');
         if (!self::unlocked()) {
             throw new IH_Game_Exception(sprintf('Crews open once %d hackers are active on the net; there are %d now.',
                 (int) IH_Settings::get('team_min_active'), self::active_count()));
@@ -107,7 +107,15 @@ class IH_Teams {
         if ((int) $p->team_id) throw new IH_Game_Exception('Leave your current crew first.');
         $team = self::get($team_id);
         if (!$team) throw new IH_Game_Exception('That crew no longer exists.');
-        if (!wp_check_password((string) $password, $team->password_hash)) throw new IH_Game_Exception('Incorrect crew password.');
+        // Guessing is throttled: five wrong passwords an hour per hacker, then the door stays shut.
+        $tries_key = 'ih_crew_tries_' . (int) $p->id;
+        $tries = (int) get_transient($tries_key);
+        if ($tries >= 5) throw new IH_Game_Exception('Too many wrong crew passwords. Try again in an hour.');
+        if (strlen((string) $password) > 64 || !wp_check_password((string) $password, $team->password_hash)) {
+            set_transient($tries_key, $tries + 1, HOUR_IN_SECONDS);
+            throw new IH_Game_Exception('Incorrect crew password.');
+        }
+        delete_transient($tries_key);
         $max = self::size_limit();
         if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception(sprintf('That crew is full (%d hackers).', $max));
         self::set_player_team($p->id, $team->id);
