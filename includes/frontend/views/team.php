@@ -52,7 +52,7 @@ $unlocked = IH_Teams::unlocked();
     $board = IH_Teams::board($team->id); ?>
     <div class="ih-panel">
         <h2><?php echo esc_html($team->team_name); ?></h2>
-        <p class="ih-dim">Takedowns: <?php echo (int) $team->combat_medals; ?> &middot; Net worth: <?php echo IH_Game::fmt(IH_Teams::net_worth($team->id)); ?>
+        <p class="ih-dim">Pwns: <?php echo (int) $team->combat_medals; ?> &middot; Net worth: <?php echo IH_Game::fmt(IH_Teams::net_worth($team->id)); ?>
             &middot; <?php echo count($members); ?><?php echo $max ? ' of ' . (int) $max : ''; ?> members</p>
         <div class="ih-table-wrap">
         <table class="ih-table">

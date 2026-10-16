@@ -19,7 +19,7 @@ if (IH_Shortcodes::att('compact', false)) :
     if ($ih_by === 'teams') $ih_by = 'crews';
     if (!in_array($ih_by, ['networth', 'experience', 'kills', 'crews'], true)) $ih_by = 'networth';
     $ih_limit = max(1, min(50, (int) IH_Shortcodes::att('limit', 10)));
-    $ih_titles = ['networth' => 'Leading hackers', 'experience' => 'Most experienced hackers', 'kills' => 'Top takedowns', 'crews' => 'Leading crews'];
+    $ih_titles = ['networth' => 'Leading hackers', 'experience' => 'Most experienced hackers', 'kills' => 'Top pwns', 'crews' => 'Leading crews'];
     $ih_me = isset($p) && $p ? (int) $p->id : 0;
     $ih_my_crew = isset($p) && $p ? (int) $p->team_id : 0;
     $ih_crews = [];
@@ -33,7 +33,7 @@ if (IH_Shortcodes::att('compact', false)) :
         <?php if (!$ih_rows) : ?><p class="ih-dim ih-small">No crews have formed yet.</p><?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table ih-small">
-            <thead><tr><th>#</th><th>Crew</th><th>Leader</th><th>Members</th><th>Takedowns</th><th>Net worth</th></tr></thead>
+            <thead><tr><th>#</th><th>Crew</th><th>Leader</th><th>Members</th><th>Pwns</th><th>Net worth</th></tr></thead>
             <tbody>
             <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $i => $t) : ?>
                 <tr<?php echo (int) $t->id === $ih_my_crew ? ' class="ih-current"' : ''; ?>>
@@ -61,7 +61,7 @@ if (IH_Shortcodes::att('compact', false)) :
         <?php if (!$ih_rows) : ?><p class="ih-dim ih-small">No hackers yet.</p><?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table ih-small">
-            <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Crew</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Kills</th><th>Net worth</th></tr></thead>
+            <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Crew</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Pwns</th><th>Net worth</th></tr></thead>
             <tbody>
             <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $i => $pl) : ?>
                 <tr<?php echo (int) $pl->id === $ih_me ? ' class="ih-current"' : ''; ?>>
@@ -84,7 +84,7 @@ if (IH_Shortcodes::att('compact', false)) :
         <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
     </div>
 <?php return; endif;
-$tabs = ['networth' => 'Net Worth', 'experience' => 'Experience', 'kills' => 'Combat', 'teams' => 'Crews'];
+$tabs = ['networth' => 'Net Worth', 'experience' => 'Experience', 'kills' => 'Pwns', 'teams' => 'Crews'];
 $by = isset($_GET['by']) && is_string($_GET['by']) ? sanitize_key($_GET['by']) : '';
 if (!isset($tabs[$by])) $by = 'networth';
 ?>
@@ -103,7 +103,7 @@ if (!isset($tabs[$by])) $by = 'networth';
     <?php if (!$teams) : ?><p class="ih-dim">No crews have formed yet.</p><?php else : ?>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>#</th><th>Crew</th><th>Leader</th><th>Members</th><th>Takedowns</th><th>Net worth</th></tr></thead>
+        <thead><tr><th>#</th><th>Crew</th><th>Leader</th><th>Members</th><th>Pwns</th><th>Net worth</th></tr></thead>
         <tbody>
         <?php foreach ($teams as $i => $t) : ?>
             <tr<?php echo (int) $t->id === (int) $p->team_id ? ' class="ih-current"' : ''; ?>>
@@ -132,7 +132,7 @@ if (!isset($tabs[$by])) $by = 'networth';
     usort($players, $sorters[$by]); ?>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Crew</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Kills</th><th>Net worth</th></tr></thead>
+        <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Crew</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Pwns</th><th>Net worth</th></tr></thead>
         <tbody>
         <?php foreach (array_slice($players, 0, 100) as $i => $pl) : ?>
             <tr<?php echo (int) $pl->id === (int) $p->id ? ' class="ih-current"' : ''; ?>>

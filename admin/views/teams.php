@@ -6,7 +6,7 @@ $teams = IH_Teams::all();
     <p>No crews have formed.</p>
 <?php else : ?>
 <table class="widefat striped">
-    <thead><tr><th>Crew</th><th>Leader</th><th>Members</th><th>Takedowns</th><th>Formed</th><th></th></tr></thead>
+    <thead><tr><th>Crew</th><th>Leader</th><th>Members</th><th>Pwns</th><th>Formed</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($teams as $t) : ?>
         <tr>

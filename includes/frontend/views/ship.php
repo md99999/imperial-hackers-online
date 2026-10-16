@@ -31,7 +31,7 @@ list($forces, $pots) = IH_Player::defense($p);
             <tr><th>Rank</th><td><?php echo esc_html(IH_Game::rank_title($p->experience)); ?></td></tr>
             <tr><th>Experience</th><td><?php echo IH_Game::fmt($p->experience); ?></td></tr>
             <tr><th>Alignment</th><td><?php echo esc_html(IH_Game::alignment_label($p->alignment)); ?> (<?php echo (int) $p->alignment; ?>)</td></tr>
-            <tr><th>Computers taken down</th><td><?php echo (int) $p->kills; ?></td></tr>
+            <tr><th>Pwns (computers taken down)</th><td><?php echo (int) $p->kills; ?></td></tr>
             <tr><th>Computers lost</th><td><?php echo (int) $p->deaths; ?></td></tr>
             <tr><th>Net worth</th><td><?php echo IH_Game::fmt(IH_Player::net_worth($p)); ?></td></tr>
             <tr><th>Turns left today</th><td><?php echo (int) $p->turns_remaining; ?></td></tr>
