@@ -220,6 +220,10 @@ class IH_Planets {
         $where = $data ? 'storage' : 'your Room';
 
         if ($dir === 'take') {
+            // Crewmates can only add to each other's buildings; taking anything out is the owner's call.
+            if ((int) $planet->owner_player_id !== (int) $p->id) {
+                throw new IH_Game_Exception('Only the owner can remove or download from this building. Crewmates can assign and upload.');
+            }
             if ($data && $qty > IH_Player::holds_free($p)) {
                 throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', IH_Game::fmt(IH_Player::holds_free($p))));
             }
@@ -279,6 +283,9 @@ class IH_Planets {
             IH_Player::spend_credits($p, $amount);
             $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault + %d WHERE id = %d", $amount, $planet->id));
             return sprintf('Deposited %s credits in the vault.', IH_Game::fmt($amount));
+        }
+        if ((int) $planet->owner_player_id !== (int) $p->id) {
+            throw new IH_Game_Exception('Only the owner can withdraw from this vault. Crewmates can deposit.');
         }
         $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d", $amount, $planet->id, $amount));
         if (!$ok) throw new IH_Game_Exception('The vault does not hold that much.');
@@ -408,6 +415,7 @@ class IH_Planets {
     public static function set_fence($p, $on) {
         global $wpdb;
         $planet = self::require_friendly($p);
+        if ((int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('Only the owner can change the data fence.');
         $wpdb->update(IH_DB::t('planets'), ['fence_data' => $on ? 1 : 0], ['id' => $planet->id]);
         return $on
             ? sprintf('The data fence is on: %s now sells the data its scammers turn up, straight into the vault.', $planet->planet_name)

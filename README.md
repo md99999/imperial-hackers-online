@@ -490,7 +490,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   past them, your computer is seized. Security forces never defend a computer in a subnet: they
   are assigned to buildings only.
 - **Crews (team play):** hackers form or join a crew with a password. Crewmates share buildings
-  and honeypot fields, cannot attack each other, chat on a crew channel and rank together by
+  (they can add to each other's, but only the owner takes anything out) and honeypot fields, cannot attack each other, chat on a crew channel and rank together by
   combined net worth and takedowns. The leader can remove members, hand over the lead or disband.
   Safeguard: crews open once 12 hackers have played in the last 7 days, and a crew holds at most a
   third of the active hackers (up to the max crew size), so there is always a rival crew.

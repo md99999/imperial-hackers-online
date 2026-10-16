@@ -199,9 +199,10 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <p><?php echo IH_UI::button('leave_planet', 'Leave the building', [], 'ih-btn-alt'); ?></p>
     </div>
 
-    <?php if ($friendly) : ?>
+    <?php if ($friendly) : $ih_owner = (int) $planet->owner_player_id === (int) $p->id; ?>
     <div class="ih-panel">
         <h3>Assign and Remove</h3>
+        <?php if (!$ih_owner) : ?><p class="ih-small">This is a crewmate's building: you can assign and upload to it, but only <?php echo esc_html(IH_Player::name($planet->owner_player_id)); ?> can remove, download or withdraw.</p><?php endif; ?>
         <p class="ih-small ih-dim"><strong>Assign</strong> sends scammers, security forces or honeypots from your Room at Aurelia
             Prime to this building. <strong>Remove</strong> sends them back to your Room. Data your scammers turn up is stored
             here until you <strong>Download</strong> it into your computer's storage to sell; <strong>Upload</strong> puts data back.</p>
@@ -215,12 +216,14 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                     <td><?php echo IH_Game::fmt($planet->$what); ?></td>
                     <td><?php echo IH_Game::fmt($p->$what); ?></td>
                     <td>
+                        <?php if ($ih_owner) : ?>
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
                             <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
                             <input type="hidden" name="dir" value="take">
                             <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $planet->$what); ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Download ' : 'Remove ') . IH_Game::label($what)); ?>">
                             <button type="submit" class="ih-btn ih-btn-small"><?php echo $ih_data ? 'Download' : 'Remove'; ?></button>
                         </form>
+                        <?php else : ?><span class="ih-dim ih-small">owner only</span><?php endif; ?>
                     </td>
                     <td>
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
@@ -262,8 +265,8 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 <?php echo $ih_fence
                     ? sprintf('The data your scammers turn up is sold every hour at %d%% of its base price, straight into the vault: no turns or storage needed.', (int) IH_Settings::get('fence_percent'))
                     : 'The data your scammers turn up is kept here for you to download and sell yourself, for full market price.'; ?>
-                <?php echo IH_UI::button('set_fence', $ih_fence ? 'Keep the data instead' : 'Turn the fence on', ['on' => $ih_fence ? 0 : 1], 'ih-btn-small ih-btn-alt'); ?></p>
-            <?php if ((int) $planet->bastion_vault > 0) : ?>
+                <?php if ($ih_owner) echo IH_UI::button('set_fence', $ih_fence ? 'Keep the data instead' : 'Turn the fence on', ['on' => $ih_fence ? 0 : 1], 'ih-btn-small ih-btn-alt'); ?></p>
+            <?php if ((int) $planet->bastion_vault > 0 && $ih_owner) : ?>
                 <?php echo IH_UI::form_open('vault', 'ih-inline'); ?>
                     <input type="hidden" name="dir" value="withdraw">
                     <input type="number" name="amount" min="1" max="<?php echo (int) $planet->bastion_vault; ?>" value="<?php echo (int) $planet->bastion_vault; ?>" class="ih-num" aria-label="Withdraw amount">
