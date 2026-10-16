@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) exit;
 global $wpdb;
 $news = IH_Messages::news(12);
 ?>
+<?php if (!$p) { $ih_logo_small = false; include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
 <?php if (!$p && !IH_Settings::get('allow_new_players')) : ?>
     <div class="ih-panel">
         <h2>Hacker Registration</h2>
@@ -25,6 +26,23 @@ $news = IH_Messages::news(12);
     $sector = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $p->sector_id));
     $unread = IH_Messages::unread_count($p->id);
     ?>
+    <div class="ih-logo-row">
+        <?php $ih_logo_small = true; include IH_PATH . 'includes/frontend/views/_logo.php'; ?>
+        <div class="ih-panel">
+            <h2>Current Position</h2>
+            <p class="ih-big">Subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?></p>
+            <p class="ih-dim"><?php echo esc_html($sector ? $sector->nebula : ''); ?></p>
+            <?php if ($port) : ?>
+                <p>System: <?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?> <?php echo IH_UI::kind_badge($port); ?></p>
+            <?php endif; ?>
+            <p>
+                <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the Scanner</a>
+            </p>
+            <?php if (!(int) $p->turns_remaining) : ?>
+                <p class="ih-bad">You are out of turns for today. You can still trade while connected, manage buildings and talk to other hackers.</p>
+            <?php endif; ?>
+        </div>
+    </div>
     <div class="ih-grid">
         <div class="ih-panel">
             <h2>Hacker's Log</h2>
@@ -45,21 +63,6 @@ $news = IH_Messages::news(12);
             </table>
             <?php if ($unread) : ?>
                 <p><a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages')); ?>">You have <?php echo $unread; ?> unread message<?php echo $unread > 1 ? 's' : ''; ?></a></p>
-            <?php endif; ?>
-        </div>
-        <div class="ih-panel">
-            <h2>Current Position</h2>
-            <p class="ih-big">Subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?></p>
-            <p class="ih-dim"><?php echo esc_html($sector ? $sector->nebula : ''); ?></p>
-            <?php if ($port) : ?>
-                <p>System: <?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?> <?php echo IH_UI::kind_badge($port); ?></p>
-            <?php endif; ?>
-            <p>
-                <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('sector')); ?>">View subnet</a>
-                <a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('computer')); ?>">Scanner</a>
-            </p>
-            <?php if (!(int) $p->turns_remaining) : ?>
-                <p class="ih-bad">You are out of turns for today. You can still trade while connected, manage buildings and talk to other hackers.</p>
             <?php endif; ?>
         </div>
     </div>

@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) exit;
 global $wpdb;
 $has_universe = IH_Game::universe_exists();
 ?>
+<?php if (!IH_Shortcodes::att('compact', false)) { $ih_logo_small = false; include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
 <div class="ih-panel">
     <h2>Welcome, would-be hacker</h2>
     <p>The Imperium Hackers Group has opened its frontier to novice hackers on the colony planet Cryptara Prime. Its
