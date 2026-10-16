@@ -61,6 +61,8 @@ class IH_Settings {
             'repeat_detect_step'   => 15,
             'loot_percent'         => 25,
             'team_max_members'     => 6,
+            'team_min_active'      => 12,
+            'team_active_days'     => 7,
             'siege_hours'          => 24,
             'detect_penalty_percent' => 3,
             'raid_strength_percent' => 100,

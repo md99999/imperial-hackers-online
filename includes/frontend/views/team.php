@@ -2,19 +2,27 @@
 /** The Crew page. @var object $p */
 if (!defined('ABSPATH')) exit;
 $team = (int) $p->team_id ? IH_Teams::get($p->team_id) : null;
-$max = (int) IH_Settings::get('team_max_members');
+$max = IH_Teams::size_limit();
+$min_active = (int) IH_Settings::get('team_min_active');
+$unlocked = IH_Teams::unlocked();
 ?>
 <?php if (!$team) :
     $teams = IH_Teams::all(); ?>
     <div class="ih-grid">
         <div class="ih-panel">
             <h2>Form a crew</h2>
-            <p>Crewmates share buildings and honeypot fields, cannot attack each other, talk on a private crew channel and climb the crew rankings together.<?php if ($max) : ?> A crew holds up to <?php echo (int) $max; ?> hackers.<?php endif; ?></p>
+            <p>Crewmates share buildings and honeypot fields, cannot attack each other, talk on a private crew channel and climb the crew rankings together.<?php if ($max) : ?> A crew holds up to <?php echo (int) $max; ?> hackers right now.<?php endif; ?></p>
+            <?php if (!$unlocked) : ?>
+                <p class="ih-special">Crews open once <?php echo (int) $min_active; ?> hackers are active on the net, so there is always another crew to compete with.
+                    <?php echo IH_Teams::active_count(); ?> have played in the last <?php echo (int) max(1, (int) IH_Settings::get('team_active_days')); ?> days.</p>
+            <?php else : ?>
             <?php echo IH_UI::form_open('team_create', 'ih-stack'); ?>
                 <label>Crew name <input type="text" name="team_name" maxlength="41" required></label>
                 <label>Crew password <input type="password" name="password" minlength="4" required autocomplete="new-password"></label>
                 <button type="submit" class="ih-btn">Form crew</button>
             </form>
+            <?php endif; ?>
+            <?php if ($min_active > 0) : ?><p class="ih-small ih-dim">While the net is small, a crew can hold no more than a third of the active hackers.</p><?php endif; ?>
         </div>
         <div class="ih-panel">
             <h2>Join a crew</h2>

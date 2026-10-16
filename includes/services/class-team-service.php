@@ -36,6 +36,35 @@ class IH_Teams {
         return (int) $a->team_id > 0 && (int) $a->team_id === (int) $b->team_id;
     }
 
+    /**
+     * The safeguard against crews forming before there is anyone to compete with: hackers who have
+     * played in the last few days (team_active_days, 7 by default).
+     */
+    public static function active_count() {
+        global $wpdb;
+        $days = max(1, (int) IH_Settings::get('team_active_days'));
+        return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . IH_DB::t('players') . ' WHERE last_seen >= %s',
+            date('Y-m-d H:i:s', current_time('timestamp') - $days * DAY_IN_SECONDS)));
+    }
+
+    /** New crews can be formed once enough hackers are active (team_min_active, 0 = always). */
+    public static function unlocked() {
+        $min = (int) IH_Settings::get('team_min_active');
+        return $min <= 0 || self::active_count() >= $min;
+    }
+
+    /**
+     * How many hackers a crew may hold: the Max crew size setting and, while the safeguard is on,
+     * no more than a third of the active hackers (at least 2), so one crew can never be everyone.
+     * 0 means no limit.
+     */
+    public static function size_limit() {
+        $max = max(0, (int) IH_Settings::get('team_max_members'));
+        if ((int) IH_Settings::get('team_min_active') <= 0) return $max;
+        $third = max(2, (int) floor(self::active_count() / 3));
+        return $max ? min($max, $third) : $third;
+    }
+
     public static function is_captain($p) {
         if (!(int) $p->team_id) return false;
         $team = self::get($p->team_id);
@@ -56,6 +85,10 @@ class IH_Teams {
         $name = trim(sanitize_text_field($name));
         if (strlen($name) < 3 || strlen($name) > 41) throw new IH_Game_Exception('Crew names must be 3 to 41 characters.');
         if (strlen($password) < 4) throw new IH_Game_Exception('Choose a crew password of at least 4 characters.');
+        if (!self::unlocked()) {
+            throw new IH_Game_Exception(sprintf('Crews open once %d hackers are active on the net; there are %d now.',
+                (int) IH_Settings::get('team_min_active'), self::active_count()));
+        }
         if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('teams') . ' WHERE team_name = %s', $name))) {
             throw new IH_Game_Exception('A crew with that name already exists.');
         }
@@ -75,8 +108,8 @@ class IH_Teams {
         $team = self::get($team_id);
         if (!$team) throw new IH_Game_Exception('That crew no longer exists.');
         if (!wp_check_password((string) $password, $team->password_hash)) throw new IH_Game_Exception('Incorrect crew password.');
-        $max = (int) IH_Settings::get('team_max_members');
-        if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception('That crew is full.');
+        $max = self::size_limit();
+        if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception(sprintf('That crew is full (%d hackers).', $max));
         self::set_player_team($p->id, $team->id);
         $p->team_id = $team->id;
         self::broadcast($team->id, 0, 'New member', sprintf('%s has joined the crew.', $p->alias_name));

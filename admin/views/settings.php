@@ -6,7 +6,9 @@ $fields = [
         'allow_new_players' => ['Allow new hackers', '1 = open registration, 0 = closed.'],
         'turns_per_day' => ['Turns per day', 'Turns reset at midnight (site timezone). Unused turns do not carry over.'],
         'news_retention_days' => ['Keep news for (days)', ''],
-        'team_max_members' => ['Max crew size', 'Hackers per crew. 0 = unlimited.'],
+        'team_max_members' => ['Max crew size', 'Hackers per crew. 0 = unlimited. While the safeguard below is on, a crew is also held to a third of the active hackers.'],
+        'team_min_active' => ['Active hackers before crews open', 'New crews can only be formed once this many hackers have played recently, and while it is on no crew may hold more than a third of them, so there is always another crew to compete with. 0 turns the safeguard off.'],
+        'team_active_days' => ['Active means played in the last (days)', ''],
         'hack_news_chance' => ['DataHouse hacks in the news (%)', 'Chance that a DataHouse hack, or a hacker caught at one, makes Imperial Hacker News. An RE Shell hack always does. 0 keeps them out.'],
     ],
     'Turn costs' => [
