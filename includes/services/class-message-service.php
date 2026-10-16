@@ -49,6 +49,17 @@ class IH_Messages {
         return $sent;
     }
 
+    /** A sysop's own entry in Imperial Hacker News. Administrators only, checked here as well. */
+    public static function post_news($text) {
+        if (!current_user_can('manage_options')) throw new IH_Game_Exception('Only a site administrator can post to the news.');
+        $text = trim(preg_replace('/\s+/', ' ', sanitize_textarea_field((string) $text)));
+        if ($text === '') throw new IH_Game_Exception('Write the news entry first.');
+        if (strlen($text) > 1000) throw new IH_Game_Exception('Keep news entries under 1,000 characters.');
+        IH_Log::news('sysop', $text);
+        IH_Log::admin('news', sprintf('Posted to the news: %s', $text));
+        return 'Posted to Imperial Hacker News.';
+    }
+
     public static function system($recipient_id, $subject, $text) {
         global $wpdb;
         $wpdb->insert(IH_DB::t('messages'), [

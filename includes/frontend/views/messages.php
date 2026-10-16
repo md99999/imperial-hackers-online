@@ -62,4 +62,14 @@ IH_Messages::mark_all_read($p->id);
         <button type="submit" class="ih-btn" data-confirm="Send this message to every hacker?">Send to all hackers</button>
     </form>
 </div>
+
+<div class="ih-panel" id="ih-post-news">
+    <h3>Admin: send an entry to the news</h3>
+    <p class="ih-small ih-dim">Only site administrators see this. The entry appears in Imperial Hacker News, and in the news
+        widget, straight away, marked Sysop. Everyone who reads the news sees it, signed in or not.</p>
+    <?php echo IH_UI::form_open('post_news', 'ih-stack'); ?>
+        <label>News entry <textarea name="news" rows="3" maxlength="1000" required></textarea></label>
+        <button type="submit" class="ih-btn" data-confirm="Post this to Imperial Hacker News?">Post to the news</button>
+    </form>
+</div>
 <?php endif; ?>

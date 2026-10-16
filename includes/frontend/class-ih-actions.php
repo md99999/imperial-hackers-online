@@ -173,6 +173,8 @@ class IH_Actions {
                 return [[IH_Messages::delete($p, self::int('message_id'))], null];
             case 'delete_read':
                 return [[IH_Messages::delete_read($p)], null];
+            case 'post_news':
+                return [[IH_Messages::post_news(self::field('news'))], null];
             case 'broadcast':
                 $n = IH_Messages::broadcast(self::text('subject'), self::field('message'));
                 return [[sprintf('Announcement sent to %s hacker%s.', IH_Game::fmt($n), $n === 1 ? '' : 's')], null];

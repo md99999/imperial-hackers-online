@@ -20,7 +20,7 @@ $labels = [
     'forge' => 'Founding', 'new_player' => 'New hacker', 'destroyed' => 'Computer lost',
     'planet' => 'Buildings', 'worldseed' => 'Shell Company', 'ship' => 'Computers',
     'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion', 'raid' => 'Raid', 'hack' => 'Hack', 'caught' => 'Caught',
-    'team' => 'Crews', 'trade' => 'Trade', 'bastion' => 'Security Stack', 'combat' => 'Combat', 'explore' => 'Exploration',
+    'sysop' => 'Sysop', 'team' => 'Crews', 'trade' => 'Trade', 'bastion' => 'Security Stack', 'combat' => 'Combat', 'explore' => 'Exploration',
 ];
 ?>
 <?php if ($compact) : ?>
