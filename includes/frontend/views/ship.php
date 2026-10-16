@@ -1,5 +1,5 @@
 <?php
-/** The Computer System page. @var object $p */
+/** The My Computer page. @var object $p */
 if (!defined('ABSPATH')) exit;
 $ship = IH_Player::ship($p);
 list($forces, $pots) = IH_Player::defense($p);

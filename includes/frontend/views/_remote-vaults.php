@@ -1,7 +1,7 @@
 <?php
 /**
  * "Your vaults": withdraw from any building you own without travelling to it. Shown on the
- * Computer System page, and at the Imperial Store and inside Aurelia Prime.
+ * My Computer page, and at the Imperial Store and inside Aurelia Prime.
  *
  * @var object $p
  */

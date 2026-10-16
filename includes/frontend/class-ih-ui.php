@@ -19,7 +19,7 @@ class IH_UI {
         'map'       => ['Imperial Hackers - Map', 'imperial-hackers-online-map', 'ih_map', 'Map'],
         'planet'    => ['Imperial Hackers - Buildings', 'imperial-hackers-online-buildings', 'ih_buildings', 'Buildings'],
         'team'      => ['Imperial Hackers - Crew', 'imperial-hackers-online-crew', 'ih_crew', 'Crew'],
-        'ship'      => ['Imperial Hackers - Computer System', 'imperial-hackers-online-computer', 'ih_computer', 'Computer'],
+        'ship'      => ['Imperial Hackers - My Computer', 'imperial-hackers-online-computer', 'ih_computer', 'My Computer'],
         'messages'  => ['Imperial Hackers - Messages', 'imperial-hackers-online-messages', 'ih_messages', 'Messages'],
         'rankings'  => ['Imperial Hackers - Rankings', 'imperial-hackers-online-rankings', 'ih_rankings', 'Rankings'],
         'gazette'   => ['Imperial Hackers - Imperial Hacker News', 'imperial-hackers-online-news', 'ih_news', 'News'],

@@ -161,7 +161,8 @@ pages stand out in the WordPress Pages list.
 | Imperial Hackers - Map | `imperial-hackers-online-map` | `[ih_map]` |
 | Imperial Hackers - Scanner | `imperial-hackers-online-scanner` | `[ih_scanner]` |
 | Imperial Hackers - Buildings | `imperial-hackers-online-buildings` | `[ih_buildings]` |
-| Imperial Hackers - Computer System | `imperial-hackers-online-computer` | `[ih_computer]` |
+| Imperial Hackers - Crew | `imperial-hackers-online-crew` | `[ih_crew]` |
+| Imperial Hackers - My Computer | `imperial-hackers-online-computer` | `[ih_computer]` |
 | Imperial Hackers - Messages | `imperial-hackers-online-messages` | `[ih_messages]` |
 | Imperial Hackers - Rankings | `imperial-hackers-online-rankings` | `[ih_rankings]` |
 | Imperial Hackers - Imperial Hacker News | `imperial-hackers-online-news` | `[ih_news]` |
@@ -493,7 +494,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   combined net worth and takedowns. The leader can remove members, hand over the lead or disband.
 - **Building wealth:** with the data fence on (the default), a building sells the data its scammers
   turn up every hour at 60% of base price, straight into its vault. Vaults can be drawn on from
-  anywhere on the Computer System page, and owners get a daily
+  anywhere on the My Computer page, and owners get a daily
   earnings message.
 - **Sieges:** another hacker's building can't be taken in one sitting. The first attack starts a
   siege; the building can only be claimed after the siege window (24 hours by default) and never on

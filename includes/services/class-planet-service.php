@@ -416,7 +416,7 @@ class IH_Planets {
 
     /**
      * Withdraws from one of your vaults without travelling to it. The Imperium's bank keeps a line to
-     * every vault on the net, so this works from anywhere: the Computer System page, the Imperial
+     * every vault on the net, so this works from anywhere: the My Computer page, the Imperial
      * Store and Aurelia Prime all offer it. Credits drawn out are on hand, and lootable, from then on.
      */
     public static function remote_withdraw($p, $planet_id, $amount) {
@@ -453,7 +453,7 @@ class IH_Planets {
             FROM $t WHERE owner_player_id > 0 GROUP BY owner_player_id HAVING SUM(earned_today) > 0");
         foreach ($rows as $r) {
             IH_Messages::system((int) $r->owner_player_id, 'Daily building earnings', sprintf(
-                'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it from the Your vaults panel on your Computer System page.',
+                'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it from the Your vaults panel on the My Computer page.',
                 (int) $r->n === 1 ? 'building' : (int) $r->n . ' buildings', IH_Game::fmt($r->earned),
                 IH_Game::fmt((int) $r->earned - (int) $r->fenced), IH_Game::fmt($r->fenced)));
         }

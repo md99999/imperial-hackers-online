@@ -8,7 +8,8 @@ Created automatically by Imperial Hackers Online → Dashboard → **Create page
 | Imperial Hackers - Map | imperial-hackers-online-map | [ih_map] |
 | Imperial Hackers - Scanner | imperial-hackers-online-scanner | [ih_scanner] |
 | Imperial Hackers - Buildings | imperial-hackers-online-buildings | [ih_buildings] |
-| Imperial Hackers - Computer System | imperial-hackers-online-computer | [ih_computer] |
+| Imperial Hackers - Crew | imperial-hackers-online-crew | [ih_crew] |
+| Imperial Hackers - My Computer | imperial-hackers-online-computer | [ih_computer] |
 | Imperial Hackers - Messages | imperial-hackers-online-messages | [ih_messages] |
 | Imperial Hackers - Rankings | imperial-hackers-online-rankings | [ih_rankings] |
 | Imperial Hackers - Imperial Hacker News | imperial-hackers-online-news | [ih_news] |
