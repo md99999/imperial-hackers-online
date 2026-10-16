@@ -4,8 +4,8 @@
  *
  *   [ih_rankings compact="1" by="networth" limit="10"]
  *
- * compact "1" for a plain top-N list with no tabs, which suits a sidebar widget; it is public, so
- *         visitors see it too
+ * compact "1" for a top-N table with no tabs or game chrome, for a widget or another page; it is
+ *         public, so visitors see it too
  * by      networth (default), experience, kills or crews
  * limit   how many to list when compact; 10 by default, 50 at most
  *
@@ -22,29 +22,65 @@ if (IH_Shortcodes::att('compact', false)) :
     $ih_titles = ['networth' => 'Leading hackers', 'experience' => 'Most experienced hackers', 'kills' => 'Top takedowns', 'crews' => 'Leading crews'];
     $ih_me = isset($p) && $p ? (int) $p->id : 0;
     $ih_my_crew = isset($p) && $p ? (int) $p->team_id : 0;
-    $ih_rows = [];
-    if ($ih_by === 'crews') {
-        foreach (IH_Teams::all() as $t) $ih_rows[] = ['name' => $t->team_name, 'value' => IH_Teams::net_worth($t->id), 'unit' => 'cr', 'mine' => (int) $t->id === $ih_my_crew];
-    } else {
-        foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('players')) as $pl) {
-            $v = $ih_by === 'networth' ? IH_Player::net_worth($pl) : ($ih_by === 'experience' ? (int) $pl->experience : (int) $pl->kills);
-            $ih_rows[] = ['name' => $pl->alias_name, 'value' => $v, 'unit' => $ih_by === 'networth' ? 'cr' : ($ih_by === 'experience' ? 'xp' : ''), 'mine' => (int) $pl->id === $ih_me];
-        }
-    }
-    usort($ih_rows, function ($a, $b) { return $b['value'] <=> $a['value']; });
+    $ih_crews = [];
+    foreach (IH_Teams::all() as $t) { $t->worth = IH_Teams::net_worth($t->id); $ih_crews[(int) $t->id] = $t; }
     ?>
     <div class="ih-panel ih-rankings-compact">
         <h3><?php echo esc_html($ih_titles[$ih_by]); ?></h3>
-        <?php if (!$ih_rows) : ?>
-            <p class="ih-dim ih-small"><?php echo $ih_by === 'crews' ? 'No crews have formed yet.' : 'No hackers yet.'; ?></p>
-        <?php else : ?>
-            <ol class="ih-small">
-                <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $r) : ?>
-                    <li<?php echo $r['mine'] ? ' class="ih-current"' : ''; ?>><?php echo esc_html($r['name']); ?>
-                        <span class="ih-dim"><?php echo IH_Game::fmt($r['value']) . ($r['unit'] ? ' ' . esc_html($r['unit']) : ''); ?></span></li>
-                <?php endforeach; ?>
-            </ol>
+    <?php if ($ih_by === 'crews') :
+        $ih_rows = array_values($ih_crews);
+        usort($ih_rows, function ($a, $b) { return $b->worth <=> $a->worth; }); ?>
+        <?php if (!$ih_rows) : ?><p class="ih-dim ih-small">No crews have formed yet.</p><?php else : ?>
+        <div class="ih-table-wrap">
+        <table class="ih-table ih-small">
+            <thead><tr><th>#</th><th>Crew</th><th>Leader</th><th>Members</th><th>Takedowns</th><th>Net worth</th></tr></thead>
+            <tbody>
+            <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $i => $t) : ?>
+                <tr<?php echo (int) $t->id === $ih_my_crew ? ' class="ih-current"' : ''; ?>>
+                    <td><?php echo $i + 1; ?></td>
+                    <td><?php echo esc_html($t->team_name); ?></td>
+                    <td><?php echo esc_html(IH_Player::name($t->captain_player_id)); ?></td>
+                    <td><?php echo (int) $t->members; ?></td>
+                    <td><?php echo (int) $t->combat_medals; ?></td>
+                    <td><?php echo IH_Game::fmt($t->worth); ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        </div>
         <?php endif; ?>
+    <?php else :
+        $ih_rows = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players'));
+        foreach ($ih_rows as $pl) $pl->worth = IH_Player::net_worth($pl);
+        $ih_sort = [
+            'networth' => function ($a, $b) { return $b->worth <=> $a->worth; },
+            'experience' => function ($a, $b) { return $b->experience <=> $a->experience; },
+            'kills' => function ($a, $b) { return [$b->kills, $a->deaths] <=> [$a->kills, $b->deaths]; },
+        ];
+        usort($ih_rows, $ih_sort[$ih_by]); ?>
+        <?php if (!$ih_rows) : ?><p class="ih-dim ih-small">No hackers yet.</p><?php else : ?>
+        <div class="ih-table-wrap">
+        <table class="ih-table ih-small">
+            <thead><tr><th>#</th><th>Hacker</th><th>Rank</th><th>Crew</th><th>Computer</th><th>Experience</th><th>Alignment</th><th>Kills</th><th>Net worth</th></tr></thead>
+            <tbody>
+            <?php foreach (array_slice($ih_rows, 0, $ih_limit) as $i => $pl) : ?>
+                <tr<?php echo (int) $pl->id === $ih_me ? ' class="ih-current"' : ''; ?>>
+                    <td><?php echo $i + 1; ?></td>
+                    <td><?php echo esc_html($pl->alias_name); ?></td>
+                    <td><?php echo esc_html(IH_Game::rank_title($pl->experience)); ?></td>
+                    <td><?php echo esc_html(isset($ih_crews[(int) $pl->team_id]) ? $ih_crews[(int) $pl->team_id]->team_name : ''); ?></td>
+                    <td><?php echo esc_html(IH_Ships::get($pl->ship_type)['name']); ?></td>
+                    <td><?php echo IH_Game::fmt($pl->experience); ?></td>
+                    <td><?php echo esc_html(IH_Game::alignment_label($pl->alignment)); ?></td>
+                    <td><?php echo (int) $pl->kills; ?></td>
+                    <td><?php echo IH_Game::fmt($pl->worth); ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        </div>
+        <?php endif; ?>
+    <?php endif; ?>
         <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
     </div>
 <?php return; endif;

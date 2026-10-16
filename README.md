@@ -190,7 +190,9 @@ The rankings work the same way for a sidebar, and are public in compact form:
 ```
 
 `by` is `networth` (the default), `experience`, `kills` or `crews`; `limit` is 10 by default, 50 at
-most. Without `compact` the shortcode is the full, signed-in Rankings page.
+most. Compact shows a table (#, Hacker, Rank, Crew, Computer, Experience, Alignment, Kills, Net
+worth; or the crew columns for `crews`), with a horizontal scroll in a narrow column. Without
+`compact` the shortcode is the full, signed-in Rankings page.
 `[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
 ### Scheduled maintenance (cron)
