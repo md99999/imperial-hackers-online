@@ -70,6 +70,26 @@ class IH_Settings {
         ];
     }
 
+    /**
+     * Ceilings for the percentage settings, so a typo or a heavy hand (1000%) cannot break the
+     * economy or the odds. Values above a ceiling are saved at the ceiling. Chances top out at 100;
+     * the multipliers that are meant to go above 100 have their own, higher ceilings.
+     */
+    const MAX = [
+        'port_regen_percent'         => 50,
+        'datahouse_discount_percent' => 90,
+        'fence_percent'              => 100,
+        'planet_output_percent'      => 1000,
+        'discovery_chance'           => 100,
+        'raid_chance'                => 100,
+        'detect_chance'              => 80,
+        'hack_news_chance'           => 100,
+        'repeat_detect_step'         => 80,
+        'loot_percent'               => 100,
+        'detect_penalty_percent'     => 100,
+        'raid_strength_percent'      => 500,
+    ];
+
     /** Settings that are free text rather than integers. (None at present: every setting is a number.) */
     public static function text_keys() {
         return [];
@@ -85,13 +105,21 @@ class IH_Settings {
         return isset($all[$key]) ? $all[$key] : null;
     }
 
+    /** Settings the last update() brought down to their ceiling: [key => ceiling]. */
+    public static $capped = [];
+
     public static function update(array $values) {
+        self::$capped = [];
         $current = self::all();
         foreach (self::defaults() as $key => $default) {
             if (!array_key_exists($key, $values)) continue;
             $current[$key] = in_array($key, self::text_keys(), true)
                 ? sanitize_text_field($values[$key])
                 : max(0, (int) $values[$key]);
+            if (isset(self::MAX[$key]) && $current[$key] > self::MAX[$key]) {
+                self::$capped[$key] = self::MAX[$key];
+                $current[$key] = self::MAX[$key];
+            }
         }
         $current['turns_per_day'] = max(1, $current['turns_per_day']);
         update_option(self::OPTION, $current);

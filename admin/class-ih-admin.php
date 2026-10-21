@@ -258,7 +258,13 @@ class IH_Admin {
     private static function do_save_settings() {
         IH_Settings::update(self::post_array('ih'));
         IH_Log::admin('settings', 'Settings updated.');
-        self::notice('success', 'Settings saved.');
+        if (IH_Settings::$capped) {
+            $list = [];
+            foreach (IH_Settings::$capped as $key => $max) $list[] = sprintf('%s (%d%%)', ucfirst(str_replace('_', ' ', $key)), $max);
+            self::notice('warning', 'Settings saved. These were above their ceiling and were saved at the ceiling: ' . implode(', ', $list) . '.');
+        } else {
+            self::notice('success', 'Settings saved.');
+        }
     }
 
     private static function do_player_update() {

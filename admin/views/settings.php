@@ -66,9 +66,10 @@ $fields = [
                     <th><label for="ih-<?php echo esc_attr($key); ?>"><?php echo esc_html($row[0]); ?></label></th>
                     <td>
                         <input id="ih-<?php echo esc_attr($key); ?>" name="ih[<?php echo esc_attr($key); ?>]"
-                               type="<?php echo $text ? 'text' : 'number'; ?>" <?php echo $text ? '' : 'min="0"'; ?>
+                               type="<?php echo $text ? 'text' : 'number'; ?>" <?php echo $text ? '' : 'min="0"'; ?> <?php echo isset(IH_Settings::MAX[$key]) ? 'max="' . (int) IH_Settings::MAX[$key] . '"' : ''; ?>
                                value="<?php echo esc_attr($s[$key]); ?>" class="<?php echo $text ? 'regular-text' : 'small-text'; ?>">
                         <?php if ($row[1]) : ?><p class="description"><?php echo esc_html($row[1]); ?></p><?php endif; ?>
+                        <?php if (isset(IH_Settings::MAX[$key])) : ?><p class="description">Highest allowed: <?php echo (int) IH_Settings::MAX[$key]; ?>%.</p><?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
