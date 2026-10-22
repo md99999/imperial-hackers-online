@@ -450,7 +450,7 @@ class IH_Player {
     }
 
     /**
-     * Computer lost, to a raid, a rival or the Colonial Defenders: exactly like a ship loss in Imperial
+     * Computer lost, to a raid, a rival or the Colonial Counter Hack Team: exactly like a ship loss in Imperial
      * Barons. The hacker is back in Aurelia on a fresh Scrapdeck 386 and grounded for the day,
      * having lost the computer, its data and the Room. Credits, rank, buildings and everything
      * in them, vaults included, are kept.

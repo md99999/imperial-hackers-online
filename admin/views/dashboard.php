@@ -15,7 +15,7 @@ $locations = get_registered_nav_menus();
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players')); ?></strong>Hackers</div>
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('teams')); ?></strong>Crews</div>
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players', "last_seen >= '" . esc_sql(date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)) . "'")); ?></strong>Active today</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Colonial Defenders groups</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Colonial Counter Hack Team groups</div>
 </div>
 
 <?php if (!$universe) : ?>

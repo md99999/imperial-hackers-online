@@ -178,7 +178,7 @@ class IH_Combat {
 
         $owner = self::fleet_owner_label($fleet);
         $pots = self::is_honeypot_field($fleet);
-        // A honeypot field soaks up the attack decoy by decoy; a Colonial Defenders division fights back.
+        // A honeypot field soaks up the attack decoy by decoy; a Colonial Counter Hack Team division fights back.
         $r = $pots
             ? self::resolve($fighters, IH_Player::ship($p)['off'], 0, $fleet->fighter_count, 1.0)
             : self::resolve($fighters, IH_Player::ship($p)['off'], $fleet->fighter_count, 0, self::fleet_odds($fleet));
@@ -496,13 +496,13 @@ class IH_Combat {
         return ['level' => $level, 'label' => self::DEFENCE_LABELS[$level], 'value' => $holds];
     }
 
-    /** The Colonial Defenders' defensive tools: what spots a hacker on a connection or a route hop. */
+    /** The Colonial Counter Hack Team's defensive tools: what spots a hacker on a connection or a route hop. */
     const DEFENSIVE_TOOLS = ['an Intrusion Detection Sentinel', 'a Packet Sniffer', 'a SIEM Correlator', 'a Canary Token',
         'an EDR Agent', 'a Log Watcher', 'a Honeytoken Tripwire', 'a Deep Packet Inspector'];
 
     /**
      * Blue team detection. Outside the Imperial Core, a connection or a route hop can trip one of the
-     * Colonial Defenders' defensive tools. The hacker is kicked off at once: the turn already spent
+     * Colonial Counter Hack Team's defensive tools. The hacker is kicked off at once: the turn already spent
      * is lost, nothing is gained, a fine comes off the credits on hand, and one honeypot is burned
      * (never the last one).
      *
@@ -521,11 +521,11 @@ class IH_Combat {
         if ($pot) IH_Player::add($p, ['shield_points' => -1]);
         $tool = self::DEFENSIVE_TOOLS[array_rand(self::DEFENSIVE_TOOLS)];
         $doing = $what === 'connect' ? 'you were kicked off' : sprintf('you were bounced back to subnet %s', IH_Game::subnet($p->sector_id));
-        return sprintf('A Colonial Defenders defensive tool, %s, detected you in subnet %s: %s and lost %s credits%s.%s Better luck next time.',
+        return sprintf('A Colonial Counter Hack Team defensive tool, %s, detected you in subnet %s: %s and lost %s credits%s.%s Better luck next time.',
             $tool, IH_Game::subnet($sector), $doing, IH_Game::fmt($fine), $pot ? ' and a honeypot' : '', $note !== '' ? ' ' . $note : '');
     }
 
-    /** Whether a deployed group is a hacker's honeypot field rather than a Colonial Defenders division. */
+    /** Whether a deployed group is a hacker's honeypot field rather than a Colonial Counter Hack Team division. */
     public static function is_honeypot_field($fleet) {
         return (int) $fleet->owner_player_id > 0;
     }
@@ -582,7 +582,7 @@ class IH_Combat {
     }
 
     /**
-     * Hostile defences (honeypots or Colonial Defenders security forces) deployed in each of the given subnets, in one query rather than one
+     * Hostile defences (honeypots or Colonial Counter Hack Team security forces) deployed in each of the given subnets, in one query rather than one
      * per subnet. Hostile means not yours or your crew's, the same test fleet_is_friendly() applies to one group.
      *
      * @return array [sector_id => security forces]

@@ -175,7 +175,7 @@ list($usable) = IH_Player::defense($p);
                 <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> <?php echo $field ? 'honeypots' : 'security forces'; ?></strong>
                 belonging to <?php echo esc_html(IH_Combat::fleet_owner_label($f)); ?>
                 <span class="ih-dim">(<?php echo esc_html($f->fleet_mode); ?>)</span>
-                <?php if ($faction) : ?><br><span class="ih-small ih-dim">A Colonial Defenders division. <?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
+                <?php if ($faction) : ?><br><span class="ih-small ih-dim">A Colonial Counter Hack Team division. <?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
             </div>
             <div>
                 <?php if ($friendly) : ?>

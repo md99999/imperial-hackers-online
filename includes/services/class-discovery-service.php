@@ -90,7 +90,7 @@ class IH_Discovery {
             'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
         ]);
-        self::report($p, 'connected to a Colonial Defenders honeypot, and the connection set off an alert in the Sentinel Corps SIEM.');
+        self::report($p, 'connected to a Colonial Counter Hack Team honeypot, and the connection set off an alert in the Sentinel Corps SIEM.');
         return 'A juicy-looking server with "passwords.xlsx" on the desktop... it is a honeypot! Your connection sets off an alert in the Sentinel Corps SIEM, and they lock onto you.';
     }
 

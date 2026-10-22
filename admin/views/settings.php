@@ -44,8 +44,8 @@ $fields = [
         'raid_chance' => ['Raid chance %', 'Chance of a raid on each route hop or connection just outside the Imperial Core; it rises by a tenth of itself for every hop further from Aurelia. 0 turns raids off.'],
         'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid. 100 is the default.'],
     ],
-    'Colonial Defenders detection' => [
-        'detect_chance' => ['Detection chance %', 'Chance that a Colonial Defenders defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost, you pay a fine and lose one honeypot (never the last). 0 turns detection off.'],
+    'Colonial Counter Hack Team detection' => [
+        'detect_chance' => ['Detection chance %', 'Chance that a Colonial Counter Hack Team defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost, you pay a fine and lose one honeypot (never the last). 0 turns detection off.'],
         'detect_penalty_percent' => ['Fine (% of credits on hand)', 'What a detection costs, at least 25 credits.'],
         'repeat_free_visits' => ['Free repeat visits to a DataHouse', 'Connections to the same DataHouse within 24 hours before its defenders start watching for you.'],
         'repeat_detect_step' => ['Extra detection % per repeat visit', 'Added to the chance of being caught for each connection to the same DataHouse beyond the free ones, in the last 24 hours (capped at 80%). This applies in the Imperial Core too.'],
