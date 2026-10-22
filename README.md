@@ -167,6 +167,7 @@ pages stand out in the WordPress Pages list.
 | Imperial Hackers - Rankings | `imperial-hackers-online-rankings` | `[ih_rankings]` |
 | Imperial Hackers - Imperial Hacker News | `imperial-hackers-online-news` | `[ih_news]` |
 | Imperial Hackers - How to Play | `imperial-hackers-online-how-to-play` | `[ih_howto]` |
+| Imperial Hackers - FAQ | `imperial-hackers-online-faq` | `[ih_faq]` |
 
 If you create pages by hand, keep these slugs; the plugin finds pages by slug.
 
@@ -193,7 +194,9 @@ The rankings work the same way for a sidebar, and are public in compact form:
 most. Compact shows a table (#, Hacker, Rank, Crew, Computer, Experience, Alignment, Kills, Net
 worth; or the crew columns for `crews`), with a horizontal scroll in a narrow column. Without
 `compact` the shortcode is the full, signed-in Rankings page.
-`[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
+`[ih_faq]` is a public FAQ page answering the questions hackers ask most (defending, attacking,
+honeypots, security forces, scammers, a new hacker's strategy); add questions in
+`includes/frontend/views/faq.php`. `[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
 ### Scheduled maintenance (cron)
 

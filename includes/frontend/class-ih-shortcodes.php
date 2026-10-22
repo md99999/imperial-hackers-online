@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) exit;
  */
 class IH_Shortcodes {
     /** Pages readable without signing in or having a hacker. */
-    const PUBLIC_PAGES = ['dashboard', 'howto', 'gazette'];
+    const PUBLIC_PAGES = ['dashboard', 'howto', 'gazette', 'faq'];
 
     /** Attributes the current shortcode was called with; views read them through atts(). */
     private static $atts = [];

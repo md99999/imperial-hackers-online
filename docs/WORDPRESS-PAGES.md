@@ -14,6 +14,7 @@ Created automatically by Imperial Hackers Online → Dashboard → **Create page
 | Imperial Hackers - Rankings | imperial-hackers-online-rankings | [ih_rankings] |
 | Imperial Hackers - Imperial Hacker News | imperial-hackers-online-news | [ih_news] |
 | Imperial Hackers - How to Play | imperial-hackers-online-how-to-play | [ih_howto] |
+| Imperial Hackers - FAQ | imperial-hackers-online-faq | [ih_faq] |
 
 If you create the pages by hand, keep these slugs: the plugin finds the pages by slug.
 *Create pages & menu* adopts existing pages with these slugs instead of duplicating them.

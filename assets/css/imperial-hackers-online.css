@@ -347,3 +347,10 @@
   .ih-logo-row > .ih-panel { flex: 1 1 280px; margin: 0; }
   .ih-logo-wrap.ih-logo-small .ih-logo { zoom: .5; }
   @media (max-width: 640px) { .ih-logo-wrap .ih-logo { zoom: .55; } .ih-logo-wrap.ih-logo-small .ih-logo { zoom: .45; } }
+
+/* FAQ page: one collapsible question per row. */
+.ih-faq-item { border-top: 1px solid var(--ih-border, #1d4a2c); padding: 10px 0; }
+.ih-faq-item summary { font-weight: bold; }
+.ih-faq-answer { margin: 8px 0 0 1.2em; }
+.ih-faq-answer ul, .ih-faq-answer ol { margin: .4em 0 .4em 1.2em; }
+.ih-faq-answer li { margin-bottom: .4em; }

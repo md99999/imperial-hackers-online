@@ -24,6 +24,7 @@ class IH_UI {
         'rankings'  => ['Imperial Hackers - Rankings', 'imperial-hackers-online-rankings', 'ih_rankings', 'Rankings'],
         'gazette'   => ['Imperial Hackers - Imperial Hacker News', 'imperial-hackers-online-news', 'ih_news', 'News'],
         'howto'     => ['Imperial Hackers - How to Play', 'imperial-hackers-online-how-to-play', 'ih_howto', 'How to Play'],
+        'faq'       => ['Imperial Hackers - FAQ', 'imperial-hackers-online-faq', 'ih_faq', 'FAQ'],
     ];
 
     public static function url($key, $args = []) {
