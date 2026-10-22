@@ -62,7 +62,10 @@ $ih_faq = [
                 attack has started a siege; claim it once the siege runs out for a capture bonus of experience.</li>
             <li><strong>A honeypot field</strong> holding a subnet: burn it down to free the subnet.</li>
             <li><strong>A Colonial Counter Hack Team group:</strong> the Imperium pays a bounty for each security force you knock out
-                (attacking the White Hat Institute or the Bug Bounty League hurts your alignment instead).</li>
+                (attacking the White Hat Institute or the Bug Bounty League hurts your alignment instead). You find these groups
+                with the Scanner: its network scan flags subnets next door that hold hostile defences, and once you are in their
+                subnet, its Subnet defences panel lists each group with an Attack button. Offensive groups strike as you route in,
+                so carry enough honeypots.</li>
         </ul>
         <p>Before you attack a rival computer, check <em>Your attack</em> beside it: Outmatched, Even, Favoured or Overwhelming.</p>',
 
