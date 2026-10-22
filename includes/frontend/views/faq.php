@@ -25,12 +25,12 @@ $ih_faq = [
                 <em>Route &amp; Connect</em> or <em>Route &amp; Hack In</em> to get there in one click.</li>
             <li><strong>' . $ih_url('planet', 'Buildings') . ':</strong> once your runs have paid for one, your buildings turn
                 scammers into wealth while you are away. Assign scammers, security forces and honeypots, build the Security
-                Stack and watch each building's Defence rating and earnings.</li>
+                Stack and watch each building\'s Defence rating and earnings.</li>
         </ol>
-        <p><strong>' . $ih_url('ship', 'My Computer') . '</strong> is your computer's status page. It shows your storage, the
+        <p><strong>' . $ih_url('ship', 'My Computer') . '</strong> is your computer\'s status page. It shows your storage, the
         security forces it can command and the honeypots on board, its Defence and Offence ratings, your hacker record
         (rank, experience, pwns, net worth, turns left), the data in storage (with a Wipe button), what waits in your Room at
-        Aurelia Prime, and <em>Your vaults</em>, where you can draw on any building's vault from anywhere. You can rename
+        Aurelia Prime, and <em>Your vaults</em>, where you can draw on any building\'s vault from anywhere. You can rename
         your computer there too.</p>',
 
     'How do I defend my building?' => '
