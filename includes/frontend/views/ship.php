@@ -10,8 +10,8 @@ list($forces, $pots) = IH_Player::defense($p);
         <p class="ih-dim"><?php echo esc_html($ship['name']); ?> &middot; <?php echo esc_html($ship['desc']); ?></p>
         <table class="ih-table ih-kv">
             <tr><th>Storage</th><td><?php echo (int) $p->cargo_holds; ?> of <?php echo (int) $ship['max_holds']; ?> max (<?php echo IH_Player::holds_free($p); ?> free)</td></tr>
-            <tr><th>Security forces it runs</th><td><?php echo IH_Game::fmt($forces); ?> of <?php echo IH_Game::fmt($ship['max_fighters']); ?></td></tr>
-            <tr><th>Honeypots it runs</th><td><?php echo IH_Game::fmt($pots); ?> of <?php echo IH_Game::fmt($ship['max_shields']); ?></td></tr>
+            <tr><th>Security forces it can command</th><td><?php echo IH_Game::fmt($forces); ?> of <?php echo IH_Game::fmt($ship['max_fighters']); ?></td></tr>
+            <tr><th>Honeypots on board</th><td><?php echo IH_Game::fmt($pots); ?> of <?php echo IH_Game::fmt($ship['max_shields']); ?></td></tr>
             <?php $def_r = IH_Combat::defence_rating($pots); $off_r = IH_Combat::offence_rating($p); ?>
             <tr><th>Defence rating</th><td><?php echo IH_UI::rating_badge($def_r, sprintf('%s honeypots on board: they outlast an attack of up to %s', IH_Game::fmt($pots), IH_Game::fmt(floor($pots / IH_Combat::LUCK)))); ?>
                 <span class="ih-dim ih-small">from your honeypots; a <?php echo esc_html($ship['name']); ?> carries up to <?php echo IH_Game::fmt($ship['max_shields']); ?></span></td></tr>
