@@ -39,7 +39,7 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
                     <td><?php echo IH_Game::fmt($run['value']); ?></td>
                     <td><?php echo (int) $run['turns']; ?> <span class="ih-dim ih-small">(<?php echo (int) $run['hops']; ?> hop<?php echo $run['hops'] === 1 ? '' : 's'; ?> + connect)</span></td>
                     <td><?php if ($run['reachable']) {
-                            echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $run['port']->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo IH_UI::button('fly', IH_UI::connect_label($run['port'], true), ['target' => (int) $run['port']->sector_id, 'dock' => 1], 'ih-btn-small');
                         } else {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } ?></td>

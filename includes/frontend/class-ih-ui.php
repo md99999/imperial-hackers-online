@@ -142,6 +142,15 @@ class IH_UI {
     }
 
     /**
+     * The label for connecting to a system: you hack in to a DataHouse, and connect to a Syndicate
+     * or a shop. With $route, the Route & ... version.
+     */
+    public static function connect_label($port, $route = false) {
+        $verb = ($port && IH_Ports::is_datahouse($port)) ? 'Hack In' : 'Connect';
+        return $route ? 'Route & ' . $verb : $verb;
+    }
+
+    /**
      * A subnet number that routes you there and connects (Route & Connect), when that is possible:
      * there is a system, you are not already in it, and you have the turns. Otherwise it is plain
      * text, with the reason.

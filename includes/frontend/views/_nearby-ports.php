@@ -44,7 +44,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
                     <td><?php echo (int) $ih_turns; ?></td>
                     <td><?php echo IH_UI::risk_badge($ih_risk); ?></td>
                     <td><?php if ($ih_reachable) {
-                            echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo IH_UI::button('fly', IH_UI::connect_label($ih_port, true), ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
                         } else {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } ?></td>

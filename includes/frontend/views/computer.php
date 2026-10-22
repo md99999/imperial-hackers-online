@@ -66,7 +66,7 @@ include IH_PATH . 'includes/frontend/views/sector.php';
             </ol>
             <?php echo IH_UI::button('autopilot', 'Auto-Route', ['target' => $target]); ?>
             <?php if (IH_Ports::in_sector($target)) : ?>
-                <?php echo IH_UI::button('fly', 'Route & Connect', ['target' => $target, 'dock' => 1], 'ih-btn-alt'); ?>
+                <?php echo IH_UI::button('fly', IH_UI::connect_label(IH_Ports::in_sector($target), true), ['target' => $target, 'dock' => 1], 'ih-btn-alt'); ?>
             <?php endif; ?>
             <p class="ih-small ih-dim">Auto-Route stops early if you run out of turns or meet trouble.
                 <strong>Route &amp; Connect</strong> does the same and connects to the system when you arrive,
@@ -113,7 +113,7 @@ include IH_PATH . 'includes/frontend/views/sector.php';
                         <td>
                             <a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $port->sector_id])); ?>">Route</a>
                             <?php if ($m['reachable']) {
-                                echo ' ' . IH_UI::button('fly', 'Route & Connect', ['target' => (int) $port->sector_id, 'dock' => 1], 'ih-btn-small');
+                                echo ' ' . IH_UI::button('fly', IH_UI::connect_label($port, true), ['target' => (int) $port->sector_id, 'dock' => 1], 'ih-btn-small');
                             } ?>
                         </td>
                     </tr>

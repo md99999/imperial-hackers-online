@@ -37,7 +37,7 @@ $kind = IH_Ports::kind($port);
     <?php endif; ?>
 
     <?php if (!$docked) : ?>
-        <p><?php echo IH_UI::button('dock', 'Connect (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
+        <p><?php echo IH_UI::button('dock', IH_UI::connect_label($port) . ' (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
     <?php else : ?>
         <p class="ih-good">Connected. Transactions are free turns while you stay connected. <?php echo IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'); ?></p>
         <?php if ((int) $p->hack_tool && isset(IH_Ports::TOOLS[(int) $p->hack_tool])) : ?>

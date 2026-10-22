@@ -95,7 +95,7 @@ list($usable) = IH_Player::defense($p);
             <?php if ((int) $p->docked_port_id === (int) $port->id) : ?>
                 <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('port')); ?>">Visit</a>
             <?php else : ?>
-                <?php echo IH_UI::button('dock', 'Connect (' . $dock_cost . ' turn)'); ?>
+                <?php echo IH_UI::button('dock', IH_UI::connect_label($port) . ' (' . $dock_cost . ' turn)'); ?>
             <?php endif; ?>
         <?php else : ?>
             <p class="ih-dim">No system in this subnet.</p>

@@ -64,7 +64,7 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
                         <td><?php echo IH_Game::fmt($m['price']); ?></td>
                         <td><?php echo (int) $m['turns']; ?></td>
                         <td><?php if ($m['reachable']) {
-                                echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small');
+                                echo IH_UI::button('fly', IH_UI::connect_label($m['port'], true), ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small');
                             } else {
                                 echo '<span class="ih-small ih-bad">not enough turns</span>';
                             } ?></td>
