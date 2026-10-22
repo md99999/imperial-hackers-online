@@ -14,6 +14,25 @@ $ih_fmt = function ($n) { return IH_Game::fmt($n); };
 $ih_core = esc_html(IH_Game::subnet($ih_s['core_sectors']));
 
 $ih_faq = [
+    'What is the sequence of play?' => '
+        <p>A typical turn of play runs through three pages, in this order:</p>
+        <ol>
+            <li><strong>' . $ih_url('computer', 'Scanner') . ':</strong> where you are and what is nearby. It shows your subnet,
+                its routes and a scan of the subnets next door, and the systems near you: DataHouses to hack data from and
+                Syndicates to trade it with. Plan a route here, with its Risk and the honeypots it calls for.</li>
+            <li><strong>' . $ih_url('port', 'Systems') . ':</strong> the system you are connected to. Hack data out of a
+                DataHouse or buy and sell at a Syndicate, then see where to sell what you carry, or what to hack next, with
+                <em>Route &amp; Connect</em> or <em>Route &amp; Hack In</em> to get there in one click.</li>
+            <li><strong>' . $ih_url('planet', 'Buildings') . ':</strong> once your runs have paid for one, your buildings turn
+                scammers into wealth while you are away. Assign scammers, security forces and honeypots, build the Security
+                Stack and watch each building's Defence rating and earnings.</li>
+        </ol>
+        <p><strong>' . $ih_url('ship', 'My Computer') . '</strong> is your computer's status page. It shows your storage, the
+        security forces it can command and the honeypots on board, its Defence and Offence ratings, your hacker record
+        (rank, experience, pwns, net worth, turns left), the data in storage (with a Wipe button), what waits in your Room at
+        Aurelia Prime, and <em>Your vaults</em>, where you can draw on any building's vault from anywhere. You can rename
+        your computer there too.</p>',
+
     'How do I defend my building?' => '
         <p><strong>Security forces are what keep a building yours.</strong> A rival has to burn through the building\'s honeypots
         and then defeat every one of its security forces before they can claim it, so:</p>
