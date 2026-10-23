@@ -116,6 +116,7 @@ $unlocked = IH_Teams::unlocked();
 
     <div class="ih-panel">
         <h3>Crew channel</h3>
+        <p class="ih-small ih-dim">To send something to every crewmate's inbox instead, choose "My crew" on the <a href="<?php echo esc_url(IH_UI::url('messages', ['to' => 'crew'])); ?>#ih-compose">Messages</a> page.</p>
         <?php echo IH_UI::form_open('team_post', 'ih-stack'); ?>
             <textarea name="message" rows="3" maxlength="<?php echo (int) IH_Messages::MAX_LENGTH; ?>" required aria-label="Crew message"></textarea>
             <button type="submit" class="ih-btn">Send to crew</button>

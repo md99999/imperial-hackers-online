@@ -3,7 +3,7 @@
 if (!defined('ABSPATH')) exit;
 $inbox = IH_Messages::inbox($p->id);
 $hackers = IH_Player::all_active($p->id);
-$to = isset($_GET['to']) ? absint($_GET['to']) : 0;
+$to = isset($_GET['to']) && is_scalar($_GET['to']) ? absint($_GET['to']) : 0;
 // Messages are highlighted as unread on this view, then marked read.
 IH_Messages::mark_all_read($p->id);
 ?>
@@ -39,6 +39,9 @@ IH_Messages::mark_all_read($p->id);
         <?php echo IH_UI::form_open('send_message', 'ih-stack'); ?>
             <label>To
                 <select name="recipient_id" required>
+                    <?php $ih_crew = IH_Teams::name($p->team_id); if ($ih_crew !== '') : ?>
+                        <option value="<?php echo (int) IH_Messages::TO_CREW; ?>" <?php selected(isset($_GET['to']) && $_GET['to'] === 'crew'); ?>>My crew: <?php echo esc_html($ih_crew); ?> (every member)</option>
+                    <?php endif; ?>
                     <?php foreach ($hackers as $hacker) : ?>
                         <option value="<?php echo (int) $hacker->id; ?>" <?php selected($to, (int) $hacker->id); ?>><?php echo esc_html($hacker->alias_name); ?></option>
                     <?php endforeach; ?>
@@ -48,6 +51,7 @@ IH_Messages::mark_all_read($p->id);
             <label>Message <textarea name="message" rows="5" maxlength="5000" required></textarea></label>
             <button type="submit" class="ih-btn">Send encrypted</button>
         </form>
+        <?php if (!empty($ih_crew)) : ?><p class="ih-small ih-dim">"My crew" sends the message to each crewmate's inbox, marked [Crew]. For a running conversation, use the crew channel on the <a href="<?php echo esc_url(IH_UI::url('team')); ?>">Crew</a> page.</p><?php endif; ?>
     <?php endif; ?>
 </div>
 

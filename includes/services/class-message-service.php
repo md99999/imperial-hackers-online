@@ -8,8 +8,31 @@ class IH_Messages {
     /** The longest message body accepted; the compose box enforces the same limit. */
     const MAX_LENGTH = 5000;
 
+    /** "Whole crew" on the Messages page: the same message to every crewmate's inbox. */
+    const TO_CREW = -1;
+
+    public static function send_crew($p, $subject, $text) {
+        global $wpdb;
+        if (!(int) $p->team_id) throw new IH_Game_Exception('You are not in a crew.');
+        $mates = array_filter(IH_Teams::members($p->team_id), function ($m) use ($p) { return (int) $m->id !== (int) $p->id; });
+        if (!$mates) throw new IH_Game_Exception('Your crew has no other members yet.');
+        $subject = trim(sanitize_text_field($subject));
+        $text = trim(sanitize_textarea_field($text));
+        if ($text === '') throw new IH_Game_Exception('Write a message first.');
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        $subject = substr('[Crew] ' . ($subject !== '' ? $subject : '(no subject)'), 0, 120);
+        foreach ($mates as $m) {
+            $wpdb->insert(IH_DB::t('messages'), [
+                'sender_player_id' => $p->id, 'recipient_player_id' => $m->id,
+                'subject' => $subject, 'message_text' => $text, 'created_at' => current_time('mysql'),
+            ]);
+        }
+        return sprintf('Message transmitted to your crew (%d hacker%s).', count($mates), count($mates) === 1 ? '' : 's');
+    }
+
     public static function send($p, $recipient_id, $subject, $text) {
         global $wpdb;
+        if ((int) $recipient_id === self::TO_CREW) return self::send_crew($p, $subject, $text);
         $recipient = IH_Player::get($recipient_id);
         if (!$recipient) throw new IH_Game_Exception('Choose a hacker to send to.');
         if ((int) $recipient->id === (int) $p->id) throw new IH_Game_Exception('Talking to yourself again?');
