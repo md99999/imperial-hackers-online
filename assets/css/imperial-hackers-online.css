@@ -110,6 +110,13 @@
 .ih-grid + .ih-panel, .ih-grid + .ih-grid { margin-top: 14px; }
 
 .ih-flash { padding: 10px 14px; border-left: 4px solid; margin-bottom: 10px; background: var(--ih-panel); }
+/* System Notifications: every message from the last action, in one bold-bordered block under the menu. */
+.ih-game.ih-game .ih-notify { border: 3px double var(--ih-green); border-radius: 6px; padding: 10px 12px 2px;
+    margin: 0 0 14px; background: var(--ih-bg); box-shadow: 0 0 12px rgba(125, 255, 125, .18); }
+.ih-game.ih-game .ih-notify-title { margin: 0 0 8px; font-size: .85em; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ih-green); }
+.ih-game.ih-game .ih-flash-targets { border-color: var(--ih-red); color: inherit; }
+.ih-flash-targets p { margin: 0 0 6px; }
 .ih-game.ih-game .ih-flash-success { border-color: var(--ih-green); color: var(--ih-green); }
 .ih-game.ih-game .ih-flash-warning { border-color: var(--ih-yellow); color: var(--ih-yellow); }
 .ih-game.ih-game .ih-flash-error { border-color: var(--ih-red); color: var(--ih-red); }

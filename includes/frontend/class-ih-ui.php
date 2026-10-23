@@ -66,16 +66,32 @@ class IH_UI {
         set_transient($key, $list, 5 * MINUTE_IN_SECONDS);
     }
 
-    public static function render_flashes() {
+    /**
+     * The System Notifications block under the menu: the game's messages from the last action
+     * (arrived at a subnet, found an exploit, raids, attacks...) and, given $extra, the targets
+     * panel. Nothing is shown when there is nothing to say.
+     */
+    public static function render_flashes($extra = '') {
         $key = 'ih_flash_' . get_current_user_id();
         $list = get_transient($key);
-        if (!$list) return '';
-        delete_transient($key);
+        if ($list) delete_transient($key);
+        $list = is_array($list) ? $list : [];
         $out = '';
         foreach ($list as $f) {
             $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(esc_html($f[1])) . '</div>';
         }
-        return $out;
+        $out .= $extra;
+        if ($out === '') return '';
+        return '<section class="ih-notify" aria-label="System Notifications"><h3 class="ih-notify-title">System Notifications</h3>'
+            . $out . '</section>';
+    }
+
+    /** The targets panel (see _targets-alert.php) as HTML, for the System Notifications block. */
+    public static function targets_alert($p) {
+        if (!$p) return '';
+        ob_start();
+        include IH_PATH . 'includes/frontend/views/_targets-alert.php';
+        return trim(ob_get_clean());
     }
 
     /**

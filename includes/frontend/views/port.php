@@ -3,7 +3,6 @@
 if (!defined('ABSPATH')) exit;
 $port = IH_Ports::in_sector($p->sector_id);
 ?>
-<?php include IH_PATH . 'includes/frontend/views/_targets-alert.php'; ?>
 <?php if (!$port) : ?>
     <div class="ih-panel">
         <h2>No system</h2>

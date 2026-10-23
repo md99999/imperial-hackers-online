@@ -30,7 +30,7 @@ foreach (IH_Combat::fleets_in_sector($p->sector_id) as $ih_f) {
 $ih_next = IH_Combat::hostiles_by_sector($p, IH_Player::warps_from($p->sector_id));
 if (!$ih_here && !$ih_next) return;
 ?>
-<div class="ih-panel ih-targets-alert">
+<div class="ih-flash ih-flash-targets ih-targets-alert">
     <?php if ($ih_here) : ?>
         <p><strong class="ih-bad">Targets in subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?>:</strong>
             <?php echo esc_html(implode('; ', $ih_here)); ?>.</p>
