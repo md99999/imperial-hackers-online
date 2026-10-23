@@ -444,7 +444,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   the same data, and systems restock every hour.
 - **DataHouses do not trade.** A DataHouse's S classes are **Available**: data waiting to be
   stolen. It never buys anything, so the classes it does not have show as a dash (`SS-`).
-  Buying and selling data happen only at Syndicates. You **Take** it for a fixed **cost effort** in credits (the market price less 30%, an admin setting), with no haggling, as much as your
+  Buying and selling data happen only at Syndicates. You **Take** it for a fixed **cost effort** in credits (the market price less 65% by default, an admin setting), with no haggling, as much as your
   hacking tool allows. Syndicates are the real market, where data is bought, sold and haggled over.
 - **Two ways to build wealth.** Trading stolen data between Syndicates pays if you buy low from one
   and sell high to another. Taking the data straight from a DataHouse makes even more profit, since

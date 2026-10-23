@@ -150,7 +150,7 @@ class IH_Ports {
             ? 0.25 - 0.35 * $ratio
             : -0.25 + 0.45 * $ratio;
         $price = $c['base'] * (1 + $vol * $deviation);
-        // A DataHouse's cost effort is the market price less a discount (30% by default): stealing
+        // A DataHouse's cost effort is the market price less a discount (65% by default): stealing
         // the data costs less than buying it from a Syndicate.
         if ($selling && self::is_datahouse($port)) {
             $price *= 1 - max(0, min(90, (int) IH_Settings::get('datahouse_discount_percent'))) / 100;
