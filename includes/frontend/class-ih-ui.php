@@ -67,7 +67,7 @@ class IH_UI {
     }
 
     /**
-     * The System Notifications block under the menu: the game's messages from the last action
+     * The System Notifications and Reconnaissance block under the menu: the game's messages from the last action
      * (arrived at a subnet, found an exploit, raids, attacks...) and, given $extra, the targets
      * panel. Nothing is shown when there is nothing to say.
      */
@@ -82,7 +82,7 @@ class IH_UI {
         }
         $out .= $extra;
         if ($out === '') return '';
-        return '<section class="ih-notify" aria-label="System Notifications"><h3 class="ih-notify-title">System Notifications</h3>'
+        return '<section class="ih-notify" aria-label="System Notifications and Reconnaissance"><h3 class="ih-notify-title">System Notifications and Reconnaissance</h3>'
             . $out . '</section>';
     }
 
