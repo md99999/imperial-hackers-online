@@ -59,7 +59,7 @@ list($usable) = IH_Player::defense($p);
     <h3>Network scan</h3>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>Route to</th><th>Zone</th><th>System</th><th>Buildings</th><th>Hostile security</th><th>Status</th></tr></thead>
+        <thead><tr><th>Route to</th><th>Zone</th><th>System</th><th>Buildings</th><th>Hostile defences</th><th>Status</th></tr></thead>
         <tbody>
         <?php foreach ($scan as $to => $s) : ?>
             <tr>
