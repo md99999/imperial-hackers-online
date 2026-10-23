@@ -2,7 +2,7 @@ Imperial Hackers Online (wp-admin menu, requires `manage_options`)
 - Dashboard: network stats, page status, install health (folder name, duplicate copies, a stray `.git`), **Create pages & menu**
 - Network Founding: current network summary, Validate, Export (JSON), Found the network, Reset
 - Settings: turns per day, turn costs, starting credits and storage, prices, system regeneration, raids, Imperial Core size
-- Hackers: send a message to all hackers; edit subnet, turns, credits and Room security forces; delete a hacker
+- Hackers: send a message to all hackers; edit subnet, turns, credits and Room security bots; delete a hacker
 - Systems: browse by class, restock all
 - Buildings: browse owned and unowned buildings
 - Maintenance: run hourly/daily jobs now, see last and next run

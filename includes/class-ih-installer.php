@@ -58,7 +58,7 @@ class IH_Installer {
         $wpdb->query('UPDATE ' . IH_DB::t('ports') . " SET spec_mode = 'S' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> ''");
         // The shop in Aurelia was renamed from the Computer Store to the Imperial Store.
         $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET port_name = 'The Imperial Store' WHERE port_class = %d AND port_name = 'The Computer Store'", IH_Ports::ARMORY));
-        // Security forces may no longer guard subnets: any a hacker left in one before v5 go back to
+        // Security bots may no longer guard subnets: any a hacker left in one before v5 go back to
         // their Room. Groups deployed since then are honeypots and stay put.
         if ($from > 0 && $from < 5) foreach ((array) $wpdb->get_results('SELECT owner_player_id, SUM(fighter_count) n FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0 GROUP BY owner_player_id') as $row) {
             $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET fighters = fighters + %d WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));

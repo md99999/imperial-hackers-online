@@ -27,7 +27,7 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
     <p class="ih-small ih-dim">Each hop costs <?php echo $ih_move; ?> turn, connecting <?php echo $ih_dock; ?>.
         You have <?php echo (int) $p->turns_remaining; ?>.
         <a href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the full Scanner</a> to see the route first,
-        read the known-system table or check your deployed security forces.</p>
+        read the known-system table or check your deployed security bots.</p>
 
     <?php echo IH_UI::get_form_open($ih_panel_page); ?>
         <label>Where can I

@@ -18,14 +18,14 @@ foreach (IH_Player::in_sector($p->sector_id, $p->id) as $ih_rival) {
 foreach (IH_Planets::in_sector($p->sector_id) as $ih_b) {
     if (!IH_Planets::is_hostile($p, $ih_b)) continue;
     $ih_here[] = (int) $ih_b->fighters > 0
-        ? sprintf('the building %s, owned by %s (%s security forces)', $ih_b->planet_name, IH_Planets::owner_label($ih_b), IH_Game::fmt($ih_b->fighters))
-        : sprintf('the building %s, owned by %s, with no security forces', $ih_b->planet_name, IH_Planets::owner_label($ih_b));
+        ? sprintf('the building %s, owned by %s (%s security bots)', $ih_b->planet_name, IH_Planets::owner_label($ih_b), IH_Game::fmt($ih_b->fighters))
+        : sprintf('the building %s, owned by %s, with no security bots', $ih_b->planet_name, IH_Planets::owner_label($ih_b));
 }
 foreach (IH_Combat::fleets_in_sector($p->sector_id) as $ih_f) {
     if (IH_Combat::fleet_is_friendly($p, $ih_f)) continue;
     $ih_here[] = IH_Combat::is_honeypot_field($ih_f)
         ? sprintf('a field of %s %s honeypots belonging to %s', IH_Game::fmt($ih_f->fighter_count), $ih_f->fleet_mode, IH_Combat::fleet_owner_label($ih_f))
-        : sprintf('%s %s security forces of the %s', IH_Game::fmt($ih_f->fighter_count), $ih_f->fleet_mode, IH_Combat::fleet_owner_label($ih_f));
+        : sprintf('%s %s security bots of the %s', IH_Game::fmt($ih_f->fighter_count), $ih_f->fleet_mode, IH_Combat::fleet_owner_label($ih_f));
 }
 $ih_next = IH_Combat::hostiles_by_sector($p, IH_Player::warps_from($p->sector_id));
 if (!$ih_here && !$ih_next) return;

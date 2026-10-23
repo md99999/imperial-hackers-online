@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) exit;
  * Computer system types, sold at the Imperial Network Building.
  *
  * A computer is a hacker's ship: its storage (the engine's cargo holds) caps how much data it
- * carries. max_fighters and max_shields cap how many security forces and honeypots from the
+ * carries. max_fighters and max_shields cap how many security bots and honeypots from the
  * Room can defend it; anything beyond that waits at Aurelia Prime. off/def are combat odds
- * multipliers applied to security forces.
+ * multipliers applied to security bots.
  */
 class IH_Ships {
     const DEFAULT_TYPE = 'scrapdeck_386';

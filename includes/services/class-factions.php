@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * The Colonial Counter Hack Team: the blue team defending Cryptara Prime, in six divisions. Their security forces live in
+ * The Colonial Counter Hack Team: the blue team defending Cryptara Prime, in six divisions. Their security bots live in
  * ih_fleets with owner_player_id = 0. (The constants keep the engine's original faction slots.)
  *
  * behavior: 'static' groups hold their subnet, 'roam' groups drift each hour.

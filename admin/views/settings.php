@@ -20,7 +20,7 @@ $fields = [
     ],
     'New hackers' => [
         'starting_credits' => ['Starting credits', ''],
-        'starting_fighters' => ['Starting security forces', 'Put in the new hacker\'s Room.'],
+        'starting_fighters' => ['Starting security bots', 'Put in the new hacker\'s Room.'],
         'starting_shields' => ['Starting honeypots', 'Put in the new hacker\'s Room.'],
         'starting_holds' => ['Starting storage', 'Also the storage a replacement Scrapdeck 386 comes with.'],
     ],
@@ -29,7 +29,7 @@ $fields = [
         'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed. 60 by default.'],
         'datahouse_discount_percent' => ['DataHouse cost effort discount (%)', 'The cost effort at a DataHouse is the market price for the data less this much. 30 by default.'],
         'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a sysop stops haggling for an hour.'],
-        'price_fighter' => ['Security force price', ''],
+        'price_fighter' => ['Security bot price', ''],
         'price_shield' => ['Honeypot price', ''],
         'price_hold_base' => ['Storage base price', 'Each additional datacron costs 5 credits more than the last.'],
         'price_worldseed' => ['Shell Company price', ''],
@@ -38,7 +38,7 @@ $fields = [
         'price_nebula_chart' => ['Network chart price', 'Charts every subnet in one zone of the net.'],
     ],
     'Exploration' => [
-        'discovery_chance' => ['Discovery chance %', 'Chance that a first visit to a subnet outside the Imperial Core turns up a data dump, a crypto wallet, abandoned security forces, an old network map, or trouble.'],
+        'discovery_chance' => ['Discovery chance %', 'Chance that a first visit to a subnet outside the Imperial Core turns up a data dump, a crypto wallet, abandoned security bots, an old network map, or trouble.'],
     ],
     'Federal Security Forces raids' => [
         'raid_chance' => ['Raid chance %', 'Chance of a raid on each route hop or connection just outside the Imperial Core; it rises by a tenth of itself for every hop further from Aurelia. 0 turns raids off.'],
@@ -52,7 +52,7 @@ $fields = [
     ],
     'Network' => [
         'core_sectors' => ['Imperial Core subnets', 'Subnets 001-N are the protected Imperial Core. Applied at the next network founding.'],
-        'vraxori_regeneration_rate' => ['Cobalt Wardens regeneration / hour', 'Security forces per group, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
+        'vraxori_regeneration_rate' => ['Cobalt Wardens regeneration / hour', 'Security bots per group, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
     ],
 ];
 ?>

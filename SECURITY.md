@@ -52,7 +52,7 @@ flawless: it is what to check, and where a mistake would most likely be.
   Apache for anything else that ends up in the folder, such as a `.git` directory from a clone.
 - **No shell, `eval()`, `unserialize()` or dynamic code execution** anywhere in the plugin.
 - **Ownership and capability are checked on the action, not the page.** Entering buildings, Assign and Remove,
-  taking back security forces and reading mail all verify that the hacker owns the thing; admin functions
+  taking back security bots and reading mail all verify that the hacker owns the thing; admin functions
   require `manage_options` plus their own nonce. Hiding a link is never treated as a control.
 - **Redirects are validated** with `wp_validate_redirect()`, so a crafted form cannot bounce a
   player off-site.
@@ -79,7 +79,7 @@ attacks, recalls, vault withdrawals and message deletions aimed at things the ha
 Each page was then rendered to confirm no payload came back unescaped.
 
 That probing found and fixed one serious bug: a huge purchase quantity overflowed the price
-arithmetic, so security forces and scammers could be bought for nothing. Posted numbers are now
+arithmetic, so security bots and scammers could be bought for nothing. Posted numbers are now
 clamped to what the database holds, every shop purchase is capped at what the hacker can afford,
 and an unpayable price is refused. It also fixed three smaller gaps: an array posted as the return
 address caused a server error, message bodies had no server-side length limit, and deleting a

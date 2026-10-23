@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * Hackers: their computer, storage, Room, turns, movement along routes and raids.
  *
  * The engine still calls a hacker a player, a computer a ship and storage cargo holds. The
- * Room is the player's fighters (security forces), shield_points (honeypots), colonists
+ * Room is the player's fighters (security bots), shield_points (honeypots), colonists
  * (scammers) and worldseeds (Shell Companies) columns: none of it takes up storage.
  */
 class IH_Player {
@@ -106,7 +106,7 @@ class IH_Player {
             "Welcome, $alias!\n\nYou begin in Aurelia (subnet 001), home of the Imperium Hackers Group. Hack low, sell high: " .
             "connect to a DataHouse that sells a data class cheaply, then route to a Syndicate that buys it. Use the Scanner to " .
             "route to subnets and find systems, and the Map to see what you have charted.\n\nYour computer scans neighbouring subnets " .
-            "whenever you arrive. First visits beyond the Imperial Core often turn up caches, abandoned security forces or old " .
+            "whenever you arrive. First visits beyond the Imperial Core often turn up caches, abandoned security bots or old " .
             "network maps, but the Federal Security Forces raid hackers out there, so carry honeypots.\n\nYou receive " .
             $s['turns_per_day'] . " turns each day. Following a route and connecting to a system cost turns. Good luck, hacker.");
         self::$current = false;
@@ -397,13 +397,13 @@ class IH_Player {
     }
 
     /**
-     * What actually defends the computer: the Room's security forces and honeypots, up to the
+     * What actually defends the computer: the Room's security bots and honeypots, up to the
      * computer type's limits. Anything above the limit waits at Aurelia Prime.
      *
-     * @return array [security forces, honeypots]
+     * @return array [security bots, honeypots]
      */
     /**
-     * In a subnet a computer's only defence is its honeypots: security forces are for buildings
+     * In a subnet a computer's only defence is its honeypots: security bots are for buildings
      * (and for attacking), never for guarding the computer itself.
      */
     public static function honeypots($p) {

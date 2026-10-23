@@ -17,7 +17,7 @@ $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER B
     <p>No hackers have registered yet.</p>
 <?php else : ?>
 <table class="widefat striped">
-    <thead><tr><th>Hacker</th><th>WP user</th><th>Computer</th><th>Exp</th><th>Last seen</th><th>Subnet / Turns / Credits / Security forces</th><th></th></tr></thead>
+    <thead><tr><th>Hacker</th><th>WP user</th><th>Computer</th><th>Exp</th><th>Last seen</th><th>Subnet / Turns / Credits / Security bots</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($players as $pl) :
         $user = get_userdata($pl->user_id); ?>
@@ -33,7 +33,7 @@ $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER B
                     <input type="number" name="sector_id" value="<?php echo (int) $pl->sector_id; ?>" class="small-text" min="1" title="Subnet">
                     <input type="number" name="turns_remaining" value="<?php echo (int) $pl->turns_remaining; ?>" class="small-text" min="0" title="Turns">
                     <input type="number" name="credits" value="<?php echo (int) $pl->credits; ?>" class="small-text" min="0" title="Credits">
-                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Security forces in Room">
+                    <input type="number" name="fighters" value="<?php echo (int) $pl->fighters; ?>" class="small-text" min="0" title="Security bots in Room">
                     <button class="button button-small">Save</button>
                 </form>
             </td>

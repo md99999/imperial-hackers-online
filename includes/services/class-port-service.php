@@ -406,7 +406,7 @@ class IH_Ports {
     }
 
     /**
-     * What the shops sell. Storage goes into the computer, up to its type's limit; security forces,
+     * What the shops sell. Storage goes into the computer, up to its type's limit; security bots,
      * honeypots and Shell Companies go into the Room.
      *
      * @return array item => [label, unit price or null, max purchasable]
@@ -417,7 +417,7 @@ class IH_Ports {
         $afford = function ($price) use ($p) { return max(0, (int) floor((int) $p->credits / max(1, (int) $price))); };
         $items = [
             'holds'    => ['Storage', null, max(0, $ship['max_holds'] - $p->cargo_holds)],
-            'fighters' => ['Security forces', $s['price_fighter'], $afford($s['price_fighter'])],
+            'fighters' => ['Security bots', $s['price_fighter'], $afford($s['price_fighter'])],
             'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
         if ((int) $port->port_class === self::SHIPYARD) {

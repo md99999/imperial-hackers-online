@@ -1,6 +1,6 @@
 <?php
 /**
- * "Where to get storage, security forces, honeypots and Shell Companies": the shops this hacker has
+ * "Where to get storage, security bots, honeypots and Shell Companies": the shops this hacker has
  * charted, with what each sells, the prices and the trip. The Imperial Network Building, the only
  * place that sells Shell Companies and computer types, is always listed, charted or not.
  *
@@ -25,13 +25,13 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
 }
 ?>
 <div class="ih-panel">
-    <h3>Where to get storage, security forces, honeypots and Shell Companies</h3>
+    <h3>Where to get storage, security bots, honeypots and Shell Companies</h3>
     <?php if (!$ih_shops) : ?>
         <p class="ih-dim">You have not charted a shop yet. The Imperial Store is in Aurelia, subnet 001.</p>
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Shop</th><th>Subnet</th><th>Storage</th><th>Security forces</th><th>Honeypots</th><th>Also sells</th><th>Turns</th><th></th></tr></thead>
+            <thead><tr><th>Shop</th><th>Subnet</th><th>Storage</th><th>Security bots</th><th>Honeypots</th><th>Also sells</th><th>Turns</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($ih_shops as $ih_row) :
                 list($ih_port, $ih_hops) = $ih_row;
@@ -66,6 +66,6 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
         </table>
         </div>
         <p class="ih-small ih-dim">Shell Companies and computer types are sold only at the Imperial Network Building. Prices are per unit; storage costs a little more for each
-            unit your computer already has. Security forces and honeypots go into your Room at Aurelia Prime.</p>
+            unit your computer already has. Security bots and honeypots go into your Room at Aurelia Prime.</p>
     <?php endif; ?>
 </div>

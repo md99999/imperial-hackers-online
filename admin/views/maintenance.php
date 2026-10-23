@@ -23,7 +23,7 @@ $cmd = function ($command) {
     <tbody>
         <tr>
             <td><strong>Hourly</strong></td>
-            <td>Systems restock, scammers pay into vaults and recruit security forces, the Cobalt Wardens regenerate, roaming Colonial Counter Hack Team divisions move.</td>
+            <td>Systems restock, scammers pay into vaults and recruit security bots, the Cobalt Wardens regenerate, roaming Colonial Counter Hack Team divisions move.</td>
             <td><?php echo esc_html(get_option('ih_last_hourly', 'never')); ?></td>
             <td><?php echo esc_html($fmt_next(IH_Maintenance::HOURLY_HOOK)); ?></td>
             <td><?php echo IH_Admin::form_open('run_maintenance'); ?><input type="hidden" name="which" value="hourly"><button class="button">Run now</button></form></td>

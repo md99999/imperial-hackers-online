@@ -86,8 +86,8 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
 - **Explore the Cryptara Prime net:** chart subnets, systems and routes to find the most valuable
   data and the best places to sell it.
 - **Build a hacked empire:** claim buildings or set up Shell Companies, staff them with scammers who earn credits,
-  and fortify them with a Security Stack, security forces and honeypots.
-- **Command your empire:** assign security forces to defend your buildings, carry honeypots to protect your computer, and defeat Colonial Counter Hack Team defences,
+  and fortify them with a Security Stack, security bots and honeypots.
+- **Command your empire:** assign security bots to defend your buildings, carry honeypots to protect your computer, and defeat Colonial Counter Hack Team defences,
   Federal Security Forces raids and rival hackers.
 
 The **Rankings** page shows who leads the net in net worth, experience and combat. Each hacker
@@ -195,7 +195,7 @@ most. Compact shows a table (#, Hacker, Rank, Crew, Computer, Experience, Alignm
 worth; or the crew columns for `crews`), with a horizontal scroll in a narrow column. Without
 `compact` the shortcode is the full, signed-in Rankings page.
 `[ih_faq]` is a public FAQ page answering the questions hackers ask most (defending, attacking,
-honeypots, security forces, scammers, a new hacker's strategy); add questions in
+honeypots, security bots, scammers, a new hacker's strategy); add questions in
 `includes/frontend/views/faq.php`. `[ih_howto]` is the other useful public shortcode, for a "how to play" post or landing page.
 
 ### Scheduled maintenance (cron)
@@ -204,7 +204,7 @@ The game relies on two scheduled jobs:
 
 | Job | When | Does |
 |---|---|---|
-| Hourly | every hour | systems restock, scammers pay into vaults and recruit security forces and set up honeypots, the Colonial Counter Hack Team regenerates and roams |
+| Hourly | every hour | systems restock, scammers pay into vaults and recruit security bots and set up honeypots, the Colonial Counter Hack Team regenerates and roams |
 | Daily | midnight (site timezone) | turns reset, scammer crews grow, old news and read mail are purged |
 
 #### Why a real cron job is needed
@@ -456,12 +456,12 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   building in the same subnet, if you enter it). The **Imperial Network Building** also sells seven
   computer system types, from the Scrapdeck 386 to the Quantum Throne, and Shell Companies; Imperial
   Hacker News gives its location.
-- **Your Room.** Every hacker has a Room at Aurelia Prime. Scammers, security forces, honeypots
+- **Your Room.** Every hacker has a Room at Aurelia Prime. Scammers, security bots, honeypots
   and Shell Companies wait there until they are dropped in a building: they take no storage, but they
   cost credits, count toward net worth at their price, and losing them takes that value away. Inside
   a building you own, **Assign** sends them from the Room to the building and **Remove** sends them
   back; a computer has no transport, so the assignment is made from the Room. Your computer runs up
-  to its type's limit of security forces and honeypots from the Room to defend itself.
+  to its type's limit of security bots and honeypots from the Room to defend itself.
 - **Exploits and heat.** Each DataHouse connection names the exploit you used to get in ("Zero found
   an exploit, Pivoting Gateway, and was able to hack into Hunter2 Data Vault"). Connect to the same
   DataHouse more than twice in 24 hours and each extra visit adds 15% to the chance of being caught
@@ -472,7 +472,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   is measured in **datacrons**: one datacron holds one unit of data.
 - **Exploring.** Your computer scans every neighbouring subnet as you arrive. First visits beyond the
   Imperial Core earn experience and may turn up an unsecured data dump, a forgotten crypto wallet,
-  abandoned security forces or an old network map, or cost you: an intrusion detection system wipes
+  abandoned security bots or an old network map, or cost you: an intrusion detection system wipes
   data, an Imperial auditor takes the Imperium's cut, and a juicy-looking server can be a Colonial Counter Hack Team
   honeypot. Network charts reveal whole zones of the net.
 - **Running data.** On the Systems page, **Where to sell this data** lists the charted systems that
@@ -480,11 +480,11 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   you there and connects when you arrive. The subnet number does the same wherever a system is listed.
 - **The Scanner.** The planning page: route to any subnet and see the path and its risk before you
   commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
-  check where your security forces are deployed.
+  check where your security bots are deployed.
 - **Buildings.** Claim unowned buildings or set up new ones with Shell Companies. Scammers earn credits
   every hour, paid into the building's vault, turn up the three data classes from their exploits
   (stored in the building until you Download them into storage, as Barons planets stockpiled goods),
-  and recruit security forces and honeypots (1 honeypot a day per 1,000 scammers); a crew grows 5% a day up
+  and recruit security bots and honeypots (1 honeypot a day per 1,000 scammers); a crew grows 5% a day up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
@@ -500,7 +500,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   or connection can draw a raid, more often the further you are from Aurelia. Honeypots are decoys
   that send the raid after fake computers, so the more you carry, the better your chance to slip away
   untouched. If they find you, the raid has to burn through your remaining honeypots; if it gets
-  past them, your computer is seized. Security forces never defend a computer in a subnet: they
+  past them, your computer is seized. Security bots never defend a computer in a subnet: they
   are assigned to buildings only.
 - **Crews (team play):** hackers form or join a crew with a password. Crewmates share buildings
   (they can add to each other's, but only the owner takes anything out) and honeypot fields, cannot attack each other, chat on a crew channel and rank together by
@@ -514,9 +514,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Sieges:** another hacker's building can't be taken in one sitting. The first attack starts a
   siege; the building can only be claimed after the siege window (24 hours by default) and never on
   the same day, so the owner has time to reinforce it.
-- **Holding subnets:** hackers deploy honeypots, not security forces, to hold a subnet. A defensive
+- **Holding subnets:** hackers deploy honeypots, not security bots, to hold a subnet. A defensive
   field claims it; an offensive field also springs on rival computers routing in. Rivals clear a
-  field by attacking it with security forces.
+  field by attacking it with security bots.
 - **Hacker against hacker.** Outside the Imperial Core you can attack a rival's computer or
   building. Taking down a computer loots a share (25% by default) of the credits they carry and of
   the data in their storage, as far as your storage allows; vaults are out of reach. That goes
@@ -610,7 +610,7 @@ uses the hacker names.
 | `ore`, `organics`, `equipment`, `isotopes` | Private Data, Consortium Secrets, Imperial Data, Crypto Vaults |
 | planet, `IH_Planets` | building |
 | `colonists` | scammers |
-| `fighters` (player, planet, fleet) | security forces |
+| `fighters` (player, planet, fleet) | security bots |
 | `shield_points` | honeypots |
 | `worldseeds` | Shell Companies |
 | nebula | zone of the net (network charts) |

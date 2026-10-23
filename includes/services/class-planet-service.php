@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * Buildings (the engine's planets): Aurelia Prime (where scammers are recruited and the Room
  * is kept), Shell Company and pre-placed buildings, scammer earnings and Security Stack levels.
  *
- * Scammers (the engine's colonists), security forces (fighters) and honeypots (shield points)
+ * Scammers (the engine's colonists), security bots (fighters) and honeypots (shield points)
  * never ride in a computer's storage. Bought or recruited, they sit in the hacker's Room until
  * they are assigned to a building, and Remove sends them back to the Room. A computer has no
  * transport for people or hardware, so the assignment is made from the Room at Aurelia Prime.
@@ -23,7 +23,7 @@ class IH_Planets {
      * scammers bought for 5,000 credits earn back their cost in two to four days): credits, paid into the building's
      * vault; datacrons of the three data classes from their exploits (ore = Private Data, organics =
      * Consortium Secrets, equipment = Imperial Data), stored in the building until you download them,
-     * as Barons planets stockpiled goods; and security forces recruited into its defences. What a building actually makes is this
+     * as Barons planets stockpiled goods; and security bots recruited into its defences. What a building actually makes is this
      * scaled by output_multiplier(): the site's Building output setting, plus 10% a Security Stack level.
      */
     const CLASSES = [
@@ -51,7 +51,7 @@ class IH_Planets {
         return isset(self::CLASSES[$class]) ? self::CLASSES[$class]['name'] : 'Unknown';
     }
 
-    /** Security forces defending a building fight at better odds for each Security Stack level. */
+    /** Security bots defending a building fight at better odds for each Security Stack level. */
     public static function defense_odds($planet) {
         return 1 + 0.25 * (int) $planet->bastion_level;
     }
@@ -101,7 +101,7 @@ class IH_Planets {
         $planet = self::get($planet_id);
         if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That building is not in this subnet.');
         if (self::is_hostile($p, $planet) && (int) $planet->fighters > 0) {
-            throw new IH_Game_Exception(sprintf('Building security (%s security forces) blocks the door. Defeat them first.', IH_Game::fmt($planet->fighters)));
+            throw new IH_Game_Exception(sprintf('Building security (%s security bots) blocks the door. Defeat them first.', IH_Game::fmt($planet->fighters)));
         }
         IH_Player::update($p, ['landed_planet_id' => $planet->id, 'docked_port_id' => 0]);
         return $planet;
@@ -163,7 +163,7 @@ class IH_Planets {
         if ((int) $planet->owner_player_id) {
             if (self::siege_start($planet)) {
                 IH_Messages::system($planet->owner_player_id, 'Building under siege', sprintf(
-                    '%s is trying to take over your undefended building %s in subnet %s. They can claim it from %s unless you assign security forces to it first.',
+                    '%s is trying to take over your undefended building %s in subnet %s. They can claim it from %s unless you assign security bots to it first.',
                     $p->alias_name, $planet->planet_name, IH_Game::subnet($planet->sector_id), date_i18n('M j, g:i a', self::siege_ends($planet))));
             }
             if (current_time('timestamp') < self::siege_ends($planet)) {
@@ -204,7 +204,7 @@ class IH_Planets {
     }
 
     /**
-     * Assign sends scammers, security forces or honeypots from the Room to the building ('leave');
+     * Assign sends scammers, security bots or honeypots from the Room to the building ('leave');
      * Remove sends them back to the Room ('take'). For data, Download copies it from the building
      * into storage ('take') and Upload puts it back ('leave').
      */
@@ -376,7 +376,7 @@ class IH_Planets {
         return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
     }
 
-    /** Hourly: scammers pay credits into the vault, pile up data from their exploits, recruit security forces and set up honeypots. */
+    /** Hourly: scammers pay credits into the vault, pile up data from their exploits, recruit security bots and set up honeypots. */
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');

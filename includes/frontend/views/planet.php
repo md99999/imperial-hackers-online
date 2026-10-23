@@ -59,7 +59,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <td><?php echo esc_html($pl->planet_name); ?>
                             <span class="ih-dim ih-small">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span>
                             <?php if (IH_Planets::siege_active($pl)) : ?><br><span class="ih-bad ih-small">Under siege: claimable from <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($pl))); ?></span>
-                            <?php elseif ((int) $pl->fighters === 0) : ?><br><span class="ih-bad ih-small">No security forces: a rival can start a siege</span><?php endif; ?></td>
+                            <?php elseif ((int) $pl->fighters === 0) : ?><br><span class="ih-bad ih-small">No security bots: a rival can start a siege</span><?php endif; ?></td>
                         <td><?php echo IH_UI::fly_to_planet($p, $pl, $turns); ?></td>
                         <td><?php echo $here ? '<span class="ih-good">here</span>' : ($hops === null ? '<span class="ih-dim">no route</span>' : $hops); ?></td>
                         <td><?php echo $here ? '0' : ($turns === null ? '-' : (int) $turns); ?></td>
@@ -102,8 +102,8 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <summary>Building guide</summary>
         <ul>
             <li><strong>Getting a building.</strong> Buy a Shell Company at the Imperial Network Building (<?php echo IH_Game::fmt($ih_s['price_worldseed']); ?> credits) and set it up in any subnet outside the Imperial Core, or enter an unclaimed building and claim it. A subnet holds up to <?php echo (int) IH_Planets::MAX_PER_SECTOR; ?> buildings, and each type earns differently.</li>
-            <li><strong>Scammers do the work.</strong> Recruit them at the Imperial Store or Aurelia Prime (<?php echo IH_Game::fmt($ih_s['price_colonist']); ?> credits each) and assign them to your building. They earn nothing while they wait in your Room. Every hour, the scammers in a building pay credits into its vault, turn up data you can download and sell, recruit security forces and set up honeypots (one a day per 1,000 scammers). A crew grows 5% a day by itself, up to the building's capacity.</li>
-            <li><strong>The Security Stack.</strong> Your scammers build it up a level at a time. Each level needs credits from you and enough scammers in the building, makes its security forces count for more, and adds 10% to its output.
+            <li><strong>Scammers do the work.</strong> Recruit them at the Imperial Store or Aurelia Prime (<?php echo IH_Game::fmt($ih_s['price_colonist']); ?> credits each) and assign them to your building. They earn nothing while they wait in your Room. Every hour, the scammers in a building pay credits into its vault, turn up data you can download and sell, recruit security bots and set up honeypots (one a day per 1,000 scammers). A crew grows 5% a day by itself, up to the building's capacity.</li>
+            <li><strong>The Security Stack.</strong> Your scammers build it up a level at a time. Each level needs credits from you and enough scammers in the building, makes its security bots count for more, and adds 10% to its output.
                 <ul>
                 <?php foreach (IH_Planets::BASTION as $ih_l => $ih_b) : ?>
                     <li>Level <?php echo (int) $ih_l; ?>, <?php echo esc_html($ih_b['name']); ?>: <?php echo IH_Game::fmt($ih_b['credits']); ?> credits and <?php echo IH_Game::fmt($ih_b['colonists']); ?> scammers.<?php
@@ -112,9 +112,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 </ul></li>
             <li><strong>The data fence.</strong> Data piling up in a building is only worth something once it is sold, and hauling it uses your storage and turns. With the fence on (the default), each building sells its new data every hour at <?php echo (int) $ih_s['fence_percent']; ?>% of its base price, straight into the vault. Turn it off on the building's page to keep the data and sell it yourself for full price.</li>
             <li><strong>The vault.</strong> You can withdraw from any of your vaults from anywhere, on the My Computer page, without making the trip (credits on hand can be looted, so take only what you need); a message each day tells you what your buildings earned. Credits in a vault are safe from raids, detection fines and losing your computer. They are only as safe as the building, though: a rival who takes it over gets the vault too.</li>
-            <li><strong>Defending it.</strong> Only security forces keep a building yours. An attacker has to burn through its honeypots, then defeat every security force before they can claim it. The <em>Defence</em> column rates each building from Exposed to Fortified; aim for <em>Solid</em> (holds off a full Scrapdeck 386) as soon as you can, and <em>Hardened</em> once rivals have bigger computers. The Defence guide in How to Play has the numbers for every Security Stack level.</li>
-            <li><strong>Sieges.</strong> A rival cannot take your building in one day. The first attack, or an attempt to claim it undefended, starts a siege, and they can only claim it <?php echo (int) $ih_s['siege_hours']; ?> hours later and on a later day. You get a message the moment it starts: route back, assign more security forces, and they have to break it all over again.</li>
-            <li><strong>A good routine.</strong> Download the data and bank the credits on each visit, keep the crew near capacity (the security forces and honeypots it makes join the building's defences by themselves), and build the next Security Stack level when you can afford it.</li>
+            <li><strong>Defending it.</strong> Only security bots keep a building yours. An attacker has to burn through its honeypots, then defeat every security bot before they can claim it. The <em>Defence</em> column rates each building from Exposed to Fortified; aim for <em>Solid</em> (holds off a full Scrapdeck 386) as soon as you can, and <em>Hardened</em> once rivals have bigger computers. The Defence guide in How to Play has the numbers for every Security Stack level.</li>
+            <li><strong>Sieges.</strong> A rival cannot take your building in one day. The first attack, or an attempt to claim it undefended, starts a siege, and they can only claim it <?php echo (int) $ih_s['siege_hours']; ?> hours later and on a later day. You get a message the moment it starts: route back, assign more security bots, and they have to break it all over again.</li>
+            <li><strong>A good routine.</strong> Download the data and bank the credits on each visit, keep the crew near capacity (the security bots and honeypots it makes join the building's defences by themselves), and build the next Security Stack level when you can afford it.</li>
         </ul>
     </details>
 
@@ -126,10 +126,10 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <div class="ih-panel">
         <h2>Aurelia Prime, the Crown building</h2>
         <p>Headquarters of the Imperium Hackers Group. The lobby is full of scammers looking for work, and your Room is kept
-            in the basement: every security force, honeypot, scammer and Shell Company you have not placed waits here.</p>
+            in the basement: every security bot, honeypot, scammer and Shell Company you have not placed waits here.</p>
         <table class="ih-table ih-kv">
             <tr><th>Scammers in your Room</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
-            <tr><th>Security forces in your Room</th><td><?php echo IH_Game::fmt($p->fighters); ?></td></tr>
+            <tr><th>Security bots in your Room</th><td><?php echo IH_Game::fmt($p->fighters); ?></td></tr>
             <tr><th>Honeypots in your Room</th><td><?php echo IH_Game::fmt($p->shield_points); ?></td></tr>
             <tr><th>Shell Companies in your Room</th><td><?php echo (int) $p->worldseeds; ?></td></tr>
         </table>
@@ -155,17 +155,17 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <table class="ih-table ih-kv">
             <tr><th>Owner</th><td><?php echo esc_html(IH_Planets::owner_label($planet)); ?></td></tr>
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($planet->colonists); ?> / <?php echo IH_Game::fmt($def['max_colonists']); ?></td></tr>
-            <tr><th>Defences</th><td><?php echo IH_Game::fmt($planet->fighters); ?> security forces, <?php echo IH_Game::fmt($planet->shield_points); ?> honeypots</td></tr>
+            <tr><th>Defences</th><td><?php echo IH_Game::fmt($planet->fighters); ?> security bots, <?php echo IH_Game::fmt($planet->shield_points); ?> honeypots</td></tr>
             <?php if ($friendly) : $holds = IH_Combat::building_holds($planet); ?>
                 <tr><th>Defence rating</th><td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($planet), sprintf('Holds off an attack of up to %s', IH_Game::fmt($holds))); ?></td></tr>
                 <tr><th>Holds off</th><td>an attack of up to <strong><?php echo IH_Game::fmt($holds); ?></strong> strength
-                    <span class="ih-dim ih-small">(a Scrapdeck 386 attacks at full strength, a Quantum Throne at 1.5 times its security forces; a full Quantum Throne attack is <?php echo IH_Game::fmt(30000); ?>)</span></td></tr>
+                    <span class="ih-dim ih-small">(a Scrapdeck 386 attacks at full strength, a Quantum Throne at 1.5 times its security bots; a full Quantum Throne attack is <?php echo IH_Game::fmt(30000); ?>)</span></td></tr>
             <?php endif; ?>
             <tr><th>Security Stack</th><td><?php echo $level ? 'Level ' . $level . ' - ' . esc_html(IH_Planets::BASTION[$level]['name']) : 'None'; ?></td></tr>
             <?php if ($friendly) : ?><tr><th>Vault</th><td><?php echo IH_Game::fmt($planet->bastion_vault); ?> cr</td></tr><?php endif; ?>
             <tr><th>Data stored here</th><td><?php printf('%s Private Data, %s Consortium Secrets, %s Imperial Data (datacrons)',
                     IH_Game::fmt($planet->ore), IH_Game::fmt($planet->organics), IH_Game::fmt($planet->equipment)); ?></td></tr>
-            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits; %s Private Data, %s Consortium Secrets, %s Imperial Data; %s security forces; %s honeypot',
+            <tr><th>Daily take per 1,000 scammers</th><td><?php printf('%s credits; %s Private Data, %s Consortium Secrets, %s Imperial Data; %s security bots; %s honeypot',
                     IH_Game::fmt(round($rates['credits'])), IH_Game::fmt(round($rates['ore'], 1)), IH_Game::fmt(round($rates['organics'], 1)),
                     IH_Game::fmt(round($rates['equipment'], 1)), IH_Game::fmt(round($rates['fighters'], 1)), IH_Game::fmt($rates['shield_points'])); ?>
                 <?php if ($level) : ?>
@@ -173,10 +173,10 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 <?php endif; ?>
                 <span class="ih-dim ih-small">(base rate for a <?php echo esc_html($def['name']); ?>:
                     <?php echo IH_Game::fmt($def['credits']); ?> credits, <?php echo (int) $def['ore']; ?>/<?php echo (int) $def['organics']; ?>/<?php echo (int) $def['equipment']; ?> data,
-                    <?php echo (int) $def['fighters']; ?> security forces; the honeypot is the same for every building)</span></td></tr>
+                    <?php echo (int) $def['fighters']; ?> security bots; the honeypot is the same for every building)</span></td></tr>
             <?php if ((int) $planet->colonists > 0) :
                 $share = $planet->colonists / 1000; ?>
-                <tr><th>At this crew's size</th><td><?php printf('%s credits, %s datacrons of data, %s security forces and %s honeypots a day',
+                <tr><th>At this crew's size</th><td><?php printf('%s credits, %s datacrons of data, %s security bots and %s honeypots a day',
                     IH_Game::fmt(round($rates['credits'] * $share)),
                     IH_Game::fmt(round(($rates['ore'] + $rates['organics'] + $rates['equipment']) * $share, 1)),
                     IH_Game::fmt(round($rates['fighters'] * $share, 1)),
@@ -194,7 +194,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             <?php endif; ?>
         <?php elseif (IH_Planets::siege_active($planet)) : ?>
             <p class="ih-bad">Under siege since <?php echo esc_html(date_i18n('M j, g:i a', strtotime($planet->siege_started_at))); ?>.
-                Attackers can claim it from <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($planet))); ?> if its security forces are down, so assign more now.</p>
+                Attackers can claim it from <?php echo esc_html(date_i18n('M j, g:i a', IH_Planets::siege_ends($planet))); ?> if its security bots are down, so assign more now.</p>
         <?php endif; ?>
         <p><?php echo IH_UI::button('leave_planet', 'Leave the building', [], 'ih-btn-alt'); ?></p>
     </div>
@@ -203,7 +203,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <div class="ih-panel">
         <h3>Assign and Remove</h3>
         <?php if (!$ih_owner) : ?><p class="ih-small">This is a crewmate's building: you can assign and upload to it, but only <?php echo esc_html(IH_Player::name($planet->owner_player_id)); ?> can remove, download or withdraw.</p><?php endif; ?>
-        <p class="ih-small ih-dim"><strong>Assign</strong> sends scammers, security forces or honeypots from your Room at Aurelia
+        <p class="ih-small ih-dim"><strong>Assign</strong> sends scammers, security bots or honeypots from your Room at Aurelia
             Prime to this building. <strong>Remove</strong> sends them back to your Room. Data your scammers turn up is stored
             here until you <strong>Download</strong> it into your computer's storage to sell; <strong>Upload</strong> puts data back.</p>
         <div class="ih-table-wrap">

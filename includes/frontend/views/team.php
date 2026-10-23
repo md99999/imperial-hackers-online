@@ -90,7 +90,7 @@ $unlocked = IH_Teams::unlocked();
     <div class="ih-panel">
         <h3>Crew buildings</h3>
         <?php if (!$planets) : ?><p class="ih-dim">Your crew has no buildings yet.</p><?php else : ?>
-            <p class="ih-small">Any crewmate can enter these buildings and add to them: assign scammers, security forces and honeypots, upload data and deposit credits. Only a building's owner can remove, download or withdraw.</p>
+            <p class="ih-small">Any crewmate can enter these buildings and add to them: assign scammers, security bots and honeypots, upload data and deposit credits. Only a building's owner can remove, download or withdraw.</p>
             <div class="ih-table-wrap">
             <table class="ih-table">
                 <thead><tr><th>Building</th><th>Subnet</th><th>Owner</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Security Stack</th></tr></thead>

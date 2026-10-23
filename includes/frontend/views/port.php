@@ -20,7 +20,7 @@ $kind = IH_Ports::kind($port);
 <div class="ih-panel">
     <h2><?php echo IH_Ports::is_trading_port($port) ? 'System ' : ''; ?><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></h2>
     <?php if ($class === IH_Ports::ARMORY) : ?>
-        <p>The Imperial Store: storage, security forces, honeypots and network charts, and a back room where scammers sign on.</p>
+        <p>The Imperial Store: storage, security bots, honeypots and network charts, and a back room where scammers sign on.</p>
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
         <p>The Imperial Network Building: computer system types, hardware, network charts and Shell Companies.</p>
     <?php elseif ($kind === 'DataHouse') : ?>
@@ -175,8 +175,8 @@ $kind = IH_Ports::kind($port);
         </tbody>
     </table>
     <p class="ih-small ih-dim">Storage is installed in your computer, up to <?php echo (int) $ship['max_holds']; ?> on a <?php echo esc_html($ship['name']); ?>.
-        Security forces, honeypots and Shell Companies go into your Room. Your computer runs up to
-        <?php echo IH_Game::fmt($ship['max_fighters']); ?> security forces and <?php echo IH_Game::fmt($ship['max_shields']); ?> honeypots from it
+        Security bots, honeypots and Shell Companies go into your Room. Your computer runs up to
+        <?php echo IH_Game::fmt($ship['max_fighters']); ?> security bots and <?php echo IH_Game::fmt($ship['max_shields']); ?> honeypots from it
         (now <?php echo IH_Game::fmt($forces); ?> and <?php echo IH_Game::fmt($pots); ?>); the rest wait at Aurelia Prime.</p>
 </div>
 <?php endif; ?>
@@ -212,7 +212,7 @@ $kind = IH_Ports::kind($port);
         Your storage carries over up to the new model's limit; data that doesn't fit is wiped. Your Room is not affected.</p>
     <div class="ih-table-wrap">
     <table class="ih-table">
-        <thead><tr><th>Computer</th><th>Storage</th><th>Security forces</th><th>Honeypots</th><th>Off/Def</th><th>Price</th><th>You pay</th><?php if ($docked) : ?><th></th><?php endif; ?></tr></thead>
+        <thead><tr><th>Computer</th><th>Storage</th><th>Security bots</th><th>Honeypots</th><th>Off/Def</th><th>Price</th><th>You pay</th><?php if ($docked) : ?><th></th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach (IH_Ships::all() as $type => $s) : ?>
             <tr<?php echo $type === $p->ship_type ? ' class="ih-current"' : ''; ?>>

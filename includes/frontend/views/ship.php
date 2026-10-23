@@ -10,13 +10,13 @@ list($forces, $pots) = IH_Player::defense($p);
         <p class="ih-dim"><?php echo esc_html($ship['name']); ?> &middot; <?php echo esc_html($ship['desc']); ?></p>
         <table class="ih-table ih-kv">
             <tr><th>Storage</th><td><?php echo (int) $p->cargo_holds; ?> of <?php echo (int) $ship['max_holds']; ?> max (<?php echo IH_Player::holds_free($p); ?> free)</td></tr>
-            <tr><th>Security forces it can command</th><td><?php echo IH_Game::fmt($forces); ?> of <?php echo IH_Game::fmt($ship['max_fighters']); ?></td></tr>
+            <tr><th>Security bots it can command</th><td><?php echo IH_Game::fmt($forces); ?> of <?php echo IH_Game::fmt($ship['max_fighters']); ?></td></tr>
             <tr><th>Honeypots on board</th><td><?php echo IH_Game::fmt($pots); ?> of <?php echo IH_Game::fmt($ship['max_shields']); ?></td></tr>
             <?php $def_r = IH_Combat::defence_rating($pots); $off_r = IH_Combat::offence_rating($p); ?>
             <tr><th>Defence rating</th><td><?php echo IH_UI::rating_badge($def_r, sprintf('%s honeypots on board: they outlast an attack of up to %s', IH_Game::fmt($pots), IH_Game::fmt(floor($pots / IH_Combat::LUCK)))); ?>
                 <span class="ih-dim ih-small">from your honeypots; a <?php echo esc_html($ship['name']); ?> carries up to <?php echo IH_Game::fmt($ship['max_shields']); ?></span></td></tr>
             <tr><th>Offence rating</th><td><?php echo IH_UI::rating_badge($off_r, sprintf('Attack strength %s', IH_Game::fmt($off_r['value']))); ?>
-                <span class="ih-dim ih-small">security forces it directs times its attack rating of <?php echo esc_html($ship['off']); ?></span></td></tr>
+                <span class="ih-dim ih-small">security bots it directs times its attack rating of <?php echo esc_html($ship['off']); ?></span></td></tr>
             <tr><th>Credits</th><td><?php echo IH_Game::fmt($p->credits); ?></td></tr>
         </table>
         <?php echo IH_UI::form_open('rename_ship', 'ih-inline'); ?>
@@ -74,7 +74,7 @@ list($forces, $pots) = IH_Player::defense($p);
         <p class="ih-small">Kept at Aurelia Prime. None of it takes up storage; assign it to a building you own.</p>
         <table class="ih-table ih-kv">
             <tr><th>Scammers</th><td><?php echo IH_Game::fmt($p->colonists); ?></td></tr>
-            <tr><th>Security forces</th><td><?php echo IH_Game::fmt($p->fighters); ?>
+            <tr><th>Security bots</th><td><?php echo IH_Game::fmt($p->fighters); ?>
                 <?php if ((int) $p->fighters > $forces) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($forces); ?>)</span><?php endif; ?></td></tr>
             <tr><th>Honeypots</th><td><?php echo IH_Game::fmt($p->shield_points); ?>
                 <?php if ((int) $p->shield_points > $pots) : ?><span class="ih-dim ih-small">(your computer runs <?php echo IH_Game::fmt($pots); ?>)</span><?php endif; ?></td></tr>

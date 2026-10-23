@@ -70,8 +70,8 @@ class IH_Discovery {
     private static function find_fighters($p) {
         $qty = mt_rand(5, 30);
         IH_Player::add($p, ['fighters' => $qty]);
-        self::report($p, sprintf('took over %d abandoned security forces.', $qty));
-        return sprintf('%d abandoned security forces, still running default credentials, now answer to you. They join your Room.', $qty);
+        self::report($p, sprintf('took over %d abandoned security bots.', $qty));
+        return sprintf('%d abandoned security bots, still running default credentials, now answer to you. They join your Room.', $qty);
     }
 
     private static function find_beacon($p) {

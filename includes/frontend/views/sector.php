@@ -64,7 +64,7 @@ list($usable) = IH_Player::defense($p);
         <?php foreach ($scan as $to => $s) : ?>
             <tr>
                 <td><?php echo IH_UI::button('move', IH_Game::subnet($to), ['to' => $to], 'ih-btn-small' . (isset($visited[$to]) ? ' ih-btn-alt' : ''),
-                        $s['hostile'] ? sprintf('Subnet %s holds %s hostile defences (honeypots or security forces). Route there anyway?', IH_Game::subnet($to), IH_Game::fmt($s['hostile'])) : ''); ?></td>
+                        $s['hostile'] ? sprintf('Subnet %s holds %s hostile defences (honeypots or security bots). Route there anyway?', IH_Game::subnet($to), IH_Game::fmt($s['hostile'])) : ''); ?></td>
                 <td><?php echo $s['sector'] ? esc_html($s['sector']->nebula) : ''; ?></td>
                 <td><?php echo $s['port']
                         ? IH_UI::fly_to($p, $to, $move_cost + $dock_cost, IH_Ports::class_code((int) $s['port']->port_class), true)
@@ -112,7 +112,7 @@ list($usable) = IH_Player::defense($p);
                     <strong><?php echo esc_html($pl->planet_name); ?></strong>
                     <span class="ih-dim">(<?php echo esc_html(IH_Planets::class_name($pl->planet_class)); ?>)</span><br>
                     <span class="ih-small">Owner: <?php echo esc_html(IH_Planets::owner_label($pl)); ?>
-                        <?php if ($hostile) : ?> &middot; <span class="ih-bad"><?php echo IH_Game::fmt($pl->fighters); ?> security forces</span><?php endif; ?>
+                        <?php if ($hostile) : ?> &middot; <span class="ih-bad"><?php echo IH_Game::fmt($pl->fighters); ?> security bots</span><?php endif; ?>
                         <?php if ((int) $pl->bastion_level) : ?> &middot; Security Stack L<?php echo (int) $pl->bastion_level; ?><?php endif; ?>
                     </span>
                 </div>
@@ -121,7 +121,7 @@ list($usable) = IH_Player::defense($p);
                     <?php if ($hostile && (int) $pl->fighters > 0 && !$fed) : ?>
                         <?php echo IH_UI::form_open('attack_planet', 'ih-inline'); ?>
                             <input type="hidden" name="planet_id" value="<?php echo (int) $pl->id; ?>">
-                            <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
+                            <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security bots to commit">
                             <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack this building?">Attack</button>
                         </form>
                     <?php endif; ?>
@@ -154,7 +154,7 @@ list($usable) = IH_Player::defense($p);
                 <?php if (!$fed && !$mate) : ?>
                     <?php echo IH_UI::form_open('attack_player', 'ih-inline'); ?>
                         <input type="hidden" name="target_id" value="<?php echo (int) $s->id; ?>">
-                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
+                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security bots to commit">
                         <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack <?php echo esc_attr($s->alias_name); ?>?">Attack</button>
                     </form>
                 <?php endif; ?>
@@ -172,7 +172,7 @@ list($usable) = IH_Player::defense($p);
         $faction = $field ? null : IH_Factions::get($f->faction); ?>
         <div class="ih-row">
             <div>
-                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> <?php echo $field ? 'honeypots' : 'security forces'; ?></strong>
+                <strong class="<?php echo $friendly ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($f->fighter_count); ?> <?php echo $field ? 'honeypots' : 'security bots'; ?></strong>
                 belonging to <?php echo esc_html(IH_Combat::fleet_owner_label($f)); ?>
                 <span class="ih-dim">(<?php echo esc_html($f->fleet_mode); ?>)</span>
                 <?php if ($faction) : ?><br><span class="ih-small ih-dim">A Colonial Counter Hack Team division. <?php echo esc_html($faction['desc']); ?></span><?php endif; ?>
@@ -187,7 +187,7 @@ list($usable) = IH_Player::defense($p);
                 <?php elseif (!$fed) : ?>
                     <?php echo IH_UI::form_open('attack_fleet', 'ih-inline'); ?>
                         <input type="hidden" name="fleet_id" value="<?php echo (int) $f->id; ?>">
-                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security forces to commit">
+                        <input type="number" name="fighters" min="1" max="<?php echo (int) $usable; ?>" value="<?php echo (int) $usable; ?>" class="ih-num" aria-label="Security bots to commit">
                         <button type="submit" class="ih-btn ih-btn-danger" data-confirm="Attack these defences?">Attack</button>
                     </form>
                 <?php endif; ?>
@@ -205,5 +205,5 @@ list($usable) = IH_Player::defense($p);
             <button type="submit" class="ih-btn">Deploy</button>
         </form>
     <?php endif; ?>
-    <p class="ih-dim ih-small">Hackers hold subnets with honeypots: security forces can only be assigned to buildings. Out here, your honeypots are also your computer's only defence, so keep enough on board.</p>
+    <p class="ih-dim ih-small">Hackers hold subnets with honeypots: security bots can only be assigned to buildings. Out here, your honeypots are also your computer's only defence, so keep enough on board.</p>
 </div>
