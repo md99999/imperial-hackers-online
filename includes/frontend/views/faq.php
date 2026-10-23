@@ -67,7 +67,9 @@ $ih_faq = [
                 subnet, its Subnet defences panel lists each group with an Attack button. Offensive groups strike as you route in,
                 so carry enough honeypots.</li>
         </ul>
-        <p>Before you attack a rival computer, check <em>Your attack</em> beside it: Outmatched, Even, Favoured or Overwhelming.</p>',
+        <p>Before you attack a rival computer, check <em>Your attack</em> beside it: Outmatched, Even, Favoured or Overwhelming.
+        The Systems and My Computer pages also flag anything you can attack in your subnet, and hostile defences next door,
+        with a link to the Scanner.</p>',
 
     'How do I build up my defence when I go out on the routes?' => '
         <p>Out in the subnets, <strong>honeypots are your computer\'s only defence</strong>: raids, the Colonial Counter Hack Team,

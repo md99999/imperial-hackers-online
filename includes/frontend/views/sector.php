@@ -131,7 +131,7 @@ list($usable) = IH_Player::defense($p);
     </div>
 </div>
 
-<div class="ih-panel">
+<div class="ih-panel" id="ih-targets">
     <h3>Computers in subnet</h3>
     <?php if (!$ships) : ?><p class="ih-dim">No other computers detected.</p><?php endif; ?>
     <?php foreach ($ships as $s) :
@@ -163,7 +163,7 @@ list($usable) = IH_Player::defense($p);
     <?php endforeach; ?>
 </div>
 
-<div class="ih-panel">
+<div class="ih-panel" id="ih-defences">
     <h3>Subnet defences</h3>
     <?php if (!$fleets) : ?><p class="ih-dim">Nobody holds this subnet.</p><?php endif; ?>
     <?php foreach ($fleets as $f) :

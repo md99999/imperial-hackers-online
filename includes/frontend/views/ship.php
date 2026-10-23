@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) exit;
 $ship = IH_Player::ship($p);
 list($forces, $pots) = IH_Player::defense($p);
 ?>
+<?php include IH_PATH . 'includes/frontend/views/_targets-alert.php'; ?>
 <div class="ih-grid">
     <div class="ih-panel">
         <h2><?php echo esc_html($p->ship_name); ?></h2>
