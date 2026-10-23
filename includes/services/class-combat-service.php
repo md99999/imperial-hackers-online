@@ -254,7 +254,7 @@ class IH_Combat {
 
     /**
      * Called after a computer arrives in a subnet: offensive defence groups and counter-hack
-     * turrets fire.
+     * hack-back systems fire.
      * @return string[] messages; $p->destroyed is set when the computer did not survive.
      */
     public static function sector_entry($p) {
@@ -298,9 +298,9 @@ class IH_Combat {
             $shot = 100 * ((int) $planet->bastion_level - 2);
             $shields = min(IH_Player::honeypots($p), $shot);
             IH_Player::add($p, ['shield_points' => -$shields]);
-            $msgs[] = sprintf('The counter-hack turret at %s fires! Your honeypots soak up %s of the shot.', $planet->planet_name, IH_Game::fmt($shields));
+            $msgs[] = sprintf('The hack-back system at %s fires! Your honeypots soak up %s of the shot.', $planet->planet_name, IH_Game::fmt($shields));
             if ($shot - $shields > 0) {
-                IH_Player::destroy($p, sprintf('Taken down by the counter-hack turret at %s in subnet %s.', $planet->planet_name, IH_Game::subnet($p->sector_id)));
+                IH_Player::destroy($p, sprintf('Taken down by the hack-back system at %s in subnet %s.', $planet->planet_name, IH_Game::subnet($p->sector_id)));
                 $msgs[] = 'Your computer has been taken down! You slip away and head back to Aurelia...';
                 $p->destroyed = true;
                 return $msgs;
@@ -392,7 +392,7 @@ class IH_Combat {
     /**
      * Honeypots to carry for a route, building on the route risk reading. It covers the worst single
      * thing the route can throw at the computer (the strongest raid at its furthest point, the
-     * largest hostile offensive defence group on it, or the hardest-hitting counter-hack turret),
+     * largest hostile offensive defence group on it, or the hardest-hitting hack-back system),
      * plus half again for the honeypots burned slipping past raids and encounters on the way.
      * Like the risk reading it never says what the danger is or where.
      *

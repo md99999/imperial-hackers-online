@@ -488,7 +488,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
   output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
-  level 3 adds a counter-hack turret. Credits in vaults are safe if your computer is lost.
+  level 3 adds a hack-back system. Credits in vaults are safe if your computer is lost.
 - **Two kinds of security.** The Colonial Counter Hack Team is private security, hired to guard the
   systems; the Federal Security Forces are the law, and they come to seize your computer.
 - **Colonial Counter Hack Team detection.** Outside the Imperial Core, a Colonial Counter Hack Team defensive tool (an

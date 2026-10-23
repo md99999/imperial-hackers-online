@@ -107,7 +107,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 <ul>
                 <?php foreach (IH_Planets::BASTION as $ih_l => $ih_b) : ?>
                     <li>Level <?php echo (int) $ih_l; ?>, <?php echo esc_html($ih_b['name']); ?>: <?php echo IH_Game::fmt($ih_b['credits']); ?> credits and <?php echo IH_Game::fmt($ih_b['colonists']); ?> scammers.<?php
-                        echo $ih_l === 1 ? ' Opens the vault for your own credits.' : ($ih_l === 3 ? ' Adds a counter-hack turret that hits rival computers routing into the subnet for 100, plus 100 for each level above.' : ''); ?></li>
+                        echo $ih_l === 1 ? ' Opens the vault for your own credits.' : ($ih_l === 3 ? ' Adds a hack-back system that hits rival computers routing into the subnet for 100, plus 100 for each level above.' : ''); ?></li>
                 <?php endforeach; ?>
                 </ul></li>
             <li><strong>The data fence.</strong> Data piling up in a building is only worth something once it is sold, and hauling it uses your storage and turns. With the fence on (the default), each building sells its new data every hour at <?php echo (int) $ih_s['fence_percent']; ?>% of its base price, straight into the vault. Turn it off on the building's page to keep the data and sell it yourself for full price.</li>
@@ -252,7 +252,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 <p>The Security Stack is fully built.</p>
             <?php endif; ?>
             <p class="ih-small ih-dim">Level 1 adds a vault you can deposit credits in. Each level makes the building's security
-                forces fight harder and raises scammer earnings by 10%. Level 3+ adds a counter-hack turret that strikes hostile
+                forces fight harder and raises scammer earnings by 10%. Level 3+ adds a hack-back system that strikes hostile
                 computers entering the subnet.</p>
         </div>
         <div class="ih-panel">

@@ -42,7 +42,7 @@ $ih_faq = [
             <li><strong>Add honeypots too.</strong> They soak up an attack first, one point of strength each, so the attacker wastes
                 security bots on decoys.</li>
             <li><strong>Build the Security Stack.</strong> Each level makes every security bot count 25% more, and from level 3 a
-                counter-hack turret hits rival computers that route into the subnet.</li>
+                hack-back system hits rival computers that route into the subnet.</li>
             <li><strong>Watch the Defence rating</strong> on the ' . $ih_url('planet', 'Buildings') . ' page. Aim for Solid (holds off a
                 full Scrapdeck 386) early and Hardened once rivals run bigger computers.</li>
             <li><strong>Answer a siege.</strong> A rival cannot claim your building until ' . (int) $ih_s['siege_hours'] . ' hours after
@@ -73,7 +73,7 @@ $ih_faq = [
 
     'How do I build up my defence when I go out on the routes?' => '
         <p>Out in the subnets, <strong>honeypots are your computer\'s only defence</strong>: raids, the Colonial Counter Hack Team,
-        counter-hack turrets and rival hackers all have to burn through them before they reach your computer.</p>
+        hack-back systems and rival hackers all have to burn through them before they reach your computer.</p>
         <ul>
             <li><strong>Plan the route first.</strong> The route planner on the ' . $ih_url('computer', 'Scanner') . ' shows the
                 Risk, the honeypots recommended for that route and how many you carry.</li>

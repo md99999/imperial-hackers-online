@@ -41,7 +41,7 @@ class IH_Planets {
     const BASTION = [
         1 => ['name' => 'Firewall & Vault',      'credits' => 5000,   'colonists' => 100],
         2 => ['name' => 'Ops Room',              'credits' => 15000,  'colonists' => 300],
-        3 => ['name' => 'Counter-hack Turret',   'credits' => 30000,  'colonists' => 800],
+        3 => ['name' => 'Hack-Back System',   'credits' => 30000,  'colonists' => 800],
         4 => ['name' => 'Bunker Servers',        'credits' => 60000,  'colonists' => 1500],
         5 => ['name' => 'Black ICE Dome',        'credits' => 120000, 'colonists' => 3000],
         6 => ['name' => 'Sovereign Citadel',     'credits' => 225000, 'colonists' => 6000],
