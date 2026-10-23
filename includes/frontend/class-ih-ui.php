@@ -87,8 +87,9 @@ class IH_UI {
     }
 
     /** The targets panel (see _targets-alert.php) as HTML, for the System Notifications block. */
-    public static function targets_alert($p) {
+    public static function targets_alert($p, $on_scanner = false) {
         if (!$p) return '';
+        $ih_on_scanner = $on_scanner;
         ob_start();
         include IH_PATH . 'includes/frontend/views/_targets-alert.php';
         return trim(ob_get_clean());

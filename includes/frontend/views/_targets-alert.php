@@ -40,6 +40,11 @@ if (!$ih_here && !$ih_next) return;
             <?php echo esc_html(implode(', ', array_map(function ($sid, $n) { return sprintf('subnet %s (%s)', IH_Game::subnet($sid), IH_Game::fmt($n)); }, array_keys($ih_next), $ih_next))); ?>.
             Routing in may draw an attack, so check your honeypots first.</p>
     <?php endif; ?>
-    <p class="ih-small">Attacks are made on the <a href="<?php echo esc_url(IH_UI::url('computer')); ?>#ih-targets">Scanner</a> page,
-        from its <em>Computers in subnet</em> and <em>Subnet defences</em> panels and the subnet's buildings.</p>
+    <?php if (!empty($ih_on_scanner)) : ?>
+        <p class="ih-small">Attack them below, from <a href="#ih-targets">Computers in subnet</a>, <a href="#ih-defences">Subnet defences</a>
+            and the subnet's buildings.</p>
+    <?php else : ?>
+        <p class="ih-small">Attacks are made on the <a href="<?php echo esc_url(IH_UI::url('computer')); ?>#ih-targets">Scanner</a> page,
+            from its <em>Computers in subnet</em> and <em>Subnet defences</em> panels and the subnet's buildings.</p>
+    <?php endif; ?>
 </div>

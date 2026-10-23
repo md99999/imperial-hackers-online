@@ -85,7 +85,7 @@ class IH_Shortcodes {
                 echo IH_UI::nav($key, $p);
             }
             // The Scanner, Systems, My Computer and Buildings pages add the targets panel to the System Notifications.
-            echo IH_UI::render_flashes(($p && in_array($key, ['computer', 'port', 'ship', 'planet'], true)) ? IH_UI::targets_alert($p) : '');
+            echo IH_UI::render_flashes(($p && in_array($key, ['computer', 'port', 'ship', 'planet'], true)) ? IH_UI::targets_alert($p, $key === 'computer') : '');
             if (!$p && !in_array($key, self::PUBLIC_PAGES, true)) {
                 echo '<div class="ih-panel"><p>You need a hacker before you can play.</p><p><a class="ih-btn" href="' . esc_url(IH_UI::url('dashboard')) . '">Create a hacker</a></p></div>';
             } else {
