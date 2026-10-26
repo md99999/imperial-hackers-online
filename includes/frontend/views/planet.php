@@ -252,7 +252,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 <p>The Security Stack is fully built.</p>
             <?php endif; ?>
             <p class="ih-small ih-dim">Level 1 adds a vault you can deposit credits in. Each level makes the building's security
-                forces fight harder and raises scammer earnings by 10%. Level 3+ adds a hack-back system that strikes hostile
+                bots fight harder and raises scammer earnings by 10%. Level 3+ adds a hack-back system that strikes hostile
                 computers entering the subnet.</p>
         </div>
         <div class="ih-panel">
