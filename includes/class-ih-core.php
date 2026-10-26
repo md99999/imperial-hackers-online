@@ -47,7 +47,7 @@ class IH_Settings {
             'news_retention_days'  => 14,
             'allow_new_players'    => 1,
             'price_fighter'        => 50,
-            'price_shield'         => 25,
+            'price_shield'         => 40,
             'price_hold_base'      => 200,
             'price_worldseed'        => 20000,
             'price_colonist'       => 25,
