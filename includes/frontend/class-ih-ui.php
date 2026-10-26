@@ -76,6 +76,9 @@ class IH_UI {
         $list = get_transient($key);
         if ($list) delete_transient($key);
         $list = is_array($list) ? $list : [];
+        // Building news that happened while the hacker was away (scammers starving, walk-outs).
+        $p = IH_Player::current();
+        if ($p) $list = array_merge(IH_Planets::take_notices($p->id), $list);
         $out = '';
         foreach ($list as $f) {
             $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(esc_html($f[1])) . '</div>';

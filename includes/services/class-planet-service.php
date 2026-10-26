@@ -547,10 +547,41 @@ class IH_Planets {
                         $pl->planet_name, $why, IH_Game::fmt($unserved),
                         $short >= $grace ? 'tomorrow' : sprintf('in %d days', $grace - $short + 1));
                 IH_Messages::system((int) $pl->owner_player_id, $walked ? 'Scammers walked out' : 'Vending machines running low', $msg);
+                // Shown at the top of the owner's next page, in System Notifications, whenever they next log in.
+                self::notice((int) $pl->owner_player_id, $walked ? 'error' : 'warning', $walked
+                    ? sprintf('%s scammers starved and walked off the job. You lost %s scammers from %s (subnet %s): %s.',
+                        IH_Game::fmt($walked), IH_Game::fmt($walked), $pl->planet_name, IH_Game::subnet($pl->sector_id), $why)
+                    : sprintf('%s is short of stocked vending machines (%s): %s scammers are going hungry and will start to walk out %s.',
+                        $pl->planet_name, $why, IH_Game::fmt($unserved), $short >= $grace ? 'tomorrow' : sprintf('in %d days', $grace - $short + 1)));
+                if ($walked) {
+                    IH_Log::news('vending', sprintf('%s scammers starved and walked off the job at %s in subnet %s.',
+                        IH_Game::fmt($walked), $pl->planet_name, IH_Game::subnet($pl->sector_id)));
+                }
             }
             $count++;
         }
         return $count;
+    }
+
+    /**
+     * Building notices that wait for the owner's next visit, kept for 30 days and shown once in the
+     * System Notifications block. Repeats of the same building's notice replace the older one.
+     */
+    public static function notice($player_id, $type, $text) {
+        $key = 'ih_bnotice_' . (int) $player_id;
+        $list = get_transient($key);
+        $list = is_array($list) ? $list : [];
+        $list[md5(substr($text, 0, 40) . $type)] = [$type, $text];
+        set_transient($key, array_slice($list, -20, null, true), 30 * DAY_IN_SECONDS);
+    }
+
+    /** @return array the waiting notices for a hacker, cleared as they are read */
+    public static function take_notices($player_id) {
+        $key = 'ih_bnotice_' . (int) $player_id;
+        $list = get_transient($key);
+        if (!is_array($list) || !$list) return [];
+        delete_transient($key);
+        return array_values($list);
     }
 
     /** Daily: crews grow by the Crew growth setting (2% by default) up to the building's capacity, as word gets around. */
