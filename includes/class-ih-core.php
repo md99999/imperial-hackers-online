@@ -50,7 +50,7 @@ class IH_Settings {
             'price_shield'         => 25,
             'price_hold_base'      => 200,
             'price_worldseed'        => 20000,
-            'price_colonist'       => 5,
+            'price_colonist'       => 100,
             'planet_output_percent' => 120,
             'crew_growth_percent'  => 2,
             'price_nebula_chart'   => 1500,
