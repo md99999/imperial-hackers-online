@@ -76,7 +76,7 @@ class IH_Actions {
             // Navigation
             case 'move':
                 $events = IH_Player::move($p, self::int('to'));
-                return [$events ?: [sprintf('Routed to subnet %s.', IH_Game::subnet($p->sector_id))], 'sector'];
+                return [$events ?: [sprintf('Routed into subnet %s.', IH_Game::subnet($p->sector_id))], 'sector'];
             case 'autopilot':
                 return [IH_Player::autopilot($p, self::int('target')), 'sector'];
             case 'fly':

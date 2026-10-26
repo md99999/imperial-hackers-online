@@ -329,7 +329,7 @@ class IH_Player {
                 break;
             }
         }
-        if ((int) $p->sector_id === $target) $msgs[] = ['success', sprintf('Arrived at subnet %s.', IH_Game::subnet($target))];
+        if ((int) $p->sector_id === $target) $msgs[] = ['success', sprintf('Routed into subnet %s.', IH_Game::subnet($target))];
         return $msgs;
     }
 
@@ -366,7 +366,7 @@ class IH_Player {
         }
         $cost = (int) IH_Settings::get('dock_turn_cost');
         if ((int) $p->docked_port_id !== (int) $port->id && (int) $p->turns_remaining < $cost) {
-            $msgs[] = ['warning', sprintf('You arrived at %s but have no turn left to connect.', $port->port_name)];
+            $msgs[] = ['warning', sprintf('You routed into subnet %s but have no turn left to connect to %s.', IH_Game::subnet($p->sector_id), $port->port_name)];
             return [$msgs, 'sector'];
         }
         IH_Ports::dock($p);
