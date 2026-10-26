@@ -26,16 +26,16 @@ $fields = [
     ],
     'Economy' => [
         'port_regen_percent' => ['System regeneration % per hour', 'How fast systems restock and regain demand.'],
-        'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed. 50 by default.'],
-        'datahouse_discount_percent' => ['DataHouse cost effort discount (%)', 'The cost effort at a DataHouse is the market price for the data less this much. 65 by default.'],
+        'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed.'],
+        'datahouse_discount_percent' => ['DataHouse cost effort discount (%)', 'The cost effort at a DataHouse is the market price for the data less this much.'],
         'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a sysop stops haggling for an hour.'],
         'price_fighter' => ['Security bot price', ''],
         'price_shield' => ['Honeypot price', ''],
         'price_hold_base' => ['Storage base price', 'Each additional datacron costs 5 credits more than the last.'],
         'price_worldseed' => ['Shell Company price', ''],
-        'price_colonist' => ['Scammer signing fee (credits each)', 'Per scammer, so 1,000 scammers cost 1,000 times this. 25 by default (25,000 per 1,000).'],
-        'crew_growth_percent' => ['Crew growth (% a day)', 'How much each building\'s crew of scammers grows by itself every day, up to the building\'s capacity. 2 by default; it compounds, so small changes matter.'],
-        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 120 the default; each Security Stack level adds a further 10%.'],
+        'price_colonist' => ['Scammer signing fee (credits each)', 'Per scammer, so 1,000 scammers cost 1,000 times this.'],
+        'crew_growth_percent' => ['Crew growth (% a day)', 'How much each building\'s crew of scammers grows by itself every day, up to the building\'s capacity. It compounds, so small changes matter.'],
+        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate; each Security Stack level adds a further 10%.'],
         'price_nebula_chart' => ['Network chart price', 'Charts every subnet in one zone of the net.'],
     ],
     'Exploration' => [
@@ -43,7 +43,7 @@ $fields = [
     ],
     'Federal Security Forces raids' => [
         'raid_chance' => ['Raid chance %', 'Chance of a raid on each route hop or connection just outside the Imperial Core; it rises by a tenth of itself for every hop further from Aurelia. 0 turns raids off.'],
-        'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid. 100 is the default.'],
+        'raid_strength_percent' => ['Raid strength %', 'Scales the number of agents in a raid.'],
     ],
     'Colonial Counter Hack Team detection' => [
         'detect_chance' => ['Detection chance %', 'Chance that a Colonial Counter Hack Team defensive tool spots you when you connect to a system or route into a subnet outside the Imperial Core. You are kicked off: the turn is lost, you pay a fine and lose one honeypot (never the last). 0 turns detection off.'],
@@ -70,7 +70,13 @@ $fields = [
                                type="<?php echo $text ? 'text' : 'number'; ?>" <?php echo $text ? '' : 'min="0"'; ?> <?php echo isset(IH_Settings::MAX[$key]) ? 'max="' . (int) IH_Settings::MAX[$key] . '"' : ''; ?>
                                value="<?php echo esc_attr($s[$key]); ?>" class="<?php echo $text ? 'regular-text' : 'small-text'; ?>">
                         <?php if ($row[1]) : ?><p class="description"><?php echo esc_html($row[1]); ?></p><?php endif; ?>
-                        <?php if (isset(IH_Settings::MAX[$key])) : ?><p class="description">Highest allowed: <?php echo (int) IH_Settings::MAX[$key]; ?>%.</p><?php endif; ?>
+                        <?php
+                        // Every field shows its default, and percentages their ceiling.
+                        $ih_pct = isset(IH_Settings::MAX[$key]) || strpos($key, 'percent') !== false || strpos($key, 'chance') !== false;
+                        $ih_def = IH_Settings::defaults()[$key];
+                        ?>
+                        <p class="description">Default: <?php echo esc_html($text ? $ih_def : IH_Game::fmt($ih_def) . ($ih_pct ? '%' : '')); ?><?php
+                            if (isset(IH_Settings::MAX[$key])) echo esc_html(' · Highest allowed: ' . (int) IH_Settings::MAX[$key] . '%'); ?>.</p>
                     </td>
                 </tr>
             <?php endforeach; ?>
