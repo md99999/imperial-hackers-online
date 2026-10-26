@@ -19,8 +19,7 @@ class IH_Planets {
     const DATA = ['ore', 'organics', 'equipment'];
 
     /**
-     * Earnings are per 1,000 scammers per day, at the base rate (so at the default 300% output, 1,000
-     * scammers bought for 5,000 credits earn back their cost in two to four days): credits, paid into the building's
+     * Earnings are per 1,000 scammers per day, at the base rate (scaled by the Building output setting, 120% by default): credits, paid into the building's
      * vault; datacrons of the three data classes from their exploits (ore = Private Data, organics =
      * Consortium Secrets, equipment = Imperial Data), stored in the building until you download them,
      * as Barons planets stockpiled goods; and security bots recruited into its defences. What a building actually makes is this
@@ -346,7 +345,7 @@ class IH_Planets {
     }
 
     /**
-     * How much a building makes against the base rates: the site's Building output setting (300% by
+     * How much a building makes against the base rates: the site's Building output setting (120% by
      * default), and a further 10% for each Security Stack level, which gives fortifying a building a
      * return beyond defending it.
      */
@@ -470,15 +469,17 @@ class IH_Planets {
         return count($rows);
     }
 
-    /** Daily: crews grow 5% up to the building's capacity, as word gets around. */
+    /** Daily: crews grow by the Crew growth setting (2% by default) up to the building's capacity, as word gets around. */
     public static function grow() {
         global $wpdb;
         $t = IH_DB::t('planets');
+        $rate = max(0, (int) IH_Settings::get('crew_growth_percent')) / 100;
+        if ($rate <= 0) return;
         foreach (self::CLASSES as $class => $def) {
             if (!$def['max_colonists']) continue;
             $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET colonists = LEAST(%d, colonists + CEIL(colonists * 0.05)) WHERE planet_class = %s AND colonists > 0",
-                $def['max_colonists'], $class
+                "UPDATE $t SET colonists = LEAST(%d, colonists + CEIL(colonists * %f)) WHERE planet_class = %s AND colonists > 0",
+                $def['max_colonists'], $rate, $class
             ));
         }
     }

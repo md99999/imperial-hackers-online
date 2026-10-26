@@ -139,7 +139,7 @@ $ih_faq = [
                 (' . $ih_fmt($ih_s['price_colonist']) . ' credits each) and assign them to a building. They earn nothing waiting in your
                 Room, and they are lost with it if your computer goes down.</li>
             <li><strong>Fill the building.</strong> Every hour they pay credits into the vault, turn up data, recruit security bots
-                and set up honeypots. A crew grows 5% a day by itself up to the building\'s capacity.</li>
+                and set up honeypots. A crew grows ' . (int) $ih_s['crew_growth_percent'] . '% a day by itself up to the building\'s capacity.</li>
             <li><strong>Keep the data fence on</strong> to have their data sold into the vault (' . (int) $ih_s['fence_percent'] . '% of
                 base price) without spending turns or storage.</li>
             <li><strong>Build the Security Stack.</strong> Each level needs enough scammers in the building, and adds 10% to its

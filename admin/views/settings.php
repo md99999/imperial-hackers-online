@@ -26,7 +26,7 @@ $fields = [
     ],
     'Economy' => [
         'port_regen_percent' => ['System regeneration % per hour', 'How fast systems restock and regain demand.'],
-        'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed. 60 by default.'],
+        'fence_percent' => ['Building fence price (%)', 'Buildings with the data fence on sell the data their scammers turn up every hour, straight into the vault, at this share of each data class\'s base market price. No turns or storage needed. 50 by default.'],
         'datahouse_discount_percent' => ['DataHouse cost effort discount (%)', 'The cost effort at a DataHouse is the market price for the data less this much. 65 by default.'],
         'max_haggle_attempts' => ['Haggle attempts', 'Failed counter-offers allowed before a sysop stops haggling for an hour.'],
         'price_fighter' => ['Security bot price', ''],
@@ -34,7 +34,8 @@ $fields = [
         'price_hold_base' => ['Storage base price', 'Each additional datacron costs 5 credits more than the last.'],
         'price_worldseed' => ['Shell Company price', ''],
         'price_colonist' => ['Scammer signing fee', ''],
-        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 300 the default; each Security Stack level adds a further 10%.'],
+        'crew_growth_percent' => ['Crew growth (% a day)', 'How much each building\'s crew of scammers grows by itself every day, up to the building\'s capacity. 2 by default; it compounds, so small changes matter.'],
+        'planet_output_percent' => ['Building output (%)', 'Scales every building type\'s daily earnings and security-force recruiting. 100 is the base rate, 120 the default; each Security Stack level adds a further 10%.'],
         'price_nebula_chart' => ['Network chart price', 'Charts every subnet in one zone of the net.'],
     ],
     'Exploration' => [

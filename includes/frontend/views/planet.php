@@ -102,7 +102,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
         <summary>Building guide</summary>
         <ul>
             <li><strong>Getting a building.</strong> Buy a Shell Company at the Imperial Network Building (<?php echo IH_Game::fmt($ih_s['price_worldseed']); ?> credits) and set it up in any subnet outside the Imperial Core, or enter an unclaimed building and claim it. A subnet holds up to <?php echo (int) IH_Planets::MAX_PER_SECTOR; ?> buildings, and each type earns differently.</li>
-            <li><strong>Scammers do the work.</strong> Recruit them at the Imperial Store or Aurelia Prime (<?php echo IH_Game::fmt($ih_s['price_colonist']); ?> credits each) and assign them to your building. They earn nothing while they wait in your Room. Every hour, the scammers in a building pay credits into its vault, turn up data you can download and sell, recruit security bots and set up honeypots (one a day per 1,000 scammers). A crew grows 5% a day by itself, up to the building's capacity.</li>
+            <li><strong>Scammers do the work.</strong> Recruit them at the Imperial Store or Aurelia Prime (<?php echo IH_Game::fmt($ih_s['price_colonist']); ?> credits each) and assign them to your building. They earn nothing while they wait in your Room. Every hour, the scammers in a building pay credits into its vault, turn up data you can download and sell, recruit security bots and set up honeypots (one a day per 1,000 scammers). A crew grows <?php echo (int) IH_Settings::get('crew_growth_percent'); ?>% a day by itself, up to the building's capacity.</li>
             <li><strong>The Security Stack.</strong> Your scammers build it up a level at a time. Each level needs credits from you and enough scammers in the building, makes its security bots count for more, and adds 10% to its output.
                 <ul>
                 <?php foreach (IH_Planets::BASTION as $ih_l => $ih_b) : ?>
@@ -181,7 +181,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                     IH_Game::fmt(round(($rates['ore'] + $rates['organics'] + $rates['equipment']) * $share, 1)),
                     IH_Game::fmt(round($rates['fighters'] * $share, 1)),
                     IH_Game::fmt(round($rates['shield_points'] * $share, 1))); ?>
-                    <span class="ih-dim">(the crew also grows 5% a day on its own; earnings go into the vault)</span></td></tr>
+                    <span class="ih-dim">(the crew also grows <?php echo (int) IH_Settings::get('crew_growth_percent'); ?>% a day on its own; earnings go into the vault)</span></td></tr>
             <?php endif; ?>
         </table>
 

@@ -484,9 +484,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
 - **Buildings.** Claim unowned buildings or set up new ones with Shell Companies. Scammers earn credits
   every hour, paid into the building's vault, turn up the three data classes from their exploits
   (stored in the building until you Download them into storage, as Barons planets stockpiled goods),
-  and recruit security bots and honeypots (1 honeypot a day per 1,000 scammers); a crew grows 5% a day up
+  and recruit security bots and honeypots (1 honeypot a day per 1,000 scammers); a crew grows 2% a day (a setting) up
   to the building's capacity. Output is quoted per 1,000 scammers a day and scaled by the **Building
-  output** setting, 300% by default, plus 10% for every Security Stack level. Your scammers build up a
+  output** setting, 120% by default, plus 10% for every Security Stack level. Your scammers build up a
   **Security Stack** (levels 1 to 6): the first adds a **Firewall & Vault** you can deposit your own credits in, and
   level 3 adds a hack-back system. Credits in vaults are safe if your computer is lost.
 - **Two kinds of security.** The Colonial Counter Hack Team is private security, hired to guard the
@@ -508,7 +508,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   Safeguard: crews open once 12 hackers have played in the last 7 days, and a crew holds at most a
   third of the active hackers (up to the max crew size), so there is always a rival crew.
 - **Building wealth:** with the data fence on (the default), a building sells the data its scammers
-  turn up every hour at 60% of base price, straight into its vault. Vaults can be drawn on from
+  turn up every hour at 50% of base price, straight into its vault. Vaults can be drawn on from
   anywhere on the My Computer page, and owners get a daily
   earnings message.
 - **Sieges:** another hacker's building can't be taken in one sitting. The first attack starts a
