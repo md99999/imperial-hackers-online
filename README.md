@@ -507,6 +507,10 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   combined net worth and pwns (rival computers taken down). The leader can remove members, hand over the lead or disband.
   Safeguard: crews open once 12 hackers have played in the last 7 days, and a crew holds at most a
   third of the active hackers (up to the max crew size), so there is always a rival crew.
+- **Vending machines:** every 1,000 scammers need a stocked vending machine (500 credits at the
+  Imperial Store, 75 a day to restock, paid from the building's supply fund and then its vault).
+  Crews only grow as far as their machines can feed. A building short of machines stops growing, and after a 3-day grace its unfed scammers walk
+  out, 5% a day. All of it is in Settings.
 - **Building wealth:** with the data fence on (the default), a building sells the data its scammers
   turn up every hour at 50% of base price, straight into its vault. Vaults can be drawn on from
   anywhere on the My Computer page, and owners get a daily

@@ -64,6 +64,12 @@ class IH_Installer {
             $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET fighters = fighters + %d WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));
         }
         if ($from > 0 && $from < 5) $wpdb->query('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0');
+        // v10 brings vending machines. Buildings that already have crews are given the machines they
+        // need, once, so nobody's scammers walk out on the day of the update; restocking is up to them.
+        if ($from > 0 && $from < 10) {
+            $per = max(0, (int) IH_Settings::get('vending_per_1000'));
+            if ($per) $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET vending_machines = CEIL(colonists / 1000 * %d) WHERE owner_player_id > 0 AND colonists > 0 AND vending_machines = 0', $per));
+        }
         update_option('ih_db_version', IH_DB_VERSION);
     }
 

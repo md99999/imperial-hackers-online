@@ -12,7 +12,7 @@ class IH_Player {
     /** Integer columns that may be changed with add(). */
     const COUNTERS = ['fighters', 'shield_points', 'cargo_holds', 'ore', 'organics', 'equipment',
                       'isotopes', 'colonists', 'worldseeds', 'credits', 'experience', 'alignment',
-                      'turns_remaining', 'kills', 'deaths', 'hack_left'];
+                      'turns_remaining', 'kills', 'deaths', 'hack_left', 'vending_machines'];
 
     /** How far around Aurelia a new hacker's map reaches. */
     const STARTING_CHART_HOPS = 3;
@@ -433,18 +433,20 @@ class IH_Player {
         $worth = (int) $p->credits
             + $p->fighters * $s['price_fighter'] + $p->shield_points * $s['price_shield']
             + $p->colonists * $s['price_colonist']
-            + (int) ($ship['price'] / 2) + $p->worldseeds * $s['price_worldseed'];
+            + (int) ($ship['price'] / 2) + $p->worldseeds * $s['price_worldseed']
+            + (int) $p->vending_machines * $s['price_vending'];
         foreach (IH_Game::COMMODITIES as $key => $def) $worth += (int) $p->$key * $def['base'];
         $planets = $wpdb->get_row($wpdb->prepare(
             'SELECT COALESCE(SUM(bastion_vault),0) cr, COALESCE(SUM(fighters),0) f, COALESCE(SUM(colonists),0) col,
                     COALESCE(SUM(shield_points),0) hp, COALESCE(SUM(ore),0) o, COALESCE(SUM(organics),0) g,
-                    COALESCE(SUM(equipment),0) e
+                    COALESCE(SUM(equipment),0) e, COALESCE(SUM(vending_machines),0) vm, COALESCE(SUM(vending_fund),0) vf
              FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d', $p->id
         ));
         if ($planets) {
             $worth += $planets->cr + $planets->f * $s['price_fighter'] + $planets->col * $s['price_colonist']
                 + $planets->hp * $s['price_shield'] + $planets->o * IH_Game::COMMODITIES['ore']['base']
-                + $planets->g * IH_Game::COMMODITIES['organics']['base'] + $planets->e * IH_Game::COMMODITIES['equipment']['base'];
+                + $planets->g * IH_Game::COMMODITIES['organics']['base'] + $planets->e * IH_Game::COMMODITIES['equipment']['base']
+                + $planets->vm * $s['price_vending'] + $planets->vf;
         }
         return $worth;
     }
@@ -460,7 +462,7 @@ class IH_Player {
         self::update($p, [
             'ship_type' => IH_Ships::DEFAULT_TYPE, 'cargo_holds' => $s['starting_holds'], 'fighters' => 0, 'shield_points' => 0,
             'ore' => 0, 'organics' => 0, 'equipment' => 0, 'isotopes' => 0,
-            'colonists' => 0, 'worldseeds' => 0,
+            'colonists' => 0, 'worldseeds' => 0, 'vending_machines' => 0,
             'sector_id' => 1, 'prev_sector_id' => 0, 'docked_port_id' => 0, 'landed_planet_id' => 0,
             'turns_remaining' => 0, 'last_turn_reset' => IH_Game::today(),
         ]);

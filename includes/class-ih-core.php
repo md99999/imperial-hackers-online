@@ -53,6 +53,11 @@ class IH_Settings {
             'price_colonist'       => 25,
             'planet_output_percent' => 120,
             'crew_growth_percent'  => 2,
+            'price_vending'        => 500,
+            'vending_per_1000'     => 1,
+            'vending_restock'      => 75,
+            'vending_grace_days'   => 3,
+            'vending_desert_percent' => 5,
             'price_nebula_chart'   => 1500,
             'discovery_chance'     => 30,
             'raid_chance'          => 3,
@@ -82,6 +87,7 @@ class IH_Settings {
         'fence_percent'              => 100,
         'planet_output_percent'      => 1000,
         'crew_growth_percent'        => 20,
+        'vending_desert_percent'     => 50,
         'discovery_chance'           => 100,
         'raid_chance'                => 100,
         'detect_chance'              => 80,
@@ -195,7 +201,7 @@ class IH_Game {
     /** Names players see for the engine's Room columns. */
     const LEDGER_LABELS = [
         'colonists' => 'Scammers', 'fighters' => 'Security bots', 'shield_points' => 'Honeypots',
-        'worldseeds' => 'Shell Companies', 'cargo_holds' => 'Storage',
+        'worldseeds' => 'Shell Companies', 'cargo_holds' => 'Storage', 'vending_machines' => 'Vending machines',
     ];
 
     /** Display name for a storage/Room column key. */

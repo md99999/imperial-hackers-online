@@ -49,7 +49,7 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
                             : '<span class="ih-dim ih-small">at your computer\'s limit</span>'; ?></td>
                     <td><?php echo IH_Game::fmt($ih_s['price_fighter']); ?> cr</td>
                     <td><?php echo IH_Game::fmt($ih_s['price_shield']); ?> cr</td>
-                    <td class="ih-small"><?php echo $ih_network ? 'Computers, Shell Companies, network charts' : 'Scammers, network charts'; ?></td>
+                    <td class="ih-small"><?php echo $ih_network ? 'Computers, Shell Companies, network charts' : 'Scammers, vending machines, network charts'; ?></td>
                     <td><?php echo $ih_connected ? '<span class="ih-good">connected</span>' : (int) $ih_turns; ?></td>
                     <td><?php if ($ih_connected) {
                             echo '<span class="ih-small ih-good">buy above</span>';

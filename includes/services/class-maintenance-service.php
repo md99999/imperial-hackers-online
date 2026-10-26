@@ -223,6 +223,7 @@ class IH_Maintenance {
             (int) IH_Settings::get('turns_per_day'), $today, $today
         ));
         IH_Planets::daily_report();
+        IH_Planets::vending_daily();
         IH_Planets::grow();
         $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('news') . ' WHERE created_at < %s', $cutoff));

@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) exit;
 class IH_Planets {
     const CROWN_WORLD = 'C';
     const MAX_PER_SECTOR = 3;
-    const TRANSFERABLE = ['colonists', 'fighters', 'shield_points', 'ore', 'organics', 'equipment'];
+    const TRANSFERABLE = ['colonists', 'fighters', 'shield_points', 'vending_machines', 'ore', 'organics', 'equipment'];
 
     /** The data classes scammers turn up from their exploits. Data moves between a building and storage, not the Room. */
     const DATA = ['ore', 'organics', 'equipment'];
@@ -469,17 +469,105 @@ class IH_Planets {
         return count($rows);
     }
 
+    /**
+     * Vending machines. Scammers need snacks: a building needs vending_per_1000 machines (1 by
+     * default) for every 1,000 scammers, each restocked every day for vending_restock credits (75).
+     * At 120% output a fresh building makes about 1,500 credits a day per 1,000 scammers, so the
+     * upkeep is around 5% of the takings, more as a share of a building with no Security Stack.
+     */
+    public static function vending_needed($planet) {
+        $per = max(0, (int) IH_Settings::get('vending_per_1000'));
+        if (!$per || (int) $planet->colonists <= 0) return 0;
+        return (int) ceil((int) $planet->colonists / 1000 * $per);
+    }
+
+    /** Daily restock bill: each machine in use (up to what the crew needs). */
+    public static function vending_cost($planet) {
+        return min((int) $planet->vending_machines, self::vending_needed($planet)) * max(0, (int) IH_Settings::get('vending_restock'));
+    }
+
+    /** Puts your own credits into a building's vending supply fund; open to the owner and crewmates. */
+    public static function vending_contribute($p, $amount) {
+        global $wpdb;
+        $planet = self::require_friendly($p);
+        $amount = (int) $amount;
+        if ($amount <= 0) throw new IH_Game_Exception('Enter an amount greater than zero.');
+        IH_Player::spend_credits($p, $amount);
+        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET vending_fund = vending_fund + %d WHERE id = %d', $amount, $planet->id));
+        $cost = self::vending_cost($planet);
+        $fund = (int) $planet->vending_fund + $amount;
+        return sprintf('Added %s credits to the vending supply fund at %s (%s in the fund%s).', IH_Game::fmt($amount), $planet->planet_name,
+            IH_Game::fmt($fund), $cost ? sprintf(', about %s days of restocking', IH_Game::fmt(floor($fund / $cost))) : '');
+    }
+
+    /**
+     * Daily, before crews grow: restock every building's vending machines, paying from its supply
+     * fund and then its vault. Scammers without a stocked machine make the building short. After
+     * vending_grace_days short days in a row, vending_desert_percent of those scammers walk out
+     * each day until it is fixed. A short building does not grow. Owners are told either way.
+     */
+    public static function vending_daily() {
+        global $wpdb;
+        $per = max(0, (int) IH_Settings::get('vending_per_1000'));
+        if (!$per) return 0;
+        $restock = max(0, (int) IH_Settings::get('vending_restock'));
+        $grace = max(0, (int) IH_Settings::get('vending_grace_days'));
+        $desert = max(0, min(100, (int) IH_Settings::get('vending_desert_percent'))) / 100;
+        $t = IH_DB::t('planets');
+        $count = 0;
+        foreach ($wpdb->get_results("SELECT * FROM $t WHERE owner_player_id > 0 AND colonists > 0") as $pl) {
+            $needed = self::vending_needed($pl);
+            $using = min((int) $pl->vending_machines, $needed);
+            $bill = $using * $restock;
+            $from_fund = min((int) $pl->vending_fund, $bill);
+            $from_vault = min((int) $pl->bastion_vault, $bill - $from_fund);
+            $paid = $from_fund + $from_vault;
+            $stocked = $restock > 0 ? min($using, (int) floor($paid / $restock)) : $using;
+            $served = (int) floor($stocked * 1000 / $per);
+            $unserved = max(0, (int) $pl->colonists - $served);
+            $short = $unserved > 0 ? (int) $pl->vending_short_days + 1 : 0;
+            $left = (int) $pl->colonists;
+            $walked = 0;
+            if ($unserved > 0 && $short > $grace) {
+                $walked = min($unserved, (int) ceil($unserved * $desert));
+                $left -= $walked;
+            }
+            $wpdb->query($wpdb->prepare(
+                "UPDATE $t SET vending_fund = vending_fund - %d, bastion_vault = bastion_vault - %d, vending_short_days = %d, colonists = %d WHERE id = %d",
+                $from_fund, $from_vault, min(255, $short), $left, $pl->id
+            ));
+            if ($unserved > 0) {
+                $why = (int) $pl->vending_machines < $needed
+                    ? sprintf('it has %s vending machines and its %s scammers need %s', IH_Game::fmt($pl->vending_machines), IH_Game::fmt($pl->colonists), IH_Game::fmt($needed))
+                    : 'its supply fund and vault could not pay the restock';
+                $msg = $walked
+                    ? sprintf('%s scammers walked out of %s in subnet %s because %s. Assign more vending machines or add to its supply fund to stop it.',
+                        IH_Game::fmt($walked), $pl->planet_name, IH_Game::subnet($pl->sector_id), $why)
+                    : sprintf('%s is short of stocked vending machines because %s. %s scammers are going hungry; they will start to walk out %s.',
+                        $pl->planet_name, $why, IH_Game::fmt($unserved),
+                        $short >= $grace ? 'tomorrow' : sprintf('in %d days', $grace - $short + 1));
+                IH_Messages::system((int) $pl->owner_player_id, $walked ? 'Scammers walked out' : 'Vending machines running low', $msg);
+            }
+            $count++;
+        }
+        return $count;
+    }
+
     /** Daily: crews grow by the Crew growth setting (2% by default) up to the building's capacity, as word gets around. */
     public static function grow() {
         global $wpdb;
         $t = IH_DB::t('planets');
         $rate = max(0, (int) IH_Settings::get('crew_growth_percent')) / 100;
+        $per = max(0, (int) IH_Settings::get('vending_per_1000'));
         if ($rate <= 0) return;
         foreach (self::CLASSES as $class => $def) {
             if (!$def['max_colonists']) continue;
             $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET colonists = LEAST(%d, colonists + CEIL(colonists * %f)) WHERE planet_class = %s AND colonists > 0",
-                $def['max_colonists'], $rate, $class
+                // A building short of stocked vending machines does not grow, and with vending machines on a
+                // crew only grows as far as its machines can feed: buying machines makes room to grow.
+                "UPDATE $t SET colonists = GREATEST(colonists, LEAST(%d, colonists + CEIL(colonists * %f), IF(%d > 0, FLOOR(vending_machines * 1000 / %d), %d)))
+                 WHERE planet_class = %s AND colonists > 0 AND vending_short_days = 0",
+                $def['max_colonists'], $rate, $per, max(1, $per), $def['max_colonists'], $class
             ));
         }
     }

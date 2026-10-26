@@ -137,6 +137,8 @@ class IH_Actions {
                 return [[IH_Planets::remote_withdraw($p, self::int('planet_id'), self::int('amount'))], null];
             case 'remote_withdraw_all':
                 return [[IH_Planets::remote_withdraw_all($p)], null];
+            case 'vending_fund':
+                return [[IH_Planets::vending_contribute($p, self::int('amount'))], null];
             case 'set_fence':
                 return [[IH_Planets::set_fence($p, self::int('on') === 1)], null];
             case 'vault':

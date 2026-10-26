@@ -420,6 +420,9 @@ class IH_Ports {
             'fighters' => ['Security bots', $s['price_fighter'], $afford($s['price_fighter'])],
             'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
+        if ((int) $port->port_class === self::ARMORY && (int) $s['vending_per_1000'] > 0) {
+            $items['vending'] = ['Vending machines', $s['price_vending'], $afford($s['price_vending'])];
+        }
         if ((int) $port->port_class === self::SHIPYARD) {
             $items['worldseed'] = ['Shell Companies', $s['price_worldseed'], max(0, self::MAX_WORLDSEEDS_CARRIED - $p->worldseeds)];
         }
@@ -440,7 +443,7 @@ class IH_Ports {
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);
-        $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds'][$item];
+        $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds', 'vending' => 'vending_machines'][$item];
         IH_Player::add($p, [$col => $qty]);
         $where = $item === 'holds' ? 'installed in your computer' : 'added to your Room';
         return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), $item === 'worldseed' ? $label : strtolower($label), IH_Game::fmt($cost), $where);

@@ -45,7 +45,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             $move_cost = (int) IH_Settings::get('move_turn_cost'); ?>
             <div class="ih-table-wrap">
             <table class="ih-table">
-                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Earned yesterday</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
+                <thead><tr><th>Building</th><th>Subnet</th><th>Hops</th><th>Turns</th><th>Risk</th><th>Scammers</th><th>Vending</th><th>Security</th><th>Honeypots</th><th>Defence</th><th>Earned yesterday</th><th>Vault</th><th>Security Stack</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($mine as $pl) :
                     $here = (int) $pl->sector_id === (int) $p->sector_id;
@@ -65,6 +65,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <td><?php echo $here ? '0' : ($turns === null ? '-' : (int) $turns); ?></td>
                         <td><?php echo $risk ? IH_UI::risk_badge($risk) : '<span class="ih-dim">-</span>'; ?></td>
                         <td><?php echo IH_Game::fmt($pl->colonists); ?></td>
+                        <td><?php $ih_vn = IH_Planets::vending_needed($pl);
+                            echo '<span class="' . ((int) $pl->vending_short_days || (int) $pl->vending_machines < $ih_vn ? 'ih-bad' : 'ih-good') . '">'
+                                . IH_Game::fmt($pl->vending_machines) . ' / ' . IH_Game::fmt($ih_vn) . '</span>'; ?></td>
                         <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
                         <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
                         <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
@@ -110,6 +113,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         echo $ih_l === 1 ? ' Opens the vault for your own credits.' : ($ih_l === 3 ? ' Adds a hack-back system that hits rival computers routing into the subnet for 100, plus 100 for each level above.' : ''); ?></li>
                 <?php endforeach; ?>
                 </ul></li>
+            <li><strong>Vending machines.</strong> Scammers need snacks. A building needs <?php echo (int) $ih_s['vending_per_1000']; ?> vending machine for every 1,000 scammers (<?php echo IH_Game::fmt($ih_s['price_vending']); ?> credits each at the Imperial Store), and each one is restocked every day for <?php echo IH_Game::fmt($ih_s['vending_restock']); ?> credits, from the building's supply fund or else its vault. A crew only grows as far as its machines can feed, so add machines to make room to grow. A building short of stocked machines stops growing, and after <?php echo (int) $ih_s['vending_grace_days']; ?> days its hungry scammers start to walk out. Keep a few days' restocking in the fund and the vault will cover the rest while you are away.</li>
             <li><strong>The data fence.</strong> Data piling up in a building is only worth something once it is sold, and hauling it uses your storage and turns. With the fence on (the default), each building sells its new data every hour at <?php echo (int) $ih_s['fence_percent']; ?>% of its base price, straight into the vault. Turn it off on the building's page to keep the data and sell it yourself for full price.</li>
             <li><strong>The vault.</strong> You can withdraw from any of your vaults from anywhere, on the My Computer page, without making the trip (credits on hand can be looted, so take only what you need); a message each day tells you what your buildings earned. Credits in a vault are safe from raids, detection fines and losing your computer. They are only as safe as the building, though: a rival who takes it over gets the vault too.</li>
             <li><strong>Defending it.</strong> Only security bots keep a building yours. An attacker has to burn through its honeypots, then defeat every security bot before they can claim it. The <em>Defence</em> column rates each building from Exposed to Fortified; aim for <em>Solid</em> (holds off a full Scrapdeck 386) as soon as you can, and <em>Hardened</em> once rivals have bigger computers. The Defence guide in How to Play has the numbers for every Security Stack level.</li>
@@ -255,6 +259,37 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                 bots fight harder and raises scammer earnings by 10%. Level 3+ adds a hack-back system that strikes hostile
                 computers entering the subnet.</p>
         </div>
+        <?php if ((int) IH_Settings::get('vending_per_1000') > 0) :
+            $ih_need = IH_Planets::vending_needed($planet);
+            $ih_have = (int) $planet->vending_machines;
+            $ih_cost = IH_Planets::vending_cost($planet);
+            $ih_fund = (int) $planet->vending_fund;
+            $ih_grace = (int) IH_Settings::get('vending_grace_days');
+            $ih_short = (int) $planet->vending_short_days; ?>
+        <div class="ih-panel">
+            <h3>Vending machines</h3>
+            <p class="ih-small">Scammers need snacks: every 1,000 of them need <?php echo (int) IH_Settings::get('vending_per_1000'); ?> stocked
+                vending machine<?php echo (int) IH_Settings::get('vending_per_1000') === 1 ? '' : 's'; ?>. Buy machines at the Imperial Store
+                (<?php echo IH_Game::fmt(IH_Settings::get('price_vending')); ?> credits each) and assign them above. Each machine in use is restocked at
+                daily maintenance for <?php echo IH_Game::fmt(IH_Settings::get('vending_restock')); ?> credits, paid from the supply fund first, then the vault.</p>
+            <table class="ih-table ih-kv">
+                <tr><th>Machines</th><td><span class="<?php echo $ih_have >= $ih_need ? 'ih-good' : 'ih-bad'; ?>"><?php echo IH_Game::fmt($ih_have); ?> installed, <?php echo IH_Game::fmt($ih_need); ?> needed</span>
+                    <?php if ($ih_have < $ih_need) : ?><span class="ih-small"> (<?php echo IH_Game::fmt(($ih_need - $ih_have) * 1000 / max(1, (int) IH_Settings::get('vending_per_1000'))); ?> scammers have none)</span><?php endif; ?></td></tr>
+                <tr><th>Daily restock</th><td><?php echo IH_Game::fmt($ih_cost); ?> credits</td></tr>
+                <tr><th>Supply fund</th><td><?php echo IH_Game::fmt($ih_fund); ?> credits<?php echo $ih_cost ? ' <span class="ih-dim ih-small">(covers ' . IH_Game::fmt(floor($ih_fund / $ih_cost)) . ' days; after that the vault pays)</span>' : ''; ?></td></tr>
+                <?php if ($ih_short) : ?>
+                    <tr><th>Status</th><td class="ih-bad">Short for <?php echo $ih_short; ?> day<?php echo $ih_short === 1 ? '' : 's'; ?>.
+                        <?php echo $ih_short > $ih_grace ? 'Scammers are walking out every day.' : sprintf('Scammers start walking out after %d days.', $ih_grace); ?> The crew is not growing.</td></tr>
+                <?php endif; ?>
+            </table>
+            <?php echo IH_UI::form_open('vending_fund', 'ih-inline'); ?>
+                <label>Add to the supply fund <input type="number" name="amount" min="1" max="<?php echo max(1, (int) $p->credits); ?>" value="<?php echo (int) min((int) $p->credits, max($ih_cost * 7, 1)); ?>" class="ih-num"> credits</label>
+                <button type="submit" class="ih-btn ih-btn-small">Contribute</button>
+            </form>
+            <p class="ih-small ih-dim">The fund only pays for restocking, and crewmates can contribute too. If you miss a few days, the vault keeps the
+                machines stocked; scammers only start to walk out after <?php echo $ih_grace; ?> days short.</p>
+        </div>
+        <?php endif; ?>
         <div class="ih-panel">
             <h3>Vault</h3>
             <p class="ih-small">Scammer earnings are paid in here. Credits in a vault are safe if your computer is lost.
