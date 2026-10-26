@@ -91,7 +91,7 @@ You start as a **Vagrant** in Aurelia (subnet 001) with one meagre computer, a S
   Federal Security Forces raids and rival hackers.
 
 The **Rankings** page shows who leads the net in net worth, experience and combat. Each hacker
-receives **25 turns a day** (configurable), so the best hackers plan carefully and make every turn
+receives **75 turns a day** (configurable), so the best hackers plan carefully and make every turn
 count. Team play is not part of this game.
 
 ---
@@ -119,7 +119,7 @@ Works with both classic and block themes (tested with Twenty Twenty-Five).
 2. **Activate it.** In **Plugins**, activate **Imperial Hackers Online**. Activation creates the
    game's database tables (`wp_ib_*`) and schedules the hourly and daily maintenance jobs.
 3. **Found the network.** Go to **Imperial Hackers Online → Network Founding**. Review the
-   options (the defaults of 500 subnets, 40% systems and 12% buildings suit 25 turns a day), tick the
+   options (the defaults of 500 subnets, 40% systems and 12% buildings suit 75 turns a day), tick the
    warning box, type `FOUND`, and click **Found the network**. Then click **Validate network**; every
    line should report OK.
    > Founding a network erases any existing network **and all hacker data**. Only do this to start

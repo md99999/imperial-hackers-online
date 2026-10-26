@@ -31,8 +31,8 @@ class IH_Settings {
 
     public static function defaults() {
         return [
-            'turns_per_day'        => 25,
-            'starting_credits'     => 5000,
+            'turns_per_day'        => 75,
+            'starting_credits'     => 10000,
             'starting_fighters'    => 30,
             'starting_shields'     => 25,
             'starting_holds'       => 30,
