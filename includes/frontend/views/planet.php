@@ -23,10 +23,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
     <?php if ((int) $p->worldseeds > 0) : ?>
     <div class="ih-panel">
         <h3>Shell Company</h3>
+        <p>Your Room holds <?php echo (int) $p->worldseeds; ?> Shell Compan<?php echo (int) $p->worldseeds === 1 ? 'y' : 'ies'; ?>.
+            <strong>Route to a strategic subnet first, then open the building there</strong>: a building can never be moved.
+            A good spot is outside the Imperial Core, close to the DataHouses and Syndicates you use (so its data and your runs are near
+            each other), away from hostile defences, and with room to spare (a subnet holds <?php echo (int) IH_Planets::MAX_PER_SECTOR; ?> buildings).
+            Use the <a href="<?php echo esc_url(IH_UI::url('computer')); ?>">Scanner</a> to find one, then come back here.</p>
         <?php if (IH_Game::is_core($p->sector_id)) : ?>
-            <p class="ih-dim">Shell Companies may not be set up in the Imperial Core.</p>
+            <p class="ih-dim">You are in the Imperial Core, where Shell Companies may not be set up.</p>
         <?php else : ?>
-            <p>Your Room holds <?php echo (int) $p->worldseeds; ?> Shell Compan<?php echo (int) $p->worldseeds === 1 ? 'y' : 'ies'; ?>. Set one up to open a new building in this subnet.</p>
+            <p>You are in subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?>. If this is the spot, name your building and set it up here.</p>
             <?php echo IH_UI::form_open('launch_worldseed', 'ih-inline'); ?>
                 <label>Building name <input type="text" name="name" maxlength="100" required></label>
                 <button type="submit" class="ih-btn" data-confirm="Set up a Shell Company here?">Set up a Shell Company</button>
