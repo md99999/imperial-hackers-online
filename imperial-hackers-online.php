@@ -35,7 +35,7 @@ define('IH_GAME_NAME', 'Imperial Hackers Online');
 define('IH_GAZETTE_NAME', 'Imperial Hacker News');
 define('IH_SOURCE_URL', 'https://github.com/md99999/Imperial-Hackers-Online');
 define('IH_VERSION', '0.7.4');
-define('IH_DB_VERSION', '10');
+define('IH_DB_VERSION', '11');
 define('IH_FILE', __FILE__);
 define('IH_PATH', plugin_dir_path(__FILE__));
 define('IH_URL', plugin_dir_url(__FILE__));

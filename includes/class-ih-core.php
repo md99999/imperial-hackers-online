@@ -55,7 +55,10 @@ class IH_Settings {
             'crew_growth_percent'  => 2,
             'price_vending'        => 500,
             'vending_per_1000'     => 1,
-            'vending_restock'      => 75,
+            'vending_restock'      => 100,
+            'vending_stack_percent' => 10,
+            'vending_vault_pays'   => 0,
+            'vending_warn_days'    => 3,
             'vending_grace_days'   => 3,
             'vending_desert_percent' => 5,
             'price_nebula_chart'   => 1500,
@@ -88,6 +91,7 @@ class IH_Settings {
         'planet_output_percent'      => 1000,
         'crew_growth_percent'        => 20,
         'vending_desert_percent'     => 50,
+        'vending_stack_percent'      => 100,
         'discovery_chance'           => 100,
         'raid_chance'                => 100,
         'detect_chance'              => 80,
@@ -130,6 +134,7 @@ class IH_Settings {
             }
         }
         $current['turns_per_day'] = max(1, $current['turns_per_day']);
+        $current['vending_vault_pays'] = min(1, (int) $current['vending_vault_pays']);
         update_option(self::OPTION, $current);
         return $current;
     }

@@ -70,6 +70,14 @@ class IH_Installer {
             $per = max(0, (int) IH_Settings::get('vending_per_1000'));
             if ($per) $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET vending_machines = CEIL(colonists / 1000 * %d) WHERE owner_player_id > 0 AND colonists > 0 AND vending_machines = 0', $per));
         }
+        // v11: the vault no longer pays the restock by default, so every building with a crew starts
+        // with a supply fund covering a few days, giving owners time to see the new panel.
+        if ($from > 0 && $from < 11) {
+            foreach ((array) $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id > 0 AND colonists > 0 AND vending_fund = 0') as $pl) {
+                $days = max(3, (int) IH_Settings::get('vending_warn_days'));
+                $wpdb->update(IH_DB::t('planets'), ['vending_fund' => IH_Planets::vending_cost($pl) * $days], ['id' => $pl->id]);
+            }
+        }
         update_option('ih_db_version', IH_DB_VERSION);
     }
 

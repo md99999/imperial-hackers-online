@@ -481,9 +481,21 @@ class IH_Planets {
         return (int) ceil((int) $planet->colonists / 1000 * $per);
     }
 
+    /** Restock for one machine in this building: the base rate, plus a share per Security Stack level. */
+    public static function vending_unit_cost($planet) {
+        $base = max(0, (int) IH_Settings::get('vending_restock'));
+        return (int) round($base * (1 + max(0, (int) IH_Settings::get('vending_stack_percent')) / 100 * (int) $planet->bastion_level));
+    }
+
     /** Daily restock bill: each machine in use (up to what the crew needs). */
     public static function vending_cost($planet) {
-        return min((int) $planet->vending_machines, self::vending_needed($planet)) * max(0, (int) IH_Settings::get('vending_restock'));
+        return min((int) $planet->vending_machines, self::vending_needed($planet)) * self::vending_unit_cost($planet);
+    }
+
+    /** Whole days of restocking the supply fund covers; null when nothing needs restocking. */
+    public static function vending_days_left($planet) {
+        $cost = self::vending_cost($planet);
+        return $cost > 0 ? (int) floor((int) $planet->vending_fund / $cost) : null;
     }
 
     /** Puts your own credits into a building's vending supply fund; open to the owner and crewmates. */
@@ -510,7 +522,8 @@ class IH_Planets {
         global $wpdb;
         $per = max(0, (int) IH_Settings::get('vending_per_1000'));
         if (!$per) return 0;
-        $restock = max(0, (int) IH_Settings::get('vending_restock'));
+        $vault_pays = (int) IH_Settings::get('vending_vault_pays') === 1;
+        $warn_days = max(0, (int) IH_Settings::get('vending_warn_days'));
         $grace = max(0, (int) IH_Settings::get('vending_grace_days'));
         $desert = max(0, min(100, (int) IH_Settings::get('vending_desert_percent'))) / 100;
         $t = IH_DB::t('planets');
@@ -518,9 +531,10 @@ class IH_Planets {
         foreach ($wpdb->get_results("SELECT * FROM $t WHERE owner_player_id > 0 AND colonists > 0") as $pl) {
             $needed = self::vending_needed($pl);
             $using = min((int) $pl->vending_machines, $needed);
+            $restock = self::vending_unit_cost($pl);
             $bill = $using * $restock;
             $from_fund = min((int) $pl->vending_fund, $bill);
-            $from_vault = min((int) $pl->bastion_vault, $bill - $from_fund);
+            $from_vault = $vault_pays ? min((int) $pl->bastion_vault, $bill - $from_fund) : 0;
             $paid = $from_fund + $from_vault;
             $stocked = $restock > 0 ? min($using, (int) floor($paid / $restock)) : $using;
             $served = (int) floor($stocked * 1000 / $per);
@@ -539,7 +553,7 @@ class IH_Planets {
             if ($unserved > 0) {
                 $why = (int) $pl->vending_machines < $needed
                     ? sprintf('it has %s vending machines and its %s scammers need %s', IH_Game::fmt($pl->vending_machines), IH_Game::fmt($pl->colonists), IH_Game::fmt($needed))
-                    : 'its supply fund and vault could not pay the restock';
+                    : ($vault_pays ? 'its supply fund and vault could not pay the restock' : 'its supply fund ran out');
                 $msg = $walked
                     ? sprintf('%s scammers walked out of %s in subnet %s because %s. Assign more vending machines or add to its supply fund to stop it.',
                         IH_Game::fmt($walked), $pl->planet_name, IH_Game::subnet($pl->sector_id), $why)
@@ -557,6 +571,15 @@ class IH_Planets {
                     IH_Log::news('vending', sprintf('%s scammers starved and walked off the job at %s in subnet %s.',
                         IH_Game::fmt($walked), $pl->planet_name, IH_Game::subnet($pl->sector_id)));
                 }
+            }
+            // Low-fund warning, so the supply fund is a number worth watching.
+            $fund_left = (int) $pl->vending_fund - $from_fund;
+            if (!$unserved && $warn_days && $bill > 0 && $fund_left < $bill * $warn_days) {
+                $days = (int) floor($fund_left / $bill);
+                self::notice((int) $pl->owner_player_id, 'warning', sprintf(
+                    '%s\'s vending supply fund covers %s of restocking (%s credits a day)%s. Add to it on the building\'s page.',
+                    $pl->planet_name, $days === 1 ? '1 day' : $days . ' days', IH_Game::fmt($bill),
+                    $vault_pays ? '; after that the vault pays' : '; after that its scammers go hungry'));
             }
             $count++;
         }
