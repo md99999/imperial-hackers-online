@@ -1,6 +1,6 @@
 <?php
 /**
- * "Where to get storage, security bots, honeypots and Shell Companies": the shops this hacker has
+ * "Where to get storage, security bots, honeypots, vending machines and Shell Companies": the shops this hacker has
  * charted, with what each sells, the prices and the trip. The Imperial Network Building, the only
  * place that sells Shell Companies and computer types, is always listed, charted or not.
  *
@@ -25,13 +25,13 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
 }
 ?>
 <div class="ih-panel">
-    <h3>Where to get storage, security bots, honeypots and Shell Companies</h3>
+    <h3>Where to get storage, security bots, honeypots, vending machines and Shell Companies</h3>
     <?php if (!$ih_shops) : ?>
         <p class="ih-dim">You have not charted a shop yet. The Imperial Store is in Aurelia, subnet 001.</p>
     <?php else : ?>
         <div class="ih-table-wrap">
         <table class="ih-table">
-            <thead><tr><th>Shop</th><th>Subnet</th><th>Storage</th><th>Security bots</th><th>Honeypots</th><th>Also sells</th><th>Turns</th><th></th></tr></thead>
+            <thead><tr><th>Shop</th><th>Subnet</th><th>Storage</th><th>Security bots</th><th>Honeypots</th><th>Vending machines</th><th>Also sells</th><th>Turns</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($ih_shops as $ih_row) :
                 list($ih_port, $ih_hops) = $ih_row;
@@ -49,7 +49,8 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
                             : '<span class="ih-dim ih-small">at your computer\'s limit</span>'; ?></td>
                     <td><?php echo IH_Game::fmt($ih_s['price_fighter']); ?> cr</td>
                     <td><?php echo IH_Game::fmt($ih_s['price_shield']); ?> cr</td>
-                    <td class="ih-small"><?php echo $ih_network ? 'Computers, Shell Companies, network charts' : 'Scammers, vending machines, network charts'; ?></td>
+                    <td><?php echo (!$ih_network && (int) $ih_s['vending_per_1000'] > 0) ? IH_Game::fmt($ih_s['price_vending']) . ' cr' : '<span class="ih-dim">-</span>'; ?></td>
+                    <td class="ih-small"><?php echo $ih_network ? 'Computers, Shell Companies, network charts' : 'Scammers, network charts'; ?></td>
                     <td><?php echo $ih_connected ? '<span class="ih-good">connected</span>' : (int) $ih_turns; ?></td>
                     <td><?php if ($ih_connected) {
                             echo '<span class="ih-small ih-good">buy above</span>';
