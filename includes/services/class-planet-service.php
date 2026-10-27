@@ -470,7 +470,7 @@ class IH_Planets {
     }
 
     /**
-     * Vending machines. Scammers need snacks: a building needs vending_per_1000 machines (1 by
+     * Vending machines. Scammers need snacks and beer: a building needs vending_per_1000 machines (1 by
      * default) for every 1,000 scammers, each restocked every day for vending_restock credits (75).
      * At 120% output a fresh building makes about 1,500 credits a day per 1,000 scammers, so the
      * upkeep is around 5% of the takings, more as a share of a building with no Security Stack.
