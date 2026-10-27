@@ -68,7 +68,15 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <td><?php $ih_vn = IH_Planets::vending_needed($pl); $ih_vd = IH_Planets::vending_days_left($pl); $ih_vw = (int) IH_Settings::get('vending_warn_days');
                             echo '<span class="' . ((int) $pl->vending_short_days || (int) $pl->vending_machines < $ih_vn ? 'ih-bad' : 'ih-good') . '">'
                                 . IH_Game::fmt($pl->vending_machines) . ' / ' . IH_Game::fmt($ih_vn) . '</span>';
-                            if ($ih_vd !== null) echo '<br><span class="ih-small ' . ($ih_vw && $ih_vd < $ih_vw ? 'ih-bad' : 'ih-dim') . '">fund: ' . IH_Game::fmt($ih_vd) . ($ih_vd === 1 ? ' day' : ' days') . '</span>'; ?></td>
+                            if ($ih_vd !== null) echo '<br><span class="ih-small ' . ($ih_vw && $ih_vd < $ih_vw ? 'ih-bad' : 'ih-dim') . '">fund: ' . IH_Game::fmt($ih_vd) . ($ih_vd === 1 ? ' day' : ' days') . '</span>';
+                            $ih_vc = IH_Planets::vending_cost($pl);
+                            if ($ih_vc > 0 && (int) $p->credits > 0) : ?>
+                                <?php echo IH_UI::form_open('vending_fund', 'ih-inline'); ?>
+                                    <input type="hidden" name="planet_id" value="<?php echo (int) $pl->id; ?>">
+                                    <input type="number" name="amount" min="1" max="<?php echo (int) $p->credits; ?>" value="<?php echo (int) min((int) $p->credits, $ih_vc * 7); ?>" class="ih-num" aria-label="<?php echo esc_attr('Add to the vending supply fund at ' . $pl->planet_name); ?>" title="A week of restocking is <?php echo (int) ($ih_vc * 7); ?> credits">
+                                    <button type="submit" class="ih-btn ih-btn-small">Fund</button>
+                                </form>
+                            <?php endif; ?></td>
                         <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
                         <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
                         <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
@@ -91,7 +99,7 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
             </div>
             <p><strong>Your buildings earned <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->earned_yesterday; }, $mine))); ?> credits yesterday</strong>
                 and hold <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->bastion_vault; }, $mine))); ?> in their vaults.
-                <span class="ih-small ih-dim">Withdraw from any of them, from anywhere, on the My Computer page.</span></p>
+                <span class="ih-small ih-dim">Withdraw from any of them, from anywhere, on the My Computer page. <strong>Fund</strong> in the Vending column tops up a building's vending supply fund from here (it suggests a week of restocking).</span></p>
             <p class="ih-small ih-dim">Turns counts the hops there; entering is free, as are Assign and Remove once you
                 are inside. <strong>Route &amp; Enter</strong> routes you there and takes you inside with one click, and so
                 does the subnet number. Auto-Route stops early on hostile contact, a raid, or when the turns run out.<br>

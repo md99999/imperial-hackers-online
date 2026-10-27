@@ -499,9 +499,15 @@ class IH_Planets {
     }
 
     /** Puts your own credits into a building's vending supply fund; open to the owner and crewmates. */
-    public static function vending_contribute($p, $amount) {
+    public static function vending_contribute($p, $amount, $planet_id = 0) {
         global $wpdb;
-        $planet = self::require_friendly($p);
+        if ($planet_id) {
+            // From the Buildings list, anywhere: your own buildings and your crew's.
+            $planet = self::get($planet_id);
+            if (!$planet || !(int) $planet->owner_player_id || !self::is_friendly($p, $planet)) throw new IH_Game_Exception('That building is not yours or your crew\'s.');
+        } else {
+            $planet = self::require_friendly($p);
+        }
         $amount = (int) $amount;
         if ($amount <= 0) throw new IH_Game_Exception('Enter an amount greater than zero.');
         IH_Player::spend_credits($p, $amount);
