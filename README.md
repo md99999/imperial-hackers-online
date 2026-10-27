@@ -508,7 +508,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   Safeguard: crews open once 12 hackers have played in the last 7 days, and a crew holds at most a
   third of the active hackers (up to the max crew size), so there is always a rival crew.
 - **Vending machines:** every 1,000 scammers need a stocked vending machine (500 credits at the
-  Imperial Store, 100 a day to restock plus 10% per Security Stack level, paid from the building's
+  Imperial Store or Network Building, 100 a day to restock plus 10% per Security Stack level, paid from the building's
   supply fund only by default; a setting lets the vault pay too). Owners are warned when a fund covers
   fewer than 3 days.
   Crews only grow as far as their machines can feed. A building short of machines stops growing, and after a 3-day grace its unfed scammers walk

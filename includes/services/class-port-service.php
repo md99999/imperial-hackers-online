@@ -420,7 +420,8 @@ class IH_Ports {
             'fighters' => ['Security bots', $s['price_fighter'], $afford($s['price_fighter'])],
             'shields'  => ['Honeypots', $s['price_shield'], $afford($s['price_shield'])],
         ];
-        if ((int) $port->port_class === self::ARMORY && (int) $s['vending_per_1000'] > 0) {
+        // Vending machines are sold wherever buildings are: the Imperial Store and the Network Building.
+        if ((int) $s['vending_per_1000'] > 0) {
             $items['vending'] = ['Vending machines', $s['price_vending'], $afford($s['price_vending'])];
         }
         if ((int) $port->port_class === self::SHIPYARD) {
@@ -446,7 +447,12 @@ class IH_Ports {
         $col = ['holds' => 'cargo_holds', 'fighters' => 'fighters', 'shields' => 'shield_points', 'worldseed' => 'worldseeds', 'vending' => 'vending_machines'][$item];
         IH_Player::add($p, [$col => $qty]);
         $where = $item === 'holds' ? 'installed in your computer' : 'added to your Room';
-        return sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), $item === 'worldseed' ? $label : strtolower($label), IH_Game::fmt($cost), $where);
+        $msg = sprintf('Purchased %s %s for %s credits, %s.', IH_Game::fmt($qty), $item === 'worldseed' ? $label : strtolower($label), IH_Game::fmt($cost), $where);
+        if ($item === 'worldseed' && (int) IH_Settings::get('vending_per_1000') > 0) {
+            $msg .= sprintf(' Remember the vending machines: every 1,000 scammers in your new building need %d, stocked with snacks and beer. They are sold right here, %s credits each.',
+                (int) IH_Settings::get('vending_per_1000'), IH_Game::fmt(IH_Settings::get('price_vending')));
+        }
+        return $msg;
     }
 
     public static function trade_in_value($p) {
