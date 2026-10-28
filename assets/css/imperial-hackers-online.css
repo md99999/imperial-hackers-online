@@ -22,8 +22,9 @@
   --ih-field-border: #3fbf6a;
   --ih-font: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* How far the game breaks out of the theme's content column, each side. */
+  /* How far the game breaks out of the theme's content column, each side, and its widest. */
   --ih-bleed: 25%;
+  --ih-max-width: 1200px;
 
   background: var(--ih-bg);
   color: var(--ih-text);
@@ -44,9 +45,11 @@
  */
 @media (min-width: 900px) {
   .ih-game {
-    width: min(calc(100% + (var(--ih-bleed) * 2)), calc(100vw - 32px));
+    width: min(calc(100% + (var(--ih-bleed) * 2)), calc(100vw - 48px), var(--ih-max-width));
     margin-left: 50%;
-    transform: translateX(-50%);
+    /* --ih-nudge is set by the game's script when the theme's column is off-centre, so the box
+       never runs past either edge of the window. */
+    transform: translateX(calc(-50% + var(--ih-nudge, 0px)));
   }
   /* A compact feed lives in someone else's column (a sidebar widget), so it stays inside it. */
   .ih-game.ih-compact { width: auto; margin-left: 0; transform: none; }

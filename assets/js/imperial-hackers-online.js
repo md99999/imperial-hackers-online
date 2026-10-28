@@ -16,6 +16,26 @@
     form.dataset.submitted = '1';
   });
 
+  // The game box runs wider than the theme's column, centred on it. Themes whose column is not
+  // centred in the window (a sidebar, an offset layout) would push it past an edge, so nudge it
+  // back inside the window, keeping a 16px margin.
+  function fitGame() {
+    var games = document.querySelectorAll('.ih-game:not(.ih-compact)');
+    for (var i = 0; i < games.length; i++) {
+      var g = games[i];
+      g.style.setProperty('--ih-nudge', '0px');
+      var r = g.getBoundingClientRect();
+      var vw = document.documentElement.clientWidth;
+      var nudge = 0;
+      if (r.left < 16) nudge = 16 - r.left;
+      else if (r.right > vw - 16) nudge = (vw - 16) - r.right;
+      if (nudge) g.style.setProperty('--ih-nudge', Math.round(nudge) + 'px');
+    }
+  }
+  fitGame();
+  window.addEventListener('resize', fitGame);
+  window.addEventListener('load', fitGame);
+
   function initMap(svg) {
     var vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
     var home = { x: parseFloat(svg.dataset.cx), y: parseFloat(svg.dataset.cy) };
