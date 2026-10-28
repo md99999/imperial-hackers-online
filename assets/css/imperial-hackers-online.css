@@ -23,7 +23,7 @@
   --ih-font: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* How far the game breaks out of the theme's content column, each side. */
-  --ih-bleed: 10%;
+  --ih-bleed: 25%;
 
   background: var(--ih-bg);
   color: var(--ih-text);
@@ -38,7 +38,7 @@
 
 /*
  * Game screens carry a lot of numbers and wide tables, so the box fills whatever content width the
- * theme allows and, on a desktop, runs 20% wider than that column: 10% out of each side, re-centred
+ * theme allows and, on a desktop, runs 50% wider than that column: 25% out of each side, re-centred
  * on its own column. It never exceeds the viewport, and below the breakpoint it fills the column
  * normally. To change how much wider it runs, set --ih-bleed to half the extra width.
  */
