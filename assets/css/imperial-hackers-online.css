@@ -24,7 +24,7 @@
 
   /* How far the game breaks out of the theme's content column, each side, and its widest. */
   --ih-bleed: 25%;
-  --ih-max-width: 1200px;
+  --ih-max-width: 90vw;
 
   background: var(--ih-bg);
   color: var(--ih-text);
