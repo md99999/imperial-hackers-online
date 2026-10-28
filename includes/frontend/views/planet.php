@@ -238,8 +238,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
                             <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
                             <input type="hidden" name="dir" value="take">
-                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $planet->$what); ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Download ' : 'Remove ') . IH_Game::label($what)); ?>">
-                            <button type="submit" class="ih-btn ih-btn-small"><?php echo $ih_data ? 'Download' : 'Remove'; ?></button>
+                            <?php $ih_in = (int) $planet->$what; ?>
+                            <input type="number" name="qty" min="<?php echo $ih_in ? 1 : 0; ?>" max="<?php echo $ih_in; ?>" value="<?php echo $ih_in; ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Download ' : 'Remove ') . IH_Game::label($what)); ?>"<?php echo $ih_in ? '' : ' disabled'; ?>>
+                            <button type="submit" class="ih-btn ih-btn-small"<?php echo $ih_in ? '' : ' disabled'; ?>><?php echo $ih_data ? 'Download' : 'Remove'; ?></button>
                         </form>
                         <?php else : ?><span class="ih-dim ih-small">owner only</span><?php endif; ?>
                     </td>
@@ -247,8 +248,9 @@ if ($planet && (int) $planet->sector_id !== (int) $p->sector_id) $planet = null;
                         <?php echo IH_UI::form_open('planet_transfer', 'ih-inline'); ?>
                             <input type="hidden" name="what" value="<?php echo esc_attr($what); ?>">
                             <input type="hidden" name="dir" value="leave">
-                            <input type="number" name="qty" min="1" value="<?php echo max(1, (int) $p->$what); ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Upload ' : 'Assign ') . IH_Game::label($what)); ?>">
-                            <button type="submit" class="ih-btn ih-btn-small"><?php echo $ih_data ? 'Upload' : 'Assign'; ?></button>
+                            <?php $ih_room = (int) $p->$what; ?>
+                            <input type="number" name="qty" min="<?php echo $ih_room ? 1 : 0; ?>" max="<?php echo $ih_room; ?>" value="<?php echo $ih_room; ?>" class="ih-num" aria-label="<?php echo esc_attr(($ih_data ? 'Upload ' : 'Assign ') . IH_Game::label($what)); ?>"<?php echo $ih_room ? '' : ' disabled'; ?>>
+                            <button type="submit" class="ih-btn ih-btn-small"<?php echo $ih_room ? '' : ' disabled'; ?>><?php echo $ih_data ? 'Upload' : 'Assign'; ?></button>
                         </form>
                     </td>
                 </tr>
