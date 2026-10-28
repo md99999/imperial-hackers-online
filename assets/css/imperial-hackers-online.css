@@ -320,6 +320,9 @@
     color: #24154a;
   }
   .ih-logo i { font-style: normal; }
+  .ih-logo img { display: block; width: 100%; height: 100%; }
+  /* The SVG carries its own scanlines and vignette. */
+  .ih-logo:has(img)::after { content: none; }
 
   /* Palette: magenta frame, cyan IMPERIAL, green HACKERS, amber ONLINE, teal wires, pink nodes,
      and a four-colour tagline. */
