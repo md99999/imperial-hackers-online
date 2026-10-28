@@ -88,6 +88,7 @@ $tabs = ['networth' => 'Net Worth', 'experience' => 'Experience', 'kills' => 'Pw
 $by = isset($_GET['by']) && is_string($_GET['by']) ? sanitize_key($_GET['by']) : '';
 if (!isset($tabs[$by])) $by = 'networth';
 ?>
+<?php $ih_logo_small = !empty($p); include IH_PATH . 'includes/frontend/views/_logo.php'; ?>
 <div class="ih-panel">
     <h2>Rankings</h2>
     <nav class="ih-tabs" aria-label="Ranking type">
