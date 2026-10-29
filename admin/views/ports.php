@@ -1,8 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$class = isset($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null;
-$paged = max(1, isset($_GET['paged']) ? (int) $_GET['paged'] : 1);
+$class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null;
+$paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1);
 $per = 100;
 $where = $class === null ? '' : $wpdb->prepare(' WHERE port_class = %d', $class);
 $total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('ports') . $where);

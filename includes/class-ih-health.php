@@ -142,6 +142,9 @@ class IH_Health {
             if ($prefix === '' && $entry === '.git') continue;      // check_git() reports that one
             $path = $dir . '/' . $entry;
             $rel = $prefix . $entry;
+            // Never follow a symbolic link: a release has none, and following one could lead the
+            // scan outside the plugin folder (or round in a loop). Report it as unexpected instead.
+            if (is_link($path)) { $found[] = $rel . (is_dir($path) ? '/' : ''); continue; }
             if (is_dir($path)) {
                 if (!isset($expected[$rel . '/'])) { $found[] = $rel . '/'; continue; }
                 self::scan_unexpected($path, $rel . '/', $expected, $found, $depth + 1);
