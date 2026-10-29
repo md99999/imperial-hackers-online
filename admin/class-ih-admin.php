@@ -60,7 +60,9 @@ class IH_Admin {
         // the sort of thing a scanner tries. Everything else here reads a posted field through
         // post(), which already discards non-scalars.
         $page = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key($_GET['page']) : 'ih_dashboard';
+        // The view file comes only from the fixed SCREENS list, never from the request itself.
         $view = isset(self::SCREENS[$page]) ? self::SCREENS[$page][1] : 'dashboard';
+        if (!preg_match('/^[a-z_]+$/', $view)) $view = 'dashboard';
         echo '<div class="wrap ih-admin"><h1>Imperial Hackers Online &mdash; ' . esc_html(self::SCREENS[$page][0] ?? 'Dashboard') . '</h1>';
         self::render_notices();
         include IH_PATH . 'admin/views/' . $view . '.php';

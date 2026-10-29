@@ -33,6 +33,9 @@ class IH_Shortcodes {
         self::$atts = $atts;
         // The old Subnet page shows the Scanner page, which now includes the subnet.
         if ($key === 'sector') $key = 'computer';
+        // $key picks the view file to include below, so it must be one of the game's own page keys
+        // (and a plain word): never anything a request could supply.
+        if (!is_string($key) || !isset(IH_UI::PAGES[$key]) || !preg_match('/^[a-z_]+$/', $key)) return '';
         // Shortcodes can run in admin/REST contexts (block editor previews); keep those cheap.
         if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
             return '<p>[Imperial Hackers Online: ' . esc_html(IH_UI::PAGES[$key][0]) . ']</p>';
