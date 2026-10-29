@@ -329,7 +329,7 @@ class IH_Ports {
             try {
                 IH_Player::spend_credits($p, $total);
             } catch (IH_Game_Exception $e) {
-                $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET $col = $col + %d WHERE id = %d", $qty, $port->id));
+                $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . ' SET ' . IH_DB::add_int($col) . ' WHERE id = %d', $qty, $port->id));
                 throw $e;
             }
             IH_Player::add($p, [$commodity => $qty, 'hack_left' => $datahouse ? -$qty : 0, 'experience' => 1 + $exp]);

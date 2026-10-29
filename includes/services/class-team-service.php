@@ -220,7 +220,7 @@ class IH_Teams {
     /** A takedown: a crew member took down a rival's computer. */
     public static function award_medal($team_id) {
         global $wpdb;
-        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('teams') . ' SET combat_medals = combat_medals + 1 WHERE id = %d', $team_id));
+        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('teams') . ' SET ' . str_replace('%d', '1', IH_DB::add_int('combat_medals')) . ' WHERE id = %d', $team_id));
     }
 
     /** A crew's net worth is the sum of its members' net worth. */

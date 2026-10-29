@@ -158,8 +158,15 @@ class IH_Player {
         $sets = [];
         foreach ($deltas as $col => $delta) {
             if (!in_array($col, self::COUNTERS, true)) continue;
-            $sets[] = $wpdb->prepare("$col = $col + %d", (int) $delta);
-            $p->$col += (int) $delta;
+            // Credits are BIGINT and can never get near its limit; every other counter is an INT
+            // and is pinned to its range so a score can never roll over or make the update fail.
+            if ($col === 'credits') {
+                $sets[] = $wpdb->prepare("$col = $col + %d", (int) $delta);
+                $p->$col += (int) $delta;
+            } else {
+                $sets[] = $wpdb->prepare(IH_DB::add_int($col), (int) $delta);
+                $p->$col = IH_DB::clamp_int((int) $p->$col + (int) $delta);
+            }
         }
         if ($sets) $wpdb->query('UPDATE ' . IH_DB::t('players') . ' SET ' . implode(', ', $sets) . $wpdb->prepare(' WHERE id = %d', $p->id));
         if ($rank_before !== null) {

@@ -61,7 +61,7 @@ class IH_Installer {
         // Security bots may no longer guard subnets: any a hacker left in one before v5 go back to
         // their Room. Groups deployed since then are honeypots and stay put.
         if ($from > 0 && $from < 5) foreach ((array) $wpdb->get_results('SELECT owner_player_id, SUM(fighter_count) n FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0 GROUP BY owner_player_id') as $row) {
-            $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET fighters = fighters + %d WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));
+            $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET ' . IH_DB::add_int('fighters') . ' WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));
         }
         if ($from > 0 && $from < 5) $wpdb->query('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0');
         // v10 brings vending machines. Buildings that already have crews are given the machines they

@@ -244,7 +244,7 @@ class IH_Planets {
             if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
         }
         IH_Player::add($p, [$what => -$qty]);
-        $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what + %d WHERE id = %d", $qty, $planet->id));
+        $wpdb->query($wpdb->prepare("UPDATE $t SET " . IH_DB::add_int($what) . " WHERE id = %d", $qty, $planet->id));
         return $data
             ? sprintf('Uploaded %s datacrons of %s to %s.', IH_Game::fmt($qty), $label, $planet->planet_name)
             : sprintf('Assigned %s %s from your Room to %s.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
@@ -395,8 +395,8 @@ class IH_Planets {
                 $fenced = self::random_round($fenced);
             }
             $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET bastion_vault = bastion_vault + %d, ore = ore + %d, organics = organics + %d,
-                    equipment = equipment + %d, fighters = fighters + %d, shield_points = shield_points + %d,
+                "UPDATE $t SET bastion_vault = bastion_vault + %d, " . IH_DB::add_int('ore') . ', ' . IH_DB::add_int('organics') . ',
+                    ' . IH_DB::add_int('equipment') . ', ' . IH_DB::add_int('fighters') . ', ' . IH_DB::add_int('shield_points') . ",
                     earned_today = earned_today + %d, fenced_today = fenced_today + %d WHERE id = %d",
                 $gain['credits'] + $fenced, $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'],
                 $gain['credits'] + $fenced, $fenced, $pl->id

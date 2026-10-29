@@ -551,7 +551,7 @@ class IH_Combat {
         IH_Player::add($p, ['shield_points' => -$qty]);
         if ($existing) {
             $wpdb->query($wpdb->prepare(
-                'UPDATE ' . IH_DB::t('fleets') . ' SET fighter_count = fighter_count + %d, fleet_mode = %s WHERE id = %d', $qty, $mode, $existing->id
+                'UPDATE ' . IH_DB::t('fleets') . ' SET ' . IH_DB::add_int('fighter_count') . ', fleet_mode = %s WHERE id = %d', $qty, $mode, $existing->id
             ));
         } else {
             $wpdb->insert(IH_DB::t('fleets'), [

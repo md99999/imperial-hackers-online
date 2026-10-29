@@ -24,6 +24,23 @@ class IH_DB {
         global $wpdb;
         return $wpdb->prefix . 'ih_' . $name;
     }
+
+    /** The range of the game's INT(11) columns: scores, counts and stock. */
+    const INT_MIN = -2147483648;
+    const INT_MAX = 2147483647;
+
+    /**
+     * SQL to add a (prepared) amount to an INT column without ever rolling over or erroring: the
+     * sum is done as BIGINT and pinned to the column's range. Use as "SET " . IH_DB::add_int('fighters').
+     */
+    public static function add_int($col) {
+        return sprintf('%1$s = LEAST(GREATEST(CAST(%1$s AS SIGNED) + %%d, %2$d), %3$d)', $col, self::INT_MIN, self::INT_MAX);
+    }
+
+    /** The same pin in PHP, for keeping an in-memory copy in step. */
+    public static function clamp_int($n) {
+        return (int) max(self::INT_MIN, min(self::INT_MAX, (float) $n));
+    }
 }
 
 class IH_Settings {
