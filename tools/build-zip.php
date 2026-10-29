@@ -23,7 +23,7 @@ $root = dirname(__DIR__);
 $slug = 'imperial-hackers-online';
 
 /** Anything that is not part of the plugin: repository metadata, this script, build output. */
-$skip_dirs  = ['.git', '.github', '.idea', '.vscode', 'node_modules', 'vendor', 'tools'];
+$skip_dirs  = ['.git', '.github', '.idea', '.vscode', 'node_modules', 'vendor', 'tools', 'tests'];
 $skip_files = ['.gitignore', '.gitattributes', '.DS_Store', 'Thumbs.db', 'desktop.ini'];
 $skip_exts  = ['zip', 'log', 'swp', 'bak', 'orig', 'rej'];
 
