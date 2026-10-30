@@ -30,6 +30,7 @@ if (!class_exists('IH_Game')) { fwrite(STDERR, "The Imperial Hackers Online plug
 
 // Any PHP notice, warning or deprecation from the plugin is a failure.
 set_error_handler(function ($no, $str, $file, $line) {
+    if (!(error_reporting() & $no)) return false;   // silenced on purpose with @
     if (stripos($file, 'imperial-hackers-online') !== false || strpos($file, dirname(__DIR__)) === 0) {
         IH_Test::fail("PHP[$no] $str at " . basename($file) . ":$line");
     }
