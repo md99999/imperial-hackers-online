@@ -41,11 +41,13 @@ class IH_Test {
     public static $pass = 0;
     public static $fail = 0;
     private static $saved;
+    private static $transients = [];
 
     /** Switch to throwaway tables and a freshly founded network. */
     public static function sandbox($sectors = 100, $seed = 9, array $settings = []) {
         global $wpdb;
         self::$saved = [$wpdb->prefix, get_option('ih_universe'), get_option('ih_db_version'), get_option(IH_Settings::OPTION)];
+        foreach (range(1, 30) as $id) foreach (['ih_crew_tries_', 'ih_bnotice_'] as $k) self::$transients[$k . $id] = get_transient($k . $id);
         register_shutdown_function([__CLASS__, 'restore']);
         $wpdb->prefix = 'ihtest_';
         $wpdb->suppress_errors(true);
@@ -65,7 +67,10 @@ class IH_Test {
         update_option('ih_universe', $universe, false);
         update_option('ih_db_version', $ver);
         update_option(IH_Settings::OPTION, $settings);
-        foreach (range(1, 30) as $id) { delete_transient('ih_crew_tries_' . $id); delete_transient('ih_bnotice_' . $id); }
+        // Player-keyed transients: test ids can match real ones, so put back exactly what was there.
+        foreach (self::$transients as $key => $value) {
+            if ($value === false) delete_transient($key); else set_transient($key, $value, DAY_IN_SECONDS * 30);
+        }
         if (get_option(IH_Settings::OPTION) != $settings) { echo "  FAIL real settings were not restored\n"; self::$fail++; }
         self::summary();
     }
