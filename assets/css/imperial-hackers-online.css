@@ -143,6 +143,12 @@
 .ih-game.ih-game .ih-btn-alt:hover, .ih-game.ih-game .ih-btn-alt:focus,
 .ih-game.ih-game a.ih-btn-alt:hover, .ih-game.ih-game a.ih-btn-alt:focus { background: var(--ih-yellow); color: var(--ih-ink); }
 .ih-game.ih-game .ih-btn-danger, .ih-game.ih-game a.ih-btn-danger, .ih-game.ih-game a.ih-btn-danger:visited { background: var(--ih-red); border-color: var(--ih-red); color: var(--ih-ink); }
+/* Disabled controls, e.g. a data class the sysop locked after a lost haggle: grayed and inert. */
+.ih-game.ih-game .ih-btn:disabled, .ih-game.ih-game .ih-btn:disabled:hover, .ih-game.ih-game .ih-btn:disabled:focus {
+  background: #555; border-color: #555; color: #999; cursor: not-allowed;
+}
+.ih-game.ih-game .ih-trade-locked { opacity: .55; }
+.ih-game.ih-game .ih-trade-locked input:disabled { cursor: not-allowed; }
 .ih-game.ih-game .ih-btn-danger:hover, .ih-game.ih-game a.ih-btn-danger:hover { background: var(--ih-yellow); border-color: var(--ih-yellow); color: var(--ih-ink); }
 .ih-game.ih-game .ih-btn-small { padding: 3px 8px; font-size: .82em; }
 /* A link-styled action: the sector numbers that fly you to a port and dock. It is a real

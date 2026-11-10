@@ -301,6 +301,19 @@ class IH_Ports {
         $stock = self::qty($port, $commodity);
         $list = self::price($port, $commodity);
 
+        // A sysop who has cut you off over a haggle will not trade that data class with you at all,
+        // at any price, until the lock runs out. Checked here, on the server, so a hand-built form
+        // (or one left open in another tab) cannot get round the grayed-out controls.
+        if (!$datahouse) {
+            $locked = self::haggle_locked_minutes($p, $port, $commodity);
+            if ($locked > 0) {
+                throw new IH_Game_Exception(sprintf(
+                    'The sysop cut you off after that haggle and will not trade %s with you for another %d minute(s).',
+                    $label, $locked
+                ), 'warning');
+            }
+        }
+
         if ($mode === 'selling') {
             if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', IH_Game::fmt($stock), $label, $datahouse ? 'available' : 'for sale'));
             if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
@@ -351,7 +364,24 @@ class IH_Ports {
     }
 
     private static function haggle_key($p, $port, $commodity) {
-        return 'ih_hag_' . $p->id . '_' . $port->id . '_' . $commodity;
+        return 'ih_hag_' . (int) $p->id . '_' . (int) $port->id . '_' . sanitize_key($commodity);
+    }
+
+    /**
+     * Minutes left on a lost-haggle lock for this hacker, system and data class, or 0 when trading
+     * is open. While locked the hacker can neither buy nor sell that class there. The lock lives in
+     * a transient that WordPress expires on its own; its value is the Unix time it ends.
+     */
+    public static function haggle_locked_minutes($p, $port, $commodity) {
+        $until = get_transient(self::haggle_key($p, $port, $commodity) . '_lock');
+        if ($until === false) return 0;
+        $until = is_numeric($until) ? (int) $until : 0;
+        // A lock saved before the end time was stored (value 1), or a malformed value, still counts
+        // as locked: fail closed and report the full hour rather than letting the hacker trade.
+        if ($until <= 1) return (int) ceil(HOUR_IN_SECONDS / MINUTE_IN_SECONDS);
+        $left = $until - time();
+        if ($left <= 0) return 0;
+        return (int) max(1, min(ceil(HOUR_IN_SECONDS / MINUTE_IN_SECONDS), ceil($left / MINUTE_IN_SECONDS)));
     }
 
     /** The port's last counter-offer, used to pre-fill the trade form. */
@@ -371,8 +401,9 @@ class IH_Ports {
         if (!$better) return [$list, 0];
 
         $key = self::haggle_key($p, $port, $commodity);
-        if (get_transient($key . '_lock')) {
-            throw new IH_Game_Exception('The sysop refuses to haggle with you again this hour. Trade at the listed price.', 'warning');
+        // trade() refuses a locked class before it gets here; this is a second line of defence.
+        if (get_transient($key . '_lock') !== false) {
+            throw new IH_Game_Exception('The sysop cut you off and will not trade that data class with you again this hour.', 'warning');
         }
         $state = get_transient($key);
         if (!$state) $state = ['tol' => mt_rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
@@ -387,8 +418,8 @@ class IH_Ports {
         $max = max(1, (int) IH_Settings::get('max_haggle_attempts'));
         if ($state['attempts'] >= $max) {
             delete_transient($key);
-            set_transient($key . '_lock', 1, HOUR_IN_SECONDS);
-            throw new IH_Game_Exception('"Nice try, script kiddie. Connection refused!" The sysop will not haggle with you again this hour.', 'warning');
+            set_transient($key . '_lock', time() + HOUR_IN_SECONDS, HOUR_IN_SECONDS);
+            throw new IH_Game_Exception('"Nice try, script kiddie. Connection refused!" The sysop will not buy or sell that data class with you for the next hour.', 'warning');
         }
         $shift = $list * $state['tol'] * mt_rand(40, 80) / 100;
         $state['counter'] = (int) round($mode === 'selling' ? $list - $shift : $list + $shift);
