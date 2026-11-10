@@ -83,6 +83,45 @@ IH_Planets::land($r(), $free);
 IH_Test::allowed('an unowned building is claimed at once', function () use ($r) { return IH_Planets::claim($r()); });
 IH_Planets::leave($r());
 
+echo "Lost haggle locks the data class\n";
+// A Syndicate that buys a plain data class, with demand left, so the hacker can sell to it.
+$syn = null; $hag = null;
+foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports') . ' ORDER BY id') as $cand) {
+    if (IH_Ports::kind($cand) !== 'Syndicate') continue;
+    foreach (IH_Game::commodities() as $k) {
+        if (IH_Ports::mode($cand, $k) === 'buying' && IH_Ports::qty($cand, $k) >= 10) { $syn = $cand; $hag = $k; break 2; }
+    }
+}
+IH_Test::check('the test network has a Syndicate that buys data', $syn !== null);
+if ($syn) {
+    // Haggle transients are keyed by player and port id, which can match a real game's: save and restore them.
+    $hkey = 'ih_hag_' . (int) $o()->id . '_' . (int) $syn->id . '_' . $hag;
+    $hsaved = [$hkey => get_transient($hkey), $hkey . '_lock' => get_transient($hkey . '_lock')];
+    register_shutdown_function(function () use ($hsaved) {
+        foreach ($hsaved as $k => $v) { if ($v === false) delete_transient($k); else set_transient($k, $v, HOUR_IN_SECONDS); }
+    });
+    delete_transient($hkey); delete_transient($hkey . '_lock');
+    IH_Player::update($o(), ['sector_id' => $syn->sector_id, 'docked_port_id' => $syn->id, $hag => 20]);
+    $greedy = IH_Ports::price($syn, $hag) * 10;
+    $max = max(1, (int) IH_Settings::get('max_haggle_attempts'));
+    for ($i = 1; $i <= $max; $i++) {
+        IH_Test::refused("greedy haggle $i of $max", function () use ($o, $hag, $greedy) { return IH_Ports::trade($o(), $hag, 1, $greedy); });
+    }
+    IH_Test::check('the class is locked after the last failed haggle', IH_Ports::haggle_locked_minutes($o(), $syn, $hag) > 0);
+    IH_Test::refused('sell at the listed price while locked', function () use ($o, $hag) { return IH_Ports::trade($o(), $hag, 1, 0); });
+    IH_Test::refused('a forged trade form while locked', function () use ($o, $hag) { return IH_Test::action('trade', ['commodity' => $hag, 'qty' => '1', 'offer' => '0'], $o()); });
+    IH_Test::check('nothing was sold while locked', (int) $o()->$hag === 20, $o()->$hag);
+    $admin = IH_Test::admin_id();
+    $wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);
+    wp_set_current_user($admin);
+    $html = IH_Test::page('port');
+    $wpdb->update($T, ['user_id' => 999998], ['user_id' => $admin]);
+    IH_Test::check('the Systems page grays out the locked class', strpos($html, 'ih-trade-locked') !== false && strpos($html, 'disabled') !== false);
+    delete_transient($hkey . '_lock');
+    IH_Test::allowed('trading opens again when the lock ends', function () use ($o, $hag) { return IH_Ports::trade($o(), $hag, 1, 0); });
+    IH_Player::update($o(), ['docked_port_id' => 0, 'sector_id' => $out]);
+}
+
 echo "Pages\n";
 $admin = IH_Test::admin_id();
 $wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);

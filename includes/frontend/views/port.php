@@ -69,6 +69,8 @@ $kind = IH_Ports::kind($port);
                 $suggest = max(0, min($qty, (int) $p->$key));
             }
             $counter = IH_Ports::counter_offer($p, $port, $key);
+            // Minutes left on a lost-haggle lock; while it runs this class cannot be traded here.
+            $ih_locked = $ih_dh ? 0 : IH_Ports::haggle_locked_minutes($p, $port, $key);
             ?>
             <tr>
                 <td><span class="ih-dim"><?php echo esc_html($c['short']); ?></span> <?php echo esc_html($c['label']); ?><?php if ($special) : ?> <span class="ih-special" title="Rare find: scarce, valuable and volatile">+R</span><?php endif; ?></td>
@@ -93,7 +95,15 @@ $kind = IH_Ports::kind($port);
                     <?php endif; ?>
                 <?php elseif ($docked) : ?>
                 <td>
-                    <?php if ($suggest > 0) : ?>
+                    <?php if ($ih_locked > 0) : ?>
+                        <?php /* Shown grayed out and disabled; trade() refuses it on the server as well. */ ?>
+                        <span class="ih-inline ih-trade-form ih-trade-locked" aria-disabled="true">
+                            <label class="ih-small">Qty <input type="number" value="0" class="ih-num" disabled></label>
+                            <label class="ih-small">Offer <input type="number" value="<?php echo (int) $price; ?>" class="ih-num" disabled></label>
+                            <button type="button" class="ih-btn" disabled><?php echo $mode === 'selling' ? 'Buy' : 'Sell'; ?></button>
+                        </span>
+                        <br><span class="ih-bad ih-small">Haggle lost: the sysop will not trade this with you for <?php echo (int) $ih_locked; ?> more minute(s).</span>
+                    <?php elseif ($suggest > 0) : ?>
                         <?php echo IH_UI::form_open('trade', 'ih-inline ih-trade-form'); ?>
                             <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                             <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label>
@@ -114,7 +124,7 @@ $kind = IH_Ports::kind($port);
         quantities and swinging further in price than the three classes. Only some systems deal in them, more often out on the frontier.<br>
         <?php echo $ih_dh
             ? 'A DataHouse does not trade or haggle: its data is there to be taken for a fixed cost effort in credits, and your hacking tool sets how much you can take on this connection.'
-            : 'Syndicates are the market: enter a lower offer when buying or a higher one when selling to haggle.'; ?>
+            : 'Syndicates are the market: enter a lower offer when buying or a higher one when selling to haggle. Push too hard and the sysop cuts you off from that data class for an hour.'; ?>
         You have <?php echo IH_Player::holds_free($p); ?> datacrons of free storage and <?php echo IH_Game::fmt($p->credits); ?> credits.</p>
 </div>
 <?php endif; ?>
