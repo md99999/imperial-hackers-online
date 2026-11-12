@@ -313,6 +313,8 @@
     box-shadow: inset 0 0 calc(var(--ih-logo-w) * .15) rgba(0, 0, 0, .9), 0 0 18px rgba(196, 92, 255, .25);
   }
   .ih-logo-small .ih-logo { --ih-logo-w: min(300px, 100cqw); }
+  /* In a compact widget the logo is centred and fills a narrow sidebar column. */
+  .ih-compact .ih-logo-wrap { justify-content: center; margin-bottom: 10px; }
   .ih-logo pre {
     margin: 0 auto;
     width: 60ch;

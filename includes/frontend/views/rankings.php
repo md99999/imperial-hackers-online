@@ -8,6 +8,7 @@
  *         public, so visitors see it too
  * by      networth (default), experience, kills or crews
  * limit   how many to list when compact; 10 by default, 50 at most
+ * logo    "0" to leave the game logo off the compact table (it is shown by default)
  *
  * @var object|null $p
  */
@@ -24,6 +25,7 @@ if (IH_Shortcodes::att('compact', false)) :
     $ih_my_crew = isset($p) && $p ? (int) $p->team_id : 0;
     $ih_crews = [];
     foreach (IH_Teams::all() as $t) { $t->worth = IH_Teams::net_worth($t->id); $ih_crews[(int) $t->id] = $t; }
+    if (IH_Shortcodes::att('logo', '1') !== '0') { $ih_logo_small = true; include IH_PATH . 'includes/frontend/views/_logo.php'; }
     ?>
     <div class="ih-panel ih-rankings-compact">
         <h3><?php echo esc_html($ih_titles[$ih_by]); ?></h3>

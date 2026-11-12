@@ -131,3 +131,6 @@ foreach (array_keys(IH_UI::PAGES) as $key) {
     IH_Test::check("$key renders", $html !== '' && !preg_match('/(Warning|Notice|Deprecated|Fatal error):/', $html));
 }
 $wpdb->update($T, ['user_id' => 999998], ['user_id' => $admin]);
+$html = IH_Test::page('rankings', ['compact' => '1']);
+IH_Test::check('compact rankings show the logo', strpos($html, 'ih-logo.svg') !== false && strpos($html, 'ih-rankings-compact') !== false);
+IH_Test::check('compact rankings with logo="0" leave it off', strpos(IH_Test::page('rankings', ['compact' => '1', 'logo' => '0']), 'ih-logo.svg') === false);
