@@ -134,3 +134,9 @@ $wpdb->update($T, ['user_id' => 999998], ['user_id' => $admin]);
 $html = IH_Test::page('rankings', ['compact' => '1']);
 IH_Test::check('compact rankings show the logo', strpos($html, 'ih-logo.svg') !== false && strpos($html, 'ih-rankings-compact') !== false);
 IH_Test::check('compact rankings with logo="0" leave it off', strpos(IH_Test::page('rankings', ['compact' => '1', 'logo' => '0']), 'ih-logo.svg') === false);
+foreach (['gazette', 'faq', 'howto'] as $key) {
+    IH_Test::check("compact $key shows the logo", strpos(IH_Test::page($key, ['compact' => '1']), 'ih-logo.svg') !== false);
+    IH_Test::check("compact $key with logo=\"0\" leaves it off", strpos(IH_Test::page($key, ['compact' => '1', 'logo' => '0']), 'ih-logo.svg') === false);
+}
+wp_set_current_user(0);
+IH_Test::check('compact home page shows the logo to visitors', strpos(IH_Test::page('dashboard', ['compact' => '1']), 'ih-logo.svg') !== false);

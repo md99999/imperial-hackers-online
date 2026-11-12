@@ -6,6 +6,7 @@
  *   [ih_news limit="20" compact="1"]
  * limit   how many dispatches to show; 60 by default on a page, 20 when compact, 200 at most
  * compact "1" for a plain list with no table or buttons, which suits a narrow column
+ * logo    "0" to leave the game logo off the compact list
  *
  * @var object|null $p the hacker, when one is signed in
  */
@@ -24,6 +25,7 @@ $labels = [
 ];
 ?>
 <?php if ($compact) : ?>
+    <?php if (IH_Shortcodes::att('logo', '1') !== '0') { $ih_logo_small = true; include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
     <div class="ih-panel ih-gazette-compact">
         <h3><?php echo esc_html(IH_GAZETTE_NAME); ?></h3>
         <?php if (!$news) : ?>

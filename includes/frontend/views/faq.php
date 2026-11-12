@@ -169,7 +169,7 @@ $ih_faq = [
         </ol>',
 ];
 ?>
-<?php if (!IH_Shortcodes::att('compact', false)) { $ih_logo_small = !empty($p); include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
+<?php if (IH_Shortcodes::att('logo', '1') !== '0') { $ih_logo_small = !empty($p) || IH_Shortcodes::att('compact', false); include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
 <div class="ih-panel ih-faq">
     <h2>Frequently asked questions</h2>
     <p class="ih-small ih-dim">Click a question to open its answer. The full rules are in <?php echo $ih_url('howto', 'How to Play'); ?>.</p>

@@ -21,6 +21,6 @@ $ih_help_open = true;
     </div>
 <?php endif; ?>
 
-<?php if (!IH_Shortcodes::att('compact', false)) { $ih_logo_small = !empty($p); include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
+<?php if (IH_Shortcodes::att('logo', '1') !== '0') { $ih_logo_small = !empty($p) || IH_Shortcodes::att('compact', false); include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
 
 <?php include IH_PATH . 'includes/frontend/views/_how-to-play.php'; ?>
