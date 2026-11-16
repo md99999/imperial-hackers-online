@@ -52,8 +52,8 @@ list($usable) = IH_Player::defense($p);
         and you pay a <?php echo (int) IH_Settings::get('vault_fine_percent'); ?>% fine on the credits you carry, which goes straight into the vault.</p>
     <?php if ((int) $p->landed_planet_id || (int) $p->docked_port_id) : ?>
         <p class="ih-dim ih-small">Leave the building or system to try the vault.</p>
-    <?php elseif ($ih_pot < IH_Seized::MIN_POT) : ?>
-        <p class="ih-dim ih-small">Not worth the risk yet: it needs at least <?php echo IH_Game::fmt(IH_Seized::MIN_POT); ?> credits inside.</p>
+    <?php elseif ($ih_pot <= 0) : ?>
+        <p class="ih-dim ih-small">The vault is empty. Not worth the risk yet.</p>
     <?php else : ?>
         <?php echo IH_UI::button('crack_vault', sprintf('Crack the vault (%d turns)', $ih_vault_turns), [], 'ih-btn-danger'); ?>
     <?php endif; ?>

@@ -8,7 +8,7 @@ $h = function () { return IH_Player::by_user(999998); };
 IH_Test::hacker(999998, 'Vault Cracker');
 
 echo "The pot\n";
-IH_Test::check('a new network starts with an empty pot', IH_Seized::pot() === 0);
+IH_Test::check('a new network starts with the 500 seed', IH_Seized::pot() === 500, IH_Seized::pot());
 $vault = IH_Seized::vault_sector();
 IH_Test::check('the vault is outside the Imperial Core', $vault > 0 && !IH_Game::is_core($vault), $vault);
 $dist = IH_Pathfinder::distances(IH_Pathfinder::graph(), 1);
@@ -16,6 +16,8 @@ IH_Test::check('the vault is the farthest subnet from 001', $dist[$vault] === ma
 IH_Test::check('the vault stays put', IH_Seized::vault_sector() === $vault);
 
 $wpdb->update($T, ['credits' => 10000], ['user_id' => 999998]);
+// The arithmetic below is clearer without the seed; it is tested on its own at the end.
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_seed' => 0]));
 $caught = '';
 for ($i = 0; $i < 50 && $caught === ''; $i++) $caught = IH_Combat::detect($h(), $vault, 'connect');
 $fine = 10000 - (int) $h()->credits;
@@ -25,7 +27,7 @@ echo "Cracking the vault\n";
 $wpdb->update($T, ['sector_id' => $vault, 'turns_remaining' => 100, 'credits' => 1000], ['user_id' => 999998]);
 IH_Seized::reset();
 IH_Seized::vault_sector();
-IH_Test::refused('nothing worth taking yet', function () use ($h) { return IH_Seized::crack($h()); });
+IH_Test::refused('an empty vault is not worth trying', function () use ($h) { return IH_Seized::crack($h()); });
 IH_Test::check('no turns spent on a refusal', (int) $h()->turns_remaining === 100);
 IH_Seized::add(100000);
 $wpdb->update($T, ['sector_id' => 1], ['user_id' => 999998]);
@@ -60,5 +62,12 @@ IH_Test::check('the FAQ explains it', strpos(IH_Test::page('faq'), 'What are the
 $wpdb->update($T, ['user_id' => 999998], ['user_id' => $admin]);
 
 echo "New network\n";
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_seed' => 500]));
 (new IH_Universe_Forge())->generate(['sectors' => 100, 'seed' => 10]);
-IH_Test::check('founding a new network empties the pot', IH_Seized::pot() === 0);
+IH_Test::hacker(999998, 'Seed Taker');
+IH_Test::check('founding a new network resets the pot to the seed', IH_Seized::pot() === 500, IH_Seized::pot());
+$wpdb->update($T, ['sector_id' => IH_Seized::vault_sector(), 'turns_remaining' => 100, 'credits' => 0, 'landed_planet_id' => 0, 'docked_port_id' => 0], ['user_id' => 999998]);
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_detect_chance' => 0]));
+IH_Test::allowed('crack a vault holding just the seed', function () use ($h) { return IH_Seized::crack($h()); });
+IH_Test::check('the seed pays 25% of 500', (int) $h()->credits === 125, $h()->credits);
+IH_Test::check('the pot never drops below the seed', IH_Seized::pot() === 500, IH_Seized::pot());

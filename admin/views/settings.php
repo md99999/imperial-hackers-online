@@ -60,6 +60,7 @@ $fields = [
         'vault_turn_cost' => ['Turns to try the vault', 'Turns one attempt to crack the Colonial Counter Hack Team vault costs. Every detection fine goes into the vault as Seized Funds.'],
         'vault_detect_chance' => ['Vault detection chance %', 'Chance an attempt on the vault is caught (capped at 95%). A caught hacker pays the fine below, and it goes into the Seized Funds.'],
         'vault_fine_percent' => ['Vault fine (% of credits on hand)', 'What getting caught at the vault costs, at least 25 credits.'],
+        'vault_seed' => ['Seized Funds minimum', 'Credits the vault always holds, from the day a network is founded. A payout never leaves less than this inside.'],
         'vault_payout_percent' => ['Vault payout %', 'Share of the Seized Funds a hacker who cracks the vault takes. The rest stays in for the next one.'],
         'repeat_detect_step' => ['Extra detection % per repeat visit', 'Added to the chance of being caught for each connection to the same DataHouse beyond the free ones, in the last 24 hours (capped at 80%). This applies in the Imperial Core too.'],
     ],

@@ -95,6 +95,7 @@ class IH_Settings {
             'vault_detect_chance'  => 70,
             'vault_fine_percent'   => 10,
             'vault_payout_percent' => 25,
+            'vault_seed'           => 500,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];

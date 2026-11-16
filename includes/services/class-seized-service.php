@@ -12,11 +12,16 @@ class IH_Seized {
     const OPTION = 'ih_seized_funds';
     const VAULT_OPTION = 'ih_cht_vault';
 
-    /** Below this there is nothing worth the risk, and no turns are taken for trying. */
-    const MIN_POT = 1000;
+    /**
+     * The seed: the Imperium keeps at least this much in the vault, so there is always something
+     * to win, from the day a network is founded. A payout never leaves less than this inside.
+     */
+    public static function seed() {
+        return max(0, (int) IH_Settings::get('vault_seed'));
+    }
 
     public static function pot() {
-        return max(0, (int) get_option(self::OPTION, 0));
+        return max(self::seed(), (int) get_option(self::OPTION, 0));
     }
 
     public static function add($credits) {
@@ -66,7 +71,7 @@ class IH_Seized {
         if (!self::is_vault_sector($p->sector_id)) throw new IH_Game_Exception('The Colonial Counter Hack Team vault is not in this subnet.');
         if ((int) $p->landed_planet_id || (int) $p->docked_port_id) throw new IH_Game_Exception('Leave the building or system first.');
         $pot = self::pot();
-        if ($pot < self::MIN_POT) throw new IH_Game_Exception(sprintf('The vault holds only %s credits. It is not worth the risk yet.', IH_Game::fmt($pot)));
+        if ($pot <= 0) throw new IH_Game_Exception('The vault is empty. It is not worth the risk yet.');
         IH_Player::spend_turns($p, max(1, (int) IH_Settings::get('vault_turn_cost')));
 
         if (mt_rand(1, 100) <= min(95, max(0, (int) IH_Settings::get('vault_detect_chance')))) {
@@ -82,11 +87,11 @@ class IH_Seized {
         }
 
         $take = (int) floor($pot * min(100, max(1, (int) IH_Settings::get('vault_payout_percent'))) / 100);
-        update_option(self::OPTION, (string) ($pot - $take), false);
+        update_option(self::OPTION, (string) max(self::seed(), $pot - $take), false);
         IH_Player::add($p, ['credits' => $take, 'experience' => 25]);
         IH_Log::news('hack', sprintf('%s cracked the Colonial Counter Hack Team vault and walked off with %s credits of Seized Funds! %s credits are left inside.',
-            $p->alias_name, IH_Game::fmt($take), IH_Game::fmt($pot - $take)));
+            $p->alias_name, IH_Game::fmt($take), IH_Game::fmt(self::pot())));
         return sprintf('You cracked the Colonial Counter Hack Team vault and took %s credits of Seized Funds! (+25 experience) %s credits are left for the next hacker.',
-            IH_Game::fmt($take), IH_Game::fmt($pot - $take));
+            IH_Game::fmt($take), IH_Game::fmt(self::pot()));
     }
 }

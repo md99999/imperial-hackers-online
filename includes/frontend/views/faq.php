@@ -154,7 +154,7 @@ $ih_faq = [
 
     'What are the Seized Funds, and how do I win them?' => '
         <p>Every fine the Colonial Counter Hack Team collects goes into its vault as Seized Funds, so the pot grows every
-            time someone is caught. The ' . $ih_url('rankings', 'Rankings') . ' page shows how much is inside and which subnet
+            time someone is caught, and it never holds less than ' . $ih_fmt($ih_s['vault_seed']) . ' credits. The ' . $ih_url('rankings', 'Rankings') . ' page shows how much is inside and which subnet
             the vault is in: the one farthest from Aurelia Prime.</p>
         <p>Route there and open the ' . $ih_url('computer', 'Scanner') . '. Cracking the vault costs ' . (int) $ih_s['vault_turn_cost'] . ' turns.
             ' . (int) min(95, $ih_s['vault_detect_chance']) . '% of attempts are caught: you pay a ' . (int) $ih_s['vault_fine_percent'] . '% fine on
