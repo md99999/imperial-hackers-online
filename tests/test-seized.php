@@ -1,0 +1,64 @@
+<?php
+/** Seized Funds: detection fines fill the Counter Hack Team vault; cracking it pays a share. */
+require __DIR__ . '/bootstrap.php';
+global $wpdb;
+IH_Test::sandbox(100, 9, ['detect_chance' => 80]);
+$T = IH_DB::t('players');
+$h = function () { return IH_Player::by_user(999998); };
+IH_Test::hacker(999998, 'Vault Cracker');
+
+echo "The pot\n";
+IH_Test::check('a new network starts with an empty pot', IH_Seized::pot() === 0);
+$vault = IH_Seized::vault_sector();
+IH_Test::check('the vault is outside the Imperial Core', $vault > 0 && !IH_Game::is_core($vault), $vault);
+$dist = IH_Pathfinder::distances(IH_Pathfinder::graph(), 1);
+IH_Test::check('the vault is the farthest subnet from 001', $dist[$vault] === max($dist), $dist[$vault] . ' of ' . max($dist));
+IH_Test::check('the vault stays put', IH_Seized::vault_sector() === $vault);
+
+$wpdb->update($T, ['credits' => 10000], ['user_id' => 999998]);
+$caught = '';
+for ($i = 0; $i < 50 && $caught === ''; $i++) $caught = IH_Combat::detect($h(), $vault, 'connect');
+$fine = 10000 - (int) $h()->credits;
+IH_Test::check('a detection fine goes into the pot', $caught !== '' && $fine > 0 && IH_Seized::pot() === $fine, IH_Seized::pot() . " vs fine $fine");
+
+echo "Cracking the vault\n";
+$wpdb->update($T, ['sector_id' => $vault, 'turns_remaining' => 100, 'credits' => 1000], ['user_id' => 999998]);
+IH_Seized::reset();
+IH_Seized::vault_sector();
+IH_Test::refused('nothing worth taking yet', function () use ($h) { return IH_Seized::crack($h()); });
+IH_Test::check('no turns spent on a refusal', (int) $h()->turns_remaining === 100);
+IH_Seized::add(100000);
+$wpdb->update($T, ['sector_id' => 1], ['user_id' => 999998]);
+IH_Test::refused('not from another subnet', function () use ($h) { return IH_Seized::crack($h()); });
+$wpdb->update($T, ['sector_id' => $vault], ['user_id' => 999998]);
+
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_detect_chance' => 0]));
+IH_Test::allowed('crack it when the odds allow', function () use ($h) { return IH_Seized::crack($h()); });
+IH_Test::check('the hacker takes 25%', (int) $h()->credits === 1000 + 25000, $h()->credits);
+IH_Test::check('the rest stays in the pot', IH_Seized::pot() === 75000, IH_Seized::pot());
+IH_Test::check('it costs the turns', (int) $h()->turns_remaining === 100 - (int) IH_Settings::get('vault_turn_cost'));
+IH_Test::check('the news reports it', (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('news') . " WHERE message LIKE '%cracked the Colonial Counter Hack Team vault%'") === 1);
+
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_detect_chance' => 100]));
+$before = (int) $h()->credits;
+IH_Test::allowed('get caught at the vault', function () use ($h) { return IH_Seized::crack($h()); });
+$fine = $before - (int) $h()->credits;
+IH_Test::check('the fine is 10% of credits on hand', $fine === (int) round($before * 0.10), $fine);
+IH_Test::check('the fine goes into the pot', IH_Seized::pot() === 75000 + $fine, IH_Seized::pot());
+IH_Test::check('the vault detection chance is capped at 95%', (int) IH_Settings::update(['vault_detect_chance' => 500])['vault_detect_chance'] === 95);
+
+echo "Pages\n";
+$admin = IH_Test::admin_id();
+$wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);
+wp_set_current_user($admin);
+$scan = IH_Test::page('computer');
+IH_Test::check('the Scanner shows the vault in its subnet', strpos($scan, 'Colonial Counter Hack Team vault') !== false && strpos($scan, 'name="ih_action" value="crack_vault"') !== false);
+$wpdb->update($T, ['sector_id' => 1], ['user_id' => $admin]);
+IH_Test::check('the Scanner elsewhere does not', strpos(IH_Test::page('computer'), 'crack_vault') === false);
+IH_Test::check('Rankings show the pot and the subnet', strpos(IH_Test::page('rankings'), 'Seized Funds: <strong>' . IH_Game::fmt(IH_Seized::pot())) !== false);
+IH_Test::check('the FAQ explains it', strpos(IH_Test::page('faq'), 'What are the Seized Funds') !== false);
+$wpdb->update($T, ['user_id' => 999998], ['user_id' => $admin]);
+
+echo "New network\n";
+(new IH_Universe_Forge())->generate(['sectors' => 100, 'seed' => 10]);
+IH_Test::check('founding a new network empties the pot', IH_Seized::pot() === 0);

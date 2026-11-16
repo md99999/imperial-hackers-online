@@ -135,6 +135,8 @@ class IH_Actions {
 
             case 'remote_withdraw':
                 return [[IH_Planets::remote_withdraw($p, self::int('planet_id'), self::int('amount'))], null];
+            case 'crack_vault':
+                return [[IH_Seized::crack($p)], 'sector'];
             case 'remote_withdraw_all':
                 return [[IH_Planets::remote_withdraw_all($p)], null];
             case 'vending_fund':

@@ -42,6 +42,24 @@ list($usable) = IH_Player::defense($p);
     <?php endif; ?>
 </div>
 
+<?php if (IH_Seized::is_vault_sector($sid)) :
+    $ih_pot = IH_Seized::pot();
+    $ih_vault_turns = max(1, (int) IH_Settings::get('vault_turn_cost')); ?>
+<div class="ih-panel ih-vault-panel">
+    <h3>Colonial Counter Hack Team vault</h3>
+    <p>Every fine the Counter Hack Team collects ends up here. The vault holds <strong><?php echo IH_Game::fmt($ih_pot); ?></strong> credits of Seized Funds.
+        Crack it and you take <?php echo (int) IH_Settings::get('vault_payout_percent'); ?>% of them. Get caught (<?php echo (int) min(95, IH_Settings::get('vault_detect_chance')); ?>% of the time)
+        and you pay a <?php echo (int) IH_Settings::get('vault_fine_percent'); ?>% fine on the credits you carry, which goes straight into the vault.</p>
+    <?php if ((int) $p->landed_planet_id || (int) $p->docked_port_id) : ?>
+        <p class="ih-dim ih-small">Leave the building or system to try the vault.</p>
+    <?php elseif ($ih_pot < IH_Seized::MIN_POT) : ?>
+        <p class="ih-dim ih-small">Not worth the risk yet: it needs at least <?php echo IH_Game::fmt(IH_Seized::MIN_POT); ?> credits inside.</p>
+    <?php else : ?>
+        <?php echo IH_UI::button('crack_vault', sprintf('Crack the vault (%d turns)', $ih_vault_turns), [], 'ih-btn-danger'); ?>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
+
 <div class="ih-panel">
     <h3>Routes</h3>
     <div class="ih-warps">

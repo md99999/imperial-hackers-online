@@ -55,6 +55,7 @@ require_once IH_PATH . 'includes/services/class-team-service.php';
 require_once IH_PATH . 'includes/services/class-universe-forge.php';
 require_once IH_PATH . 'includes/services/class-discovery-service.php';
 require_once IH_PATH . 'includes/services/class-maintenance-service.php';
+require_once IH_PATH . 'includes/services/class-seized-service.php';
 require_once IH_PATH . 'includes/frontend/class-ih-ui.php';
 require_once IH_PATH . 'includes/frontend/class-ih-actions.php';
 require_once IH_PATH . 'includes/frontend/class-ih-shortcodes.php';

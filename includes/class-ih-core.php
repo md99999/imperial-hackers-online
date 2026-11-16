@@ -91,6 +91,10 @@ class IH_Settings {
             'team_active_days'     => 7,
             'siege_hours'          => 24,
             'detect_penalty_percent' => 3,
+            'vault_turn_cost'      => 5,
+            'vault_detect_chance'  => 70,
+            'vault_fine_percent'   => 10,
+            'vault_payout_percent' => 25,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];
@@ -117,6 +121,9 @@ class IH_Settings {
         'loot_percent'               => 100,
         'detect_penalty_percent'     => 100,
         'raid_strength_percent'      => 500,
+        'vault_detect_chance'        => 95,
+        'vault_fine_percent'         => 100,
+        'vault_payout_percent'       => 100,
     ];
 
     /** Settings that are free text rather than integers. (None at present: every setting is a number.) */

@@ -89,6 +89,7 @@ class IH_Universe_Forge {
             }
         }
         delete_option('ih_universe');
+        IH_Seized::reset();
         IH_Pathfinder::flush();
     }
 

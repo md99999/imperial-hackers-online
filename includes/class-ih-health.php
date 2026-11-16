@@ -192,11 +192,12 @@ class IH_Health {
         'includes/services/class-maintenance-service.php',
         'includes/services/class-message-service.php', 'includes/services/class-pathfinder.php',
         'includes/services/class-planet-service.php', 'includes/services/class-player-service.php',
-        'includes/services/class-port-service.php', 'includes/services/class-team-service.php',
-        'includes/services/class-universe-forge.php', 'includes/services/index.php', 'index.php',
-        'maintenance/', 'maintenance/README.md', 'maintenance/bootstrap.php',
-        'maintenance/daily_maintenance.php', 'maintenance/hourly_maintenance.php',
-        'maintenance/index.php', 'sql/', 'sql/index.php', 'sql/install-schema.php', 'uninstall.php',
+        'includes/services/class-port-service.php', 'includes/services/class-seized-service.php',
+        'includes/services/class-team-service.php', 'includes/services/class-universe-forge.php',
+        'includes/services/index.php', 'index.php', 'maintenance/', 'maintenance/README.md',
+        'maintenance/bootstrap.php', 'maintenance/daily_maintenance.php',
+        'maintenance/hourly_maintenance.php', 'maintenance/index.php', 'sql/', 'sql/index.php',
+        'sql/install-schema.php', 'uninstall.php',
     ];
 
     /** Installed under a branch-named folder, which makes the next proper install a second copy. */

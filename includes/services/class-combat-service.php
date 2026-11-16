@@ -516,6 +516,7 @@ class IH_Combat {
         if ($chance <= 0 || mt_rand(1, 100) > $chance) return '';
         $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('detect_penalty_percent')) / 100)));
         if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
+        IH_Seized::add($fine);   // fines build up the Seized Funds in the team's vault
         // They also burn one of your honeypots, but never your last one.
         $pot = (int) $p->shield_points > 1;
         if ($pot) IH_Player::add($p, ['shield_points' => -1]);

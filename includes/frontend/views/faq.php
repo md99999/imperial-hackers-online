@@ -152,6 +152,15 @@ $ih_faq = [
                 1,000 scammers.</li>
         </ul>',
 
+    'What are the Seized Funds, and how do I win them?' => '
+        <p>Every fine the Colonial Counter Hack Team collects goes into its vault as Seized Funds, so the pot grows every
+            time someone is caught. The ' . $ih_url('rankings', 'Rankings') . ' page shows how much is inside and which subnet
+            the vault is in: the one farthest from Aurelia Prime.</p>
+        <p>Route there and open the ' . $ih_url('computer', 'Scanner') . '. Cracking the vault costs ' . (int) $ih_s['vault_turn_cost'] . ' turns.
+            ' . (int) min(95, $ih_s['vault_detect_chance']) . '% of attempts are caught: you pay a ' . (int) $ih_s['vault_fine_percent'] . '% fine on
+            the credits you carry, and it goes straight into the vault. Get in and you take ' . (int) $ih_s['vault_payout_percent'] . '% of the
+            Seized Funds, and the rest stays inside for the next hacker.</p>
+        <p>Credits on hand can be looted, so carry few when you try, and bank your winnings in a building vault.</p>',
     'What is a good strategy for a new hacker?' => '
         <ol>
             <li><strong>Learn the data run in the Imperial Core.</strong> Hack data from a DataHouse and sell it to a Syndicate; the
