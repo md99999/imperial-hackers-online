@@ -284,6 +284,9 @@ class IH_Combat {
                 ));
             }
             if ($r['destroyed']) {
+                // Only the law and the Counter Hack Team confiscate; a rival's honeypot field does not.
+                $seized = $field ? 0 : IH_Seized::confiscate($p);
+                if ($seized) $msgs[] = IH_Seized::confiscate_message($seized);
                 IH_Player::destroy($p, $field
                     ? sprintf('Taken down by %s\'s honeypots in subnet %s.', $owner, IH_Game::subnet($p->sector_id))
                     : sprintf('Taken down by %s security bots in subnet %s.', $owner, IH_Game::subnet($p->sector_id)));
@@ -353,10 +356,12 @@ class IH_Combat {
         $r = self::resolve($strength, 1.0, 0, $pots, IH_Player::ship($p)['def']);
         IH_Player::add($p, ['shield_points' => -$r['def_shields_lost']]);
         if ($r['destroyed']) {
+            $seized = IH_Seized::confiscate($p);
             IH_Player::destroy($p, sprintf('Seized in a Federal Security Forces raid in subnet %s.', $where));
             $msgs[] = $pots > 0
                 ? 'They see through your honeypots, burn through the rest and seize your computer!'
                 : 'With no honeypots to throw them off, they find you and seize your computer!';
+            if ($seized) $msgs[] = IH_Seized::confiscate_message($seized);
             $msgs[] = 'You slip away and head back to Aurelia...';
             $p->destroyed = true;
             return $msgs;

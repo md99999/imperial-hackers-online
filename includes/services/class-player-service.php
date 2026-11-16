@@ -476,7 +476,7 @@ class IH_Player {
         self::add($p, ['deaths' => 1]);
         IH_Messages::system($p->id, 'Your computer was lost',
             "$reason\n\nYou slipped away and made it back to Aurelia, where the Imperium Hackers Group set you up with a fresh " .
-            "Scrapdeck 386. The data in storage and everything in your Room were lost; the credits you still hold, your buildings and your vaults are safe. " .
+            "Scrapdeck 386. The data in storage and everything in your Room were lost; the credits you still hold (less any the authorities confiscated), your buildings and your vaults are safe. " .
             "You can hack again tomorrow.");
         IH_Log::news('destroyed', sprintf('%s lost their computer. %s', $p->alias_name, $reason));
     }

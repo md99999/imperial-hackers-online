@@ -49,6 +49,34 @@ IH_Test::check('the fine is 10% of credits on hand', $fine === (int) round($befo
 IH_Test::check('the fine goes into the pot', IH_Seized::pot() === 75000 + $fine, IH_Seized::pot());
 IH_Test::check('the vault detection chance is capped at 95%', (int) IH_Settings::update(['vault_detect_chance' => 500])['vault_detect_chance'] === 95);
 
+echo "Takedowns\n";
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_seed' => 0, 'raid_chance' => 100, 'raid_strength_percent' => 500]));
+IH_Seized::reset();
+$far = $vault;
+$wpdb->update($T, ['sector_id' => $far, 'credits' => 5000, 'shield_points' => 0], ['user_id' => 999998]);
+$msgs = [];
+for ($i = 0; $i < 30 && empty($h()->deaths); $i++) { $x = $h(); $msgs = IH_Combat::raid($x); }
+IH_Test::check('a Federal raid took the computer', (int) $h()->deaths > 0);
+IH_Test::check('the raid confiscated 10% into the pot', (int) $h()->credits === 4500 && IH_Seized::pot() === 500, $h()->credits . ' / ' . IH_Seized::pot());
+IH_Test::check('the hacker is told', (bool) preg_grep('/confiscate 500 of your credits/', $msgs));
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['raid_chance' => 0]));
+
+$F = IH_DB::t('fleets');
+$wpdb->query("DELETE FROM $F WHERE sector_id = $far");
+$wpdb->insert($F, ['faction' => IH_Factions::REAVER_PIRATES, 'owner_player_id' => 0, 'team_id' => 0, 'sector_id' => $far, 'fighter_count' => 100000, 'fleet_mode' => 'offensive', 'created_at' => current_time('mysql')]);
+$wpdb->update($T, ['sector_id' => $far, 'credits' => 1000, 'shield_points' => 0], ['user_id' => 999998]);
+$x = $h(); IH_Combat::sector_entry($x);
+IH_Test::check('a Counter Hack Team group takedown confiscates too', (int) $h()->credits === 900 && IH_Seized::pot() === 600, $h()->credits . ' / ' . IH_Seized::pot());
+
+$wpdb->query("DELETE FROM $F WHERE sector_id = $far");
+IH_Test::hacker(999997, 'Field Owner');
+$wpdb->insert($F, ['faction' => '', 'owner_player_id' => IH_Player::by_user(999997)->id, 'team_id' => 0, 'sector_id' => $far, 'fighter_count' => 100000, 'fleet_mode' => 'offensive', 'created_at' => current_time('mysql')]);
+$wpdb->update($T, ['sector_id' => $far, 'credits' => 1000, 'shield_points' => 0], ['user_id' => 999998]);
+$x = $h(); IH_Combat::sector_entry($x);
+IH_Test::check("a rival's honeypot field confiscates nothing", (int) $h()->credits === 1000 && IH_Seized::pot() === 600, $h()->credits . ' / ' . IH_Seized::pot());
+$wpdb->query("DELETE FROM $F WHERE sector_id = $far");
+$wpdb->update($T, ['sector_id' => $far, 'turns_remaining' => 100], ['user_id' => 999998]);
+
 echo "Pages\n";
 $admin = IH_Test::admin_id();
 $wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);

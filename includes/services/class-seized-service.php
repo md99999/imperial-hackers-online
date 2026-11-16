@@ -31,6 +31,24 @@ class IH_Seized {
         update_option(self::OPTION, (string) min(PHP_INT_MAX >> 1, self::pot() + $credits), false);
     }
 
+    /**
+     * When the Federal Security Forces or a Colonial Counter Hack Team group take a computer down,
+     * they also confiscate a share of the credits on hand, which goes into the vault.
+     * @return int credits seized
+     */
+    public static function confiscate($p) {
+        $take = (int) floor((int) $p->credits * min(100, max(0, (int) IH_Settings::get('takedown_seize_percent'))) / 100);
+        if ($take <= 0) return 0;
+        IH_Player::add($p, ['credits' => -$take]);
+        self::add($take);
+        return $take;
+    }
+
+    /** The line to add to a takedown report, or '' when nothing was taken. */
+    public static function confiscate_message($taken) {
+        return $taken > 0 ? sprintf('They also confiscate %s of your credits, which go into the Seized Funds.', IH_Game::fmt($taken)) : '';
+    }
+
     /** Called when a new network is founded: the pot and the vault start over. */
     public static function reset() {
         delete_option(self::OPTION);
