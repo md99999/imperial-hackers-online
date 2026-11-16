@@ -83,6 +83,9 @@ if (IH_Shortcodes::att('compact', false)) :
         </div>
         <?php endif; ?>
     <?php endif; ?>
+        <?php if (IH_Seized::vault_sector()) : ?>
+        <p class="ih-small ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits, waiting in the Colonial Counter Hack Team vault.</p>
+        <?php endif; ?>
         <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
     </div>
 <?php return; endif;

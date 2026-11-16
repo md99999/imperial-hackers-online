@@ -99,3 +99,4 @@ update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), 
 IH_Test::allowed('crack a vault holding just the seed', function () use ($h) { return IH_Seized::crack($h()); });
 IH_Test::check('the seed pays 25% of 500', (int) $h()->credits === 125, $h()->credits);
 IH_Test::check('the pot never drops below the seed', IH_Seized::pot() === 500, IH_Seized::pot());
+IH_Test::check('compact rankings show the pot too', strpos(IH_Test::page('rankings', ['compact' => '1']), 'Seized Funds: <strong>') !== false);
