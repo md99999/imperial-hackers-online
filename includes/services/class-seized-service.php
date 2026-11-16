@@ -1,8 +1,8 @@
 <?php
 /**
  * Seized Funds: every detection fine the Colonial Counter Hack Team collects goes into one pot,
- * kept in the team's vault in a fixed, far-off subnet. Any hacker can try to crack the vault
- * there: it costs turns and the odds of being caught are high, and getting caught adds another
+ * kept in the team's vault, hidden in a secret subnet (only its region is known). Any hacker who
+ * finds it can try to crack it: it costs turns and the odds of being caught are high, and getting caught adds another
  * fine to the pot. A hacker who gets in takes a share of the pot, never all of it, so it keeps
  * growing for the next one.
  */
@@ -10,7 +10,8 @@ if (!defined('ABSPATH')) exit;
 
 class IH_Seized {
     const OPTION = 'ih_seized_funds';
-    const VAULT_OPTION = 'ih_cht_vault';
+    // Renamed in 0.9.5, when the vault went into hiding: the old public location is simply dropped.
+    const VAULT_OPTION = 'ih_cht_hidden_vault';
 
     /**
      * The seed: the Imperium keeps at least this much in the vault, so there is always something
@@ -53,28 +54,34 @@ class IH_Seized {
     public static function reset() {
         delete_option(self::OPTION);
         delete_option(self::VAULT_OPTION);
+        delete_option('ih_cht_vault');
     }
 
     /**
-     * The subnet holding the vault: the one farthest by route from Aurelia Prime (subnet 001),
-     * outside the Imperial Core. Picked once per network and remembered.
+     * The subnet holding the vault: a random subnet outside the Imperial Core, kept secret. Hackers
+     * find it by routing in; only its region is given away. It moves each time it is cracked.
      */
     public static function vault_sector() {
         $id = (int) get_option(self::VAULT_OPTION, 0);
-        if ($id > 0) return $id;
-        $dist = IH_Pathfinder::distances(IH_Pathfinder::graph(), 1);
-        if (!$dist) return 0;
+        return $id > 0 ? $id : self::relocate();
+    }
+
+    /** Hides the vault in a new random subnet outside the Core (never the one it was in). */
+    public static function relocate() {
         global $wpdb;
-        $core = array_map('intval', (array) $wpdb->get_col('SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE is_core = 1'));
-        $core = array_flip($core);
-        $best = 0; $far = -1;
-        foreach ($dist as $sid => $d) {
-            if (isset($core[$sid])) continue;
-            // Farthest wins; on a tie the lower number, so the choice is stable.
-            if ($d > $far || ($d === $far && $sid < $best)) { $best = (int) $sid; $far = $d; }
-        }
-        if ($best) update_option(self::VAULT_OPTION, $best, false);
-        return $best;
+        $old = (int) get_option(self::VAULT_OPTION, 0);
+        $id = (int) $wpdb->get_var($wpdb->prepare(
+            'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE is_core = 0 AND id <> %d ORDER BY RAND() LIMIT 1', $old
+        ));
+        if ($id) update_option(self::VAULT_OPTION, $id, false);
+        return $id;
+    }
+
+    /** The region the vault is hidden in: the only clue the game gives. */
+    public static function region() {
+        global $wpdb;
+        $id = self::vault_sector();
+        return $id ? (string) $wpdb->get_var($wpdb->prepare('SELECT nebula FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $id)) : '';
     }
 
     public static function is_vault_sector($sector_id) {
@@ -107,9 +114,10 @@ class IH_Seized {
         $take = (int) floor($pot * min(100, max(1, (int) IH_Settings::get('vault_payout_percent'))) / 100);
         update_option(self::OPTION, (string) max(self::seed(), $pot - $take), false);
         IH_Player::add($p, ['credits' => $take, 'experience' => 25]);
-        IH_Log::news('hack', sprintf('%s cracked the Colonial Counter Hack Team vault and walked off with %s credits of Seized Funds! %s credits are left inside.',
-            $p->alias_name, IH_Game::fmt($take), IH_Game::fmt(self::pot())));
-        return sprintf('You cracked the Colonial Counter Hack Team vault and took %s credits of Seized Funds! (+25 experience) %s credits are left for the next hacker.',
+        self::relocate();
+        IH_Log::news('hack', sprintf('%s cracked the Colonial Counter Hack Team vault and walked off with %s credits of Seized Funds! The team has moved the vault, with %s credits still inside, to a new hiding place somewhere in %s.',
+            $p->alias_name, IH_Game::fmt($take), IH_Game::fmt(self::pot()), self::region()));
+        return sprintf('You cracked the Colonial Counter Hack Team vault and took %s credits of Seized Funds! (+25 experience) The team is already moving the vault and its last %s credits to a new hiding place.',
             IH_Game::fmt($take), IH_Game::fmt(self::pot()));
     }
 }

@@ -154,12 +154,13 @@ $ih_faq = [
 
     'What are the Seized Funds, and how do I win them?' => '
         <p>Every fine the Colonial Counter Hack Team collects goes into its vault as Seized Funds, along with ' . (int) $ih_s['takedown_seize_percent'] . '% of the credits a hacker carries when the Federal Security Forces or the Counter Hack Team take their computer down, so the pot grows every
-            time someone is caught, and it never holds less than ' . $ih_fmt($ih_s['vault_seed']) . ' credits. The ' . $ih_url('rankings', 'Rankings') . ' page shows how much is inside and which subnet
-            the vault is in: the one farthest from Aurelia Prime.</p>
-        <p>Route there and open the ' . $ih_url('computer', 'Scanner') . '. Cracking the vault costs ' . (int) $ih_s['vault_turn_cost'] . ' turns.
+            time someone is caught, and it never holds less than ' . $ih_fmt($ih_s['vault_seed']) . ' credits. The ' . $ih_url('rankings', 'Rankings') . ' page shows how much is inside and
+            the region the vault is hidden in, but not its subnet: you have to find it.</p>
+        <p>Route through that region and watch the ' . $ih_url('computer', 'Scanner') . ': it shows the vault when you reach its
+            subnet. Cracking it costs ' . (int) $ih_s['vault_turn_cost'] . ' turns.
             ' . (int) min(95, $ih_s['vault_detect_chance']) . '% of attempts are caught: you pay a ' . (int) $ih_s['vault_fine_percent'] . '% fine on
             the credits you carry, and it goes straight into the vault. Get in and you take ' . (int) $ih_s['vault_payout_percent'] . '% of the
-            Seized Funds, and the rest stays inside for the next hacker.</p>
+            Seized Funds, the rest stays inside for the next hacker, and the vault moves to a new hiding place.</p>
         <p>Credits on hand can be looted, so carry few when you try, and bank your winnings in a building vault.</p>',
     'What is a good strategy for a new hacker?' => '
         <ol>

@@ -83,8 +83,8 @@ if (IH_Shortcodes::att('compact', false)) :
         </div>
         <?php endif; ?>
     <?php endif; ?>
-        <?php if (IH_Seized::vault_sector()) : ?>
-        <p class="ih-small ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits, waiting in the Colonial Counter Hack Team vault.</p>
+        <?php $ih_region = IH_Seized::region(); if ($ih_region !== '') : ?>
+        <p class="ih-small ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits, in a vault hidden somewhere in <?php echo esc_html($ih_region); ?>.</p>
         <?php endif; ?>
         <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
     </div>
@@ -96,8 +96,8 @@ if (!isset($tabs[$by])) $by = 'networth';
 <?php $ih_logo_small = !empty($p); include IH_PATH . 'includes/frontend/views/_logo.php'; ?>
 <div class="ih-panel">
     <h2>Rankings</h2>
-    <?php $ih_vault = IH_Seized::vault_sector(); if ($ih_vault) : ?>
-    <p class="ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits in the Colonial Counter Hack Team vault, subnet <?php echo esc_html(IH_Game::subnet($ih_vault)); ?>. Crack it to take a share.</p>
+    <?php $ih_region = IH_Seized::region(); if ($ih_region !== '') : ?>
+    <p class="ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits in the Colonial Counter Hack Team vault, hidden in a subnet somewhere in <?php echo esc_html($ih_region); ?>. Find it and crack it to take a share.</p>
     <?php endif; ?>
     <nav class="ih-tabs" aria-label="Ranking type">
         <?php foreach ($tabs as $key => $label) : ?>
