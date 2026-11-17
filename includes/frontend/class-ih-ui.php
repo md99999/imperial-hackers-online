@@ -278,7 +278,8 @@ class IH_UI {
         $s = IH_Settings::all();
         $left = (int) $p->turns_remaining;
         $reset = new DateTime('tomorrow', wp_timezone());
-        $in = human_time_diff(current_time('timestamp'), $reset->getTimestamp());
+        // Both sides real Unix time: current_time('timestamp') is shifted by the site's UTC offset.
+        $in = human_time_diff(time(), $reset->getTimestamp());
 
         $costs = [
             sprintf('route to another subnet %s', self::turns($s['move_turn_cost'])),
