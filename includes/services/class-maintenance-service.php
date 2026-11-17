@@ -225,11 +225,12 @@ class IH_Maintenance {
         IH_Planets::daily_report();
         IH_Planets::vending_daily();
         IH_Planets::grow();
+        IH_Bounty::grow();
         $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('news') . ' WHERE created_at < %s', $cutoff));
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
         update_option('ih_last_daily', current_time('mysql'), false);
-        return 'Daily maintenance: turns reset, building earnings reported, scammer crews grew, old news and mail purged.';
+        return 'Daily maintenance: turns reset, building earnings reported, scammer crews grew, the Bug Bounty grew, old news and mail purged.';
     }
 }

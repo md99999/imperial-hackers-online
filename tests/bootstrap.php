@@ -47,7 +47,7 @@ class IH_Test {
     public static function sandbox($sectors = 100, $seed = 9, array $settings = []) {
         global $wpdb;
         self::$saved = [$wpdb->prefix, get_option('ih_universe'), get_option('ih_db_version'), get_option(IH_Settings::OPTION),
-                        get_option('ih_seized_funds'), get_option('ih_cht_hidden_vault')];
+                        get_option('ih_seized_funds'), get_option('ih_cht_hidden_vault'), get_option('ih_bug_bounty'), get_option('ih_bug_bounty_sector')];
         foreach (range(1, 30) as $id) foreach (['ih_crew_tries_', 'ih_bnotice_'] as $k) self::$transients[$k . $id] = get_transient($k . $id);
         register_shutdown_function([__CLASS__, 'restore']);
         $wpdb->prefix = 'ihtest_';
@@ -60,7 +60,7 @@ class IH_Test {
     public static function restore() {
         global $wpdb;
         if (!self::$saved) return;
-        list($real, $universe, $ver, $settings, $seized, $vault) = self::$saved;
+        list($real, $universe, $ver, $settings, $seized, $vault, $bounty, $bounty_at) = self::$saved;
         self::$saved = null;
         $wpdb->prefix = 'ihtest_';
         foreach (IH_DB::TABLES as $t) $wpdb->query('DROP TABLE IF EXISTS ' . IH_DB::t($t));
@@ -68,7 +68,7 @@ class IH_Test {
         update_option('ih_universe', $universe, false);
         update_option('ih_db_version', $ver);
         update_option(IH_Settings::OPTION, $settings);
-        foreach (['ih_seized_funds' => $seized, 'ih_cht_hidden_vault' => $vault] as $k => $v) { if ($v === false) delete_option($k); else update_option($k, $v, false); }
+        foreach (['ih_seized_funds' => $seized, 'ih_cht_hidden_vault' => $vault, 'ih_bug_bounty' => $bounty, 'ih_bug_bounty_sector' => $bounty_at] as $k => $v) { if ($v === false) delete_option($k); else update_option($k, $v, false); }
         // Player-keyed transients: test ids can match real ones, so put back exactly what was there.
         foreach (self::$transients as $key => $value) {
             if ($value === false) delete_transient($key); else set_transient($key, $value, DAY_IN_SECONDS * 30);

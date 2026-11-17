@@ -97,6 +97,8 @@ class IH_Settings {
             'vault_payout_percent' => 25,
             'vault_seed'           => 500,
             'takedown_seize_percent' => 10,
+            'bounty_seed'          => 1000,
+            'bounty_growth_percent' => 5,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
         ];
@@ -127,6 +129,7 @@ class IH_Settings {
         'vault_fine_percent'         => 100,
         'vault_payout_percent'       => 100,
         'takedown_seize_percent'     => 100,
+        'bounty_growth_percent'      => 100,
     ];
 
     /** Settings that are free text rather than integers. (None at present: every setting is a number.) */

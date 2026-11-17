@@ -291,6 +291,7 @@ class IH_Player {
         if (empty($p->destroyed)) $combat = array_merge($combat, IH_Combat::raid($p));
         $p->hostile_contact = (bool) $combat;
         foreach ($combat as $m) $msgs[] = ['warning', $m];
+        if (empty($p->destroyed) && ($bounty = IH_Bounty::check($p))) $msgs[] = ['success', $bounty];
         if (empty($p->destroyed) && ($seen = self::buildings_here($p))) $msgs[] = ['success', $seen];
         return $msgs;
     }

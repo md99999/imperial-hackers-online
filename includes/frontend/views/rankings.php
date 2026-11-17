@@ -85,6 +85,7 @@ if (IH_Shortcodes::att('compact', false)) :
     <?php endif; ?>
         <?php $ih_region = IH_Seized::region(); if ($ih_region !== '') : ?>
         <p class="ih-small ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits, in a vault hidden somewhere in <?php echo esc_html($ih_region); ?>.</p>
+        <p class="ih-small ih-seized">Bug Bounty: <strong><?php echo IH_Game::fmt(IH_Bounty::pot()); ?></strong> credits, hidden in an unknown subnet. The first hacker to route in takes it all.</p>
         <?php endif; ?>
         <p class="ih-small"><a href="<?php echo esc_url(IH_UI::url('rankings', ['by' => $ih_by === 'crews' ? 'teams' : $ih_by])); ?>">Full rankings</a></p>
     </div>
@@ -98,6 +99,7 @@ if (!isset($tabs[$by])) $by = 'networth';
     <h2>Rankings</h2>
     <?php $ih_region = IH_Seized::region(); if ($ih_region !== '') : ?>
     <p class="ih-seized">Seized Funds: <strong><?php echo IH_Game::fmt(IH_Seized::pot()); ?></strong> credits in the Colonial Counter Hack Team vault, hidden in a subnet somewhere in <?php echo esc_html($ih_region); ?>. Find it and crack it to take a share.</p>
+    <p class="ih-seized">Bug Bounty: <strong><?php echo IH_Game::fmt(IH_Bounty::pot()); ?></strong> credits, hidden in a subnet outside the Imperial Core, with no clue to where. The first hacker to route in takes it all, and it grows every day until someone does.</p>
     <?php endif; ?>
     <nav class="ih-tabs" aria-label="Ranking type">
         <?php foreach ($tabs as $key => $label) : ?>

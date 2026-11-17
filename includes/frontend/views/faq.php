@@ -162,6 +162,12 @@ $ih_faq = [
             the credits you carry, and it goes straight into the vault. Get in and you take ' . (int) $ih_s['vault_payout_percent'] . '% of the
             Seized Funds, the rest stays inside for the next hacker, and the vault moves to a new hiding place.</p>
         <p>Credits on hand can be looted, so carry few when you try, and bank your winnings in a building vault.</p>',
+    'What is the Bug Bounty?' => '
+        <p>A pot of credits hidden in one subnet outside the Imperial Core, with no clue to where. It starts at
+            ' . $ih_fmt($ih_s['bounty_seed']) . ' credits and grows ' . (int) $ih_s['bounty_growth_percent'] . '% every day until someone finds it; the
+            ' . $ih_url('rankings', 'Rankings') . ' page shows what it is worth now.</p>
+        <p>The first hacker to route into that subnet takes all of it, automatically. A new bounty is then hidden somewhere
+            else, so it pays to explore subnets you have not visited.</p>',
     'What is a good strategy for a new hacker?' => '
         <ol>
             <li><strong>Learn the data run in the Imperial Core.</strong> Hack data from a DataHouse and sell it to a Syndicate; the

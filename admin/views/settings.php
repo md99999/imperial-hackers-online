@@ -65,6 +65,10 @@ $fields = [
         'vault_payout_percent' => ['Vault payout %', 'Share of the Seized Funds a hacker who cracks the vault takes. The rest stays in for the next one.'],
         'repeat_detect_step' => ['Extra detection % per repeat visit', 'Added to the chance of being caught for each connection to the same DataHouse beyond the free ones, in the last 24 hours (capped at 80%). This applies in the Imperial Core too.'],
     ],
+    'Bug Bounty' => [
+        'bounty_seed' => ['Bug Bounty seed', 'Credits a new Bug Bounty starts with. It is hidden in a secret subnet outside the Imperial Core; the first hacker to route in takes all of it, and a new one is hidden elsewhere.'],
+        'bounty_growth_percent' => ['Daily growth %', 'Added to the Bug Bounty each day by daily maintenance, compounding, until someone finds it.'],
+    ],
     'Network' => [
         'core_sectors' => ['Imperial Core subnets', 'Subnets 001-N are the protected Imperial Core. Applied at the next network founding.'],
         'vraxori_regeneration_rate' => ['Cobalt Wardens regeneration / hour', 'Security bots per group, up to ' . IH_Factions::VRAXORI_MAX_FIGHTERS . '.'],
