@@ -222,6 +222,7 @@ class IH_Maintenance {
             'UPDATE ' . IH_DB::t('players') . ' SET turns_remaining = %d, last_turn_reset = %s WHERE last_turn_reset IS NULL OR last_turn_reset <> %s',
             (int) IH_Settings::get('turns_per_day'), $today, $today
         ));
+        $syndicate = self::syndicate_payment($today);
         IH_Planets::daily_report();
         IH_Planets::vending_daily();
         IH_Planets::grow();
@@ -231,6 +232,58 @@ class IH_Maintenance {
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
         update_option('ih_last_daily', current_time('mysql'), false);
-        return 'Daily maintenance: turns reset, building earnings reported, scammer crews grew, the Bug Bounty grew, old news and mail purged.';
+        return 'Daily maintenance: turns reset, ' . $syndicate['summary'] . ', building earnings reported, scammer crews grew, the Bug Bounty grew, old news and mail purged.';
+    }
+
+    /**
+     * The Imperial Syndicate Payment: syndicate_payment credits to every hacker, once a night.
+     *
+     * Paid at most once per hacker per day, whatever happens. Each hacker's last_syndicate_payment
+     * holds the day they were last paid, and one UPDATE both pays and stamps the row only where it
+     * is not already stamped today, so the check and the payment cannot be separated. A second
+     * daily run, the admin "Run now" button, a retry after a failure, or two cron sources racing
+     * each other therefore pay nobody twice, and a retry pays only the hackers that were missed.
+     *
+     * @param string $today Y-m-d in the site timezone
+     * @return array ['paid' => hackers paid, 'amount' => credits each, 'ok' => false on a database
+     *               error, 'summary' => text for the Cron Maintenance Log]
+     */
+    public static function syndicate_payment($today) {
+        global $wpdb;
+        $amount = IH_Settings::parse_count(IH_Settings::get('syndicate_payment'));
+        if ($amount === null) {
+            // Only possible if the stored option was edited outside the Settings page. Fail closed:
+            // pay nothing rather than guess, and say so in the log.
+            error_log('Imperial Hackers Online: the Imperial Syndicate Payment setting is not a whole number; nothing was paid.');
+            return ['paid' => 0, 'amount' => 0, 'ok' => false,
+                    'summary' => 'no Imperial Syndicate Payment (the setting is not a valid number; re-save Settings)'];
+        }
+        $amount = min($amount, (int) IH_Settings::MAX['syndicate_payment']);
+        if ($amount === 0) {
+            return ['paid' => 0, 'amount' => 0, 'ok' => true, 'summary' => 'no Imperial Syndicate Payment (turned off)'];
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) $today)) {
+            error_log('Imperial Hackers Online: the Imperial Syndicate Payment was given a bad date; nothing was paid.');
+            return ['paid' => 0, 'amount' => $amount, 'ok' => false, 'summary' => 'no Imperial Syndicate Payment (bad date)'];
+        }
+        $paid = $wpdb->query($wpdb->prepare(
+            'UPDATE ' . IH_DB::t('players') . ' SET credits = credits + %d, last_syndicate_payment = %s
+             WHERE last_syndicate_payment IS NULL OR last_syndicate_payment <> %s',
+            $amount, $today, $today
+        ));
+        if ($paid === false) {
+            // Nothing is paid when the statement fails, and nobody is stamped, so the next run pays everyone.
+            error_log('Imperial Hackers Online: the Imperial Syndicate Payment failed: ' . $wpdb->last_error);
+            return ['paid' => 0, 'amount' => $amount, 'ok' => false,
+                    'summary' => 'the Imperial Syndicate Payment FAILED (database error; Run now will retry, and nobody is paid twice)'];
+        }
+        $paid = (int) $paid;
+        if ($paid > 0) {
+            IH_Log::news('syndicate', sprintf('The Imperial Syndicate paid %s credits to %s.',
+                IH_Game::fmt($amount), $paid === 1 ? '1 hacker' : IH_Game::fmt($paid) . ' hackers'));
+        }
+        return ['paid' => $paid, 'amount' => $amount, 'ok' => true,
+                'summary' => sprintf('the Imperial Syndicate Payment of %s credits paid to %s', IH_Game::fmt($amount),
+                    $paid === 1 ? '1 hacker' : IH_Game::fmt($paid) . ' hackers')];
     }
 }

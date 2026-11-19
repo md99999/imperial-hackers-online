@@ -168,6 +168,12 @@ $ih_faq = [
             ' . $ih_url('rankings', 'Rankings') . ' page shows what it is worth now.</p>
         <p>The first hacker to route into that subnet takes all of it, automatically. A new bounty is then hidden somewhere
             else, so it pays to explore subnets you have not visited.</p>',
+    'What is the Imperial Syndicate Payment?' => '
+        <p>' . ((int) $ih_s['syndicate_payment'] > 0
+            ? 'Every night, at daily maintenance, the Imperial Syndicate pays every hacker ' . $ih_fmt($ih_s['syndicate_payment']) . '
+            credits, straight into your credits on hand. You get it once a night whether or not you played that day.'
+            : 'A nightly payment from the Imperial Syndicate to every hacker. It is turned off on this network at the moment.') . '</p>
+        <p>Credits on hand can be looted, so move what you do not need into a building vault.</p>',
     'What is a good strategy for a new hacker?' => '
         <ol>
             <li><strong>Learn the data run in the Imperial Core.</strong> Hack data from a DataHouse and sell it to a Syndicate; the

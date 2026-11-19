@@ -260,10 +260,23 @@ class IH_Admin {
     private static function do_save_settings() {
         IH_Settings::update(self::post_array('ih'));
         IH_Log::admin('settings', 'Settings updated.');
+        $label = function ($key) { return ucfirst(str_replace('_', ' ', $key)); };
+        $warnings = [];
         if (IH_Settings::$capped) {
             $list = [];
-            foreach (IH_Settings::$capped as $key => $max) $list[] = sprintf('%s (%d%%)', ucfirst(str_replace('_', ' ', $key)), $max);
-            self::notice('warning', 'Settings saved. These were above their ceiling and were saved at the ceiling: ' . implode(', ', $list) . '.');
+            foreach (IH_Settings::$capped as $key => $max) {
+                $list[] = IH_Settings::is_percent($key)
+                    ? sprintf('%s (%d%%)', $label($key), $max)
+                    : sprintf('%s (%s)', $label($key), IH_Game::fmt($max));
+            }
+            $warnings[] = 'These were above their ceiling and were saved at the ceiling: ' . implode(', ', $list) . '.';
+        }
+        if (IH_Settings::$rejected) {
+            $warnings[] = 'These were not whole numbers of 0 or more and kept their previous value: '
+                . implode(', ', array_map($label, IH_Settings::$rejected)) . '.';
+        }
+        if ($warnings) {
+            self::notice('warning', 'Settings saved. ' . implode(' ', $warnings));
         } else {
             self::notice('success', 'Settings saved.');
         }
