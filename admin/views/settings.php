@@ -65,6 +65,9 @@ $fields = [
         'vault_payout_percent' => ['Vault payout %', 'Share of the Seized Funds a hacker who cracks the vault takes. The rest stays in for the next one.'],
         'repeat_detect_step' => ['Extra detection % per repeat visit', 'Added to the chance of being caught for each connection to the same DataHouse beyond the free ones, in the last 24 hours (capped at 80%). This applies in the Imperial Core too.'],
     ],
+    'Imperial Syndicate Payment' => [
+        'syndicate_payment' => ['Nightly payment (credits)', 'Paid by daily maintenance to every hacker, once a night, into their credits on hand. 0 turns it off.'],
+    ],
     'Bug Bounty' => [
         'bounty_seed' => ['Bug Bounty seed', 'Credits a new Bug Bounty starts with. It is hidden in a secret subnet outside the Imperial Core; the first hacker to route in takes all of it, and a new one is hidden elsewhere.'],
         'bounty_growth_percent' => ['Daily growth %', 'Added to the Bug Bounty each day by daily maintenance, compounding, until someone finds it.'],
@@ -90,11 +93,11 @@ $fields = [
                         <?php if ($row[1]) : ?><p class="description"><?php echo esc_html($row[1]); ?></p><?php endif; ?>
                         <?php
                         // Every field shows its default, and percentages their ceiling.
-                        $ih_pct = isset(IH_Settings::MAX[$key]) || strpos($key, 'percent') !== false || strpos($key, 'chance') !== false;
+                        $ih_pct = IH_Settings::is_percent($key) || strpos($key, 'percent') !== false || strpos($key, 'chance') !== false;
                         $ih_def = IH_Settings::defaults()[$key];
                         ?>
                         <p class="description">Default: <?php echo esc_html($text ? $ih_def : IH_Game::fmt($ih_def) . ($ih_pct ? '%' : '')); ?><?php
-                            if (isset(IH_Settings::MAX[$key])) echo esc_html(' · Highest allowed: ' . (int) IH_Settings::MAX[$key] . '%'); ?>.</p>
+                            if (isset(IH_Settings::MAX[$key])) echo esc_html(' · Highest allowed: ' . (IH_Settings::is_percent($key) ? (int) IH_Settings::MAX[$key] . '%' : IH_Game::fmt(IH_Settings::MAX[$key]))); ?>.</p>
                     </td>
                 </tr>
             <?php endforeach; ?>

@@ -22,6 +22,7 @@ $labels = [
     'planet' => 'Buildings', 'worldseed' => 'Shell Company', 'ship' => 'Computers',
     'turns_spent' => 'Turns', 'discovery' => 'Frontier', 'promotion' => 'Promotion', 'raid' => 'Raid', 'hack' => 'Hack', 'caught' => 'Caught',
     'sysop' => 'Sysop', 'vending' => 'Walkout', 'team' => 'Crews', 'trade' => 'Trade', 'bastion' => 'Security Stack', 'combat' => 'Combat', 'explore' => 'Exploration',
+    'syndicate' => 'Syndicate',
 ];
 ?>
 <?php if ($compact) : ?>

@@ -38,6 +38,7 @@ CREATE TABLE {prefix}ih_players (
   alignment int(11) NOT NULL DEFAULT 0,
   turns_remaining int(11) NOT NULL DEFAULT 0,
   last_turn_reset date DEFAULT NULL,
+  last_syndicate_payment date DEFAULT NULL,
   kills int(11) NOT NULL DEFAULT 0,
   deaths int(11) NOT NULL DEFAULT 0,
   created_at datetime DEFAULT NULL,

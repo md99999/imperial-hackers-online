@@ -101,6 +101,7 @@ class IH_Settings {
             'bounty_growth_percent' => 5,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
+            'syndicate_payment'    => 500,
         ];
     }
 
@@ -130,7 +131,18 @@ class IH_Settings {
         'vault_payout_percent'       => 100,
         'takedown_seize_percent'     => 100,
         'bounty_growth_percent'      => 100,
+        // Credits, not a percentage: the nightly Imperial Syndicate Payment to every hacker. The
+        // ceiling keeps a typo from flooding the economy (or the credits column) overnight.
+        'syndicate_payment'          => 1000000,
     ];
+
+    /** Ceilings in MAX that are amounts rather than percentages, so the admin page shows no % sign. */
+    const PLAIN_CEILINGS = ['syndicate_payment'];
+
+    /** Whether a setting's ceiling is a percentage. */
+    public static function is_percent($key) {
+        return isset(self::MAX[$key]) && !in_array($key, self::PLAIN_CEILINGS, true);
+    }
 
     /** Settings that are free text rather than integers. (None at present: every setting is a number.) */
     public static function text_keys() {
@@ -150,14 +162,38 @@ class IH_Settings {
     /** Settings the last update() brought down to their ceiling: [key => ceiling]. */
     public static $capped = [];
 
+    /** Settings the last update() refused because the value was not a whole number of 0 or more; each kept its old value. */
+    public static $rejected = [];
+
+    /**
+     * A submitted number setting as an int, or null when it is not a whole number of 0 or more.
+     * Strict on purpose: (int) would quietly turn "abc" into 0, "-5" into -5 and "1e9" into a
+     * billion, so a stray keystroke could zero a price or flood the economy. Up to 18 digits, so
+     * the value always fits a PHP int and the BIGINT columns it is added to.
+     */
+    public static function parse_count($value) {
+        if (is_int($value)) return $value >= 0 ? $value : null;
+        if (!is_string($value)) return null;
+        $value = trim($value);
+        return preg_match('/^[0-9]{1,18}$/D', $value) ? (int) $value : null;
+    }
+
     public static function update(array $values) {
         self::$capped = [];
+        self::$rejected = [];
         $current = self::all();
         foreach (self::defaults() as $key => $default) {
             if (!array_key_exists($key, $values)) continue;
-            $current[$key] = in_array($key, self::text_keys(), true)
-                ? sanitize_text_field($values[$key])
-                : max(0, (int) $values[$key]);
+            if (in_array($key, self::text_keys(), true)) {
+                $current[$key] = sanitize_text_field(is_scalar($values[$key]) ? (string) $values[$key] : '');
+                continue;
+            }
+            $n = self::parse_count($values[$key]);
+            if ($n === null) {
+                self::$rejected[] = $key;
+                continue;
+            }
+            $current[$key] = $n;
             if (isset(self::MAX[$key]) && $current[$key] > self::MAX[$key]) {
                 self::$capped[$key] = self::MAX[$key];
                 $current[$key] = self::MAX[$key];
