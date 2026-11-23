@@ -50,7 +50,11 @@ class IH_Combat {
         ];
     }
 
-    /** Commits security bots from the Room, up to what the computer can run. */
+    /**
+     * Commits security bots from the Room, up to what the computer can run. The bots are taken from
+     * the Room atomically here and the survivors are handed back by return_survivors(), so two attacks
+     * fired at once can never both commit the same bots.
+     */
     private static function prepare_attack($p, $fighters) {
         if (IH_Game::is_core($p->sector_id)) throw new IH_Game_Exception('Attacks are forbidden in the Imperial Core.');
         $fighters = (int) $fighters;
@@ -61,7 +65,18 @@ class IH_Combat {
                 IH_Game::fmt($usable), IH_Game::fmt($p->fighters), IH_Player::ship($p)['name'], IH_Game::fmt(IH_Player::ship($p)['max_fighters'])));
         }
         IH_Player::spend_turns($p, (int) IH_Settings::get('attack_turn_cost'));
+        try {
+            IH_Player::take($p, ['fighters' => $fighters], sprintf('You do not have %s security bots in your Room.', IH_Game::fmt($fighters)));
+        } catch (IH_Game_Exception $e) {
+            IH_Player::add($p, ['turns_remaining' => (int) IH_Settings::get('attack_turn_cost')]);
+            throw $e;
+        }
         return $fighters;
+    }
+
+    /** The bots committed by prepare_attack() that came through the fight, back to the Room. */
+    private static function survivors($committed, $lost) {
+        return max(0, (int) $committed - (int) $lost);
     }
 
     public static function attack_player($p, $target_id, $fighters) {
@@ -74,7 +89,7 @@ class IH_Combat {
 
         // A computer in a subnet is defended by its honeypots alone.
         $r = self::resolve($fighters, IH_Player::ship($p)['off'], 0, IH_Player::honeypots($target), IH_Player::ship($target)['def']);
-        IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_shields_lost'] / 10)]);
+        IH_Player::add($p, ['fighters' => self::survivors($fighters, $r['att_lost']), 'experience' => (int) ceil($r['def_shields_lost'] / 10)]);
         IH_Player::add($target, ['shield_points' => -$r['def_shields_lost']]);
 
         $summary = sprintf('You lost %s security bots. %s lost %s honeypots.',
@@ -184,7 +199,7 @@ class IH_Combat {
             : self::resolve($fighters, IH_Player::ship($p)['off'], $fleet->fighter_count, 0, self::fleet_odds($fleet));
         $killed = $pots ? $r['def_shields_lost'] : $r['def_fighters_lost'];
         $left = self::reduce_fleet($fleet, $killed);
-        $deltas = ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($killed / 10)];
+        $deltas = ['fighters' => self::survivors($fighters, $r['att_lost']), 'experience' => (int) ceil($killed / 10)];
         $msg = $pots
             ? sprintf('You lost %s security bots and burned through %s of %s\'s honeypots.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner)
             : sprintf('You lost %s security bots and knocked out %s of %s.', IH_Game::fmt($r['att_lost']), IH_Game::fmt($killed), $owner);
@@ -226,10 +241,17 @@ class IH_Combat {
         global $wpdb;
         $siege = IH_Planets::siege_start($planet);
         $r = self::resolve($fighters, IH_Player::ship($p)['off'], $planet->fighters, $planet->shield_points, IH_Planets::defense_odds($planet));
-        $left = max(0, (int) $planet->fighters - $r['def_fighters_lost']);
-        $pots = max(0, (int) $planet->shield_points - $r['def_shields_lost']);
-        $wpdb->update(IH_DB::t('planets'), ['fighters' => $left, 'shield_points' => $pots], ['id' => $planet->id]);
-        IH_Player::add($p, ['fighters' => -$r['att_lost'], 'experience' => (int) ceil($r['def_fighters_lost'] / 10)]);
+        // Relative, not absolute: bots the owner assigns while the fight runs must not be wiped out by
+        // a write of numbers read before it began.
+        $wpdb->query($wpdb->prepare(
+            'UPDATE ' . IH_DB::t('planets') . ' SET fighters = GREATEST(CAST(fighters AS SIGNED) - %d, 0),
+             shield_points = GREATEST(CAST(shield_points AS SIGNED) - %d, 0) WHERE id = %d',
+            (int) $r['def_fighters_lost'], (int) $r['def_shields_lost'], $planet->id
+        ));
+        $after = IH_Planets::get($planet->id);
+        $left = $after ? (int) $after->fighters : 0;
+        $pots = $after ? (int) $after->shield_points : 0;
+        IH_Player::add($p, ['fighters' => self::survivors($fighters, $r['att_lost']), 'experience' => (int) ceil($r['def_fighters_lost'] / 10)]);
 
         $msg = sprintf('You lost %s security bots. The building lost %s honeypots and %s security bots (%s remain).',
             IH_Game::fmt($r['att_lost']), IH_Game::fmt($r['def_shields_lost']), IH_Game::fmt($r['def_fighters_lost']), IH_Game::fmt($left));
@@ -554,7 +576,8 @@ class IH_Combat {
             if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile defences hold this subnet. Clear them first.');
             if ((int) $fleet->owner_player_id === (int) $p->id) $existing = $fleet;
         }
-        IH_Player::add($p, ['shield_points' => -$qty]);
+        // Atomic: honeypots deployed twice at once must not both come out of the same Room.
+        IH_Player::take($p, ['shield_points' => $qty], sprintf('You do not have %s honeypots.', IH_Game::fmt($qty)));
         if ($existing) {
             $wpdb->query($wpdb->prepare(
                 'UPDATE ' . IH_DB::t('fleets') . ' SET ' . IH_DB::add_int('fighter_count') . ', fleet_mode = %s WHERE id = %d', $qty, $mode, $existing->id
@@ -582,7 +605,14 @@ class IH_Combat {
         }
         $qty = min((int) $qty, (int) $fleet->fighter_count);
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        self::reduce_fleet($fleet, $qty);
+        // Atomic: the field gives up the honeypots before the Room gets them, so two recalls fired at
+        // once cannot both take back the same field.
+        $ok = $wpdb->query($wpdb->prepare(
+            'UPDATE ' . IH_DB::t('fleets') . ' SET fighter_count = fighter_count - %d WHERE id = %d AND owner_player_id = %d AND fighter_count >= %d',
+            $qty, $fleet->id, $p->id, $qty
+        ));
+        if (!$ok) throw new IH_Game_Exception('Those honeypots have already been moved. Check the subnet and try again.');
+        $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE id = %d AND fighter_count <= 0', $fleet->id));
         IH_Player::add($p, ['shield_points' => $qty]);
         return sprintf('Took back %s honeypots.', IH_Game::fmt($qty));
     }

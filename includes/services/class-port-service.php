@@ -332,26 +332,45 @@ class IH_Ports {
         list($unit, $exp) = $datahouse ? [$list, 0] : self::haggle($p, $port, $commodity, $mode, $list, (int) $offer);
         $total = (int) round($unit * $qty);
 
-        // Claim the port's stock/demand first so two traders can't take the same units.
+        // Take what the hacker is spending from them atomically first (the data they sell, or a
+        // DataHouse tool's allowance), so the same units cannot be spent twice by requests fired in
+        // parallel: the checks above read a copy of the hacker that may already be out of date.
+        $held = [];
+        if ($mode !== 'selling') {
+            $held = [$commodity => $qty];
+        } elseif ($datahouse) {
+            $held = ['hack_left' => $qty];
+        }
+        if ($held) {
+            IH_Player::take($p, $held, $mode !== 'selling'
+                ? sprintf('You do not hold %s datacrons of %s.', IH_Game::fmt($qty), $label)
+                : 'Your tool has taken all it can on this connection.');
+        }
+
+        // Claim the port's stock/demand so two traders can't take the same units.
         $claimed = $wpdb->query($wpdb->prepare(
             'UPDATE ' . IH_DB::t('ports') . " SET $col = $col - %d WHERE id = %d AND $col >= %d", $qty, $port->id, $qty
         ));
-        if (!$claimed) throw new IH_Game_Exception('Another hacker just beat you to it. Please try again.');
+        if (!$claimed) {
+            if ($held) IH_Player::add($p, $held);
+            throw new IH_Game_Exception('Another hacker just beat you to it. Please try again.');
+        }
 
         if ($mode === 'selling') {
             try {
                 IH_Player::spend_credits($p, $total);
             } catch (IH_Game_Exception $e) {
                 $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . ' SET ' . IH_DB::add_int($col) . ' WHERE id = %d', $qty, $port->id));
+                if ($held) IH_Player::add($p, $held);
                 throw $e;
             }
-            IH_Player::add($p, [$commodity => $qty, 'hack_left' => $datahouse ? -$qty : 0, 'experience' => 1 + $exp]);
+            IH_Player::add($p, [$commodity => $qty, 'experience' => 1 + $exp]);
             $msg = $datahouse
                 ? sprintf('You took %s datacrons of %s, at a cost effort of %s cr each: %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total))
                 : sprintf('You bought %s datacrons of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         } else {
             // Selling is what climbs the ranks, so a sale is worth more experience than a hack.
-            IH_Player::add($p, [$commodity => -$qty, 'credits' => $total, 'experience' => 2 + $exp]);
+            IH_Player::add($p, ['credits' => $total, 'experience' => 2 + $exp]);
             $msg = sprintf('You sold %s datacrons of %s at %s cr each for %s credits.', IH_Game::fmt($qty), $label, IH_Game::fmt($unit), IH_Game::fmt($total));
         }
         if ($exp > 1) $msg .= ' "Fine, you drive a hard bargain, hacker." (+' . $exp . ' experience)';

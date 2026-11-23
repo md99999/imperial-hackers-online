@@ -92,11 +92,14 @@ class IH_Teams {
         if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('teams') . ' WHERE team_name = %s', $name))) {
             throw new IH_Game_Exception('A crew with that name already exists.');
         }
-        $wpdb->insert(IH_DB::t('teams'), [
+        $ok = $wpdb->insert(IH_DB::t('teams'), [
             'team_name' => $name, 'password_hash' => wp_hash_password($password),
             'captain_player_id' => $p->id, 'created_at' => current_time('mysql'),
         ]);
-        $team_id = (int) $wpdb->insert_id;
+        // team_name is UNIQUE: if another hacker formed a crew of that name a moment ago, the insert
+        // fails, and carrying on would put this hacker in "crew 0" with a message saying it worked.
+        $team_id = $ok ? (int) $wpdb->insert_id : 0;
+        if (!$team_id) throw new IH_Game_Exception('A crew with that name already exists.');
         self::set_player_team($p->id, $team_id);
         $p->team_id = $team_id;
         IH_Log::news('team', sprintf('%s formed a new hacker crew, %s.', $p->alias_name, $name));
@@ -197,7 +200,7 @@ class IH_Teams {
         global $wpdb;
         $wpdb->insert(IH_DB::t('messages'), [
             'sender_player_id' => $sender_id, 'recipient_player_id' => 0, 'team_id' => $team_id,
-            'subject' => substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
+            'subject' => mb_substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
     }
 

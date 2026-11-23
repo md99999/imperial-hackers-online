@@ -20,14 +20,16 @@ class IH_Messages {
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
-        $subject = substr('[Crew] ' . ($subject !== '' ? $subject : '(no subject)'), 0, 120);
+        $subject = mb_substr('[Crew] ' . ($subject !== '' ? $subject : '(no subject)'), 0, 120);
+        $sent = 0;
         foreach ($mates as $m) {
-            $wpdb->insert(IH_DB::t('messages'), [
+            $sent += (int) $wpdb->insert(IH_DB::t('messages'), [
                 'sender_player_id' => $p->id, 'recipient_player_id' => $m->id,
                 'subject' => $subject, 'message_text' => $text, 'created_at' => current_time('mysql'),
             ]);
         }
-        return sprintf('Message transmitted to your crew (%d hacker%s).', count($mates), count($mates) === 1 ? '' : 's');
+        if (!$sent) throw new IH_Game_Exception('Your message could not be delivered. Please try again.');
+        return sprintf('Message transmitted to your crew (%d hacker%s).', $sent, $sent === 1 ? '' : 's');
     }
 
     public static function send($p, $recipient_id, $subject, $text) {
@@ -40,11 +42,12 @@ class IH_Messages {
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
-        $wpdb->insert(IH_DB::t('messages'), [
+        $ok = $wpdb->insert(IH_DB::t('messages'), [
             'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
-            'subject' => substr($subject !== '' ? $subject : '(no subject)', 0, 120),
+            'subject' => mb_substr($subject !== '' ? $subject : '(no subject)', 0, 120),
             'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
+        if (!$ok) throw new IH_Game_Exception('Your message could not be delivered. Please try again.');
         return sprintf('Message transmitted to %s.', $recipient->alias_name);
     }
 
@@ -62,7 +65,7 @@ class IH_Messages {
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
-        $subject = substr('Sysop announcement: ' . ($subject !== '' ? $subject : 'news for all hackers'), 0, 120);
+        $subject = mb_substr('Sysop announcement: ' . ($subject !== '' ? $subject : 'news for all hackers'), 0, 120);
         $sent = (int) $wpdb->query($wpdb->prepare(
             'INSERT INTO ' . IH_DB::t('messages') . ' (sender_player_id, recipient_player_id, subject, message_text, is_read, created_at)
              SELECT 0, id, %s, %s, 0, %s FROM ' . IH_DB::t('players'),
@@ -87,7 +90,7 @@ class IH_Messages {
         global $wpdb;
         $wpdb->insert(IH_DB::t('messages'), [
             'sender_player_id' => 0, 'recipient_player_id' => $recipient_id,
-            'subject' => substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
+            'subject' => mb_substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
     }
 
