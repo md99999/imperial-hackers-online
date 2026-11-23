@@ -18,7 +18,7 @@ class IH_Game_Exception extends Exception {
 }
 
 class IH_DB {
-    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'teams', 'messages', 'fleets', 'explored', 'news', 'admin_log'];
+    const TABLES = ['players', 'sectors', 'warps', 'ports', 'planets', 'teams', 'messages', 'fleets', 'explored', 'news', 'admin_log', 'throttle'];
 
     public static function t($name) {
         global $wpdb;
@@ -102,6 +102,7 @@ class IH_Settings {
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
             'syndicate_payment'    => 500,
+            'mail_per_hour'        => 30,
         ];
     }
 
@@ -134,10 +135,12 @@ class IH_Settings {
         // Credits, not a percentage: the nightly Imperial Syndicate Payment to every hacker. The
         // ceiling keeps a typo from flooding the economy (or the credits column) overnight.
         'syndicate_payment'          => 1000000,
+        // Messages, not a percentage: how many private or crew messages a hacker may send an hour.
+        'mail_per_hour'              => 1000,
     ];
 
     /** Ceilings in MAX that are amounts rather than percentages, so the admin page shows no % sign. */
-    const PLAIN_CEILINGS = ['syndicate_payment'];
+    const PLAIN_CEILINGS = ['syndicate_payment', 'mail_per_hour'];
 
     /** Whether a setting's ceiling is a percentage. */
     public static function is_percent($key) {
@@ -226,6 +229,133 @@ class IH_Log {
             'user_id'    => get_current_user_id(),
             'created_at' => current_time('mysql'),
         ]);
+    }
+
+    /** Every security event is stored with this prefix on its type, so it can be listed and purged apart. */
+    const SECURITY_PREFIX = 'security_';
+
+    /** The most entries one user can add of one kind an hour; past it, further ones are dropped. */
+    const SECURITY_PER_HOUR = 20;
+
+    /** Days security events are kept; daily maintenance deletes older ones. */
+    const SECURITY_KEEP_DAYS = 90;
+
+    /**
+     * A security event for the sysop: a refused or suspicious request. Shown under Logs, apart from
+     * the admin audit trail.
+     *
+     * What is stored is deliberately thin: the kind of event, a short plain-text description the
+     * caller writes, the WordPress user and the connecting IP address. Never pass a password, a
+     * nonce, a cookie or a raw posted value in $message: callers describe what happened in their own
+     * words. Tags and control characters are stripped and the text is cut to 300 characters anyway.
+     *
+     * Each user can add at most SECURITY_PER_HOUR entries of one kind an hour, so a script hammering
+     * a form cannot fill the table; the cap is approximate (it is only there to bound the log).
+     *
+     * @param string $type    a short key such as 'nonce_failed'
+     * @param string $message what happened, in plain words
+     */
+    public static function security($type, $message) {
+        global $wpdb;
+        $type = substr(sanitize_key((string) $type), 0, 50 - strlen(self::SECURITY_PREFIX));
+        if ($type === '') return;
+        $user = get_current_user_id();
+        $cap_key = 'ih_seclog_' . $user . '_' . md5($type);
+        $count = (int) get_transient($cap_key);
+        if ($count >= self::SECURITY_PER_HOUR) return;
+        set_transient($cap_key, $count + 1, HOUR_IN_SECONDS);
+
+        $text = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', wp_strip_all_tags((string) $message));
+        $text = mb_substr(trim((string) $text), 0, 300);
+        $text .= ' [IP ' . self::client_ip() . ']';
+        if ($count + 1 === self::SECURITY_PER_HOUR) $text .= ' Further events of this kind from this user are not logged for an hour.';
+        $wpdb->insert(IH_DB::t('admin_log'), [
+            'event_type' => self::SECURITY_PREFIX . $type,
+            'message'    => $text,
+            'user_id'    => $user,
+            'created_at' => current_time('mysql'),
+        ]);
+    }
+
+    /**
+     * The connecting address, as the web server saw it. Headers such as X-Forwarded-For are ignored
+     * on purpose: any client can write them, so trusting them would let an attacker put any address
+     * in the log. Behind a proxy this is the proxy's address, which is at least true.
+     */
+    public static function client_ip() {
+        $ip = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+    }
+
+    /** Daily: security events older than SECURITY_KEEP_DAYS are deleted. @return int rows removed */
+    public static function purge_security() {
+        global $wpdb;
+        $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - self::SECURITY_KEEP_DAYS * DAY_IN_SECONDS);
+        return (int) $wpdb->query($wpdb->prepare(
+            'DELETE FROM ' . IH_DB::t('admin_log') . ' WHERE event_type LIKE %s AND created_at < %s',
+            $wpdb->esc_like(self::SECURITY_PREFIX) . '%', $cutoff
+        ));
+    }
+}
+
+/**
+ * Fixed-window rate limits kept in the database, so they hold across requests, processes and
+ * servers, and cannot be raced: the check and the count are one guarded UPDATE.
+ *
+ * A window is a slot of $window seconds counted from the Unix epoch (a 3600-second window starts
+ * on the hour). The limit is per window, so a burst straddling the boundary can reach twice the
+ * limit across two windows; that is the usual trade for a limit with no race in it.
+ */
+class IH_Throttle {
+    /**
+     * Records $n hits against $key if, and only if, that keeps the window within $limit.
+     *
+     * @param string $key    what is limited, e.g. 'mail:12'; at most 64 characters
+     * @param int    $window seconds per window, 60 or more
+     * @param int    $limit  hits allowed per window; 0 or less means no limit
+     * @param int    $n      hits this request uses
+     * @return bool true when allowed (and counted), false when it would go over the limit
+     */
+    public static function hit($key, $window, $limit, $n = 1) {
+        global $wpdb;
+        $limit = (int) $limit;
+        $n = max(1, (int) $n);
+        if ($limit <= 0) return true;
+        if ($n > $limit) return false;
+        $key = substr((string) $key, 0, 64);
+        $window = max(60, (int) $window);
+        $bucket = intdiv(time(), $window);
+        $t = IH_DB::t('throttle');
+        $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO $t (throttle_key, bucket, hits, expires_at) VALUES (%s, %d, 0, %d)",
+            $key, $bucket, ($bucket + 1) * $window
+        ));
+        return (bool) $wpdb->query($wpdb->prepare(
+            "UPDATE $t SET hits = hits + %d WHERE throttle_key = %s AND bucket = %d AND hits + %d <= %d",
+            $n, $key, $bucket, $n, $limit
+        ));
+    }
+
+    /** Hits recorded against $key in the current window. */
+    public static function used($key, $window) {
+        global $wpdb;
+        $window = max(60, (int) $window);
+        return (int) $wpdb->get_var($wpdb->prepare(
+            'SELECT hits FROM ' . IH_DB::t('throttle') . ' WHERE throttle_key = %s AND bucket = %d',
+            substr((string) $key, 0, 64), intdiv(time(), $window)
+        ));
+    }
+
+    /** When the current window for $window seconds ends, as a Unix time. */
+    public static function window_ends($window) {
+        $window = max(60, (int) $window);
+        return (intdiv(time(), $window) + 1) * $window;
+    }
+
+    /** Daily: windows that have closed are deleted. @return int rows removed */
+    public static function purge() {
+        global $wpdb;
+        return (int) $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('throttle') . ' WHERE expires_at < %d', time()));
     }
 }
 

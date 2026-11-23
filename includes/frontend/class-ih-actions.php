@@ -17,7 +17,11 @@ class IH_Actions {
         $redirect = $return
             ? wp_validate_redirect($return, IH_UI::url('dashboard'))
             : (wp_get_raw_referer() ?: IH_UI::url('dashboard'));
-        if (!isset($_POST['ih_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ih_nonce'])), 'ih_action')) {
+        if (!isset($_POST['ih_nonce']) || !is_string($_POST['ih_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ih_nonce'])), 'ih_action')) {
+            // Usually a form left open past the nonce's lifetime, sometimes a forged cross-site post.
+            // Only the action's name is recorded (a key, cut short), never the posted values.
+            $attempted = is_string($_POST['ih_action']) ? substr(sanitize_key(wp_unslash($_POST['ih_action'])), 0, 40) : '';
+            IH_Log::security('nonce_failed', sprintf('A game form (%s) arrived without a valid security token.', $attempted !== '' ? $attempted : 'unknown action'));
             IH_UI::flash('error', 'Your session expired. Please try again.');
             wp_safe_redirect($redirect);
             exit;
@@ -128,6 +132,8 @@ class IH_Actions {
                 return [[IH_Teams::kick($p, self::int('member_id'))], null];
             case 'team_captain':
                 return [[IH_Teams::make_captain($p, self::int('member_id'))], null];
+            case 'team_password':
+                return [[IH_Teams::change_password($p, (string) self::field('current_password'), (string) self::field('new_password'))], null];
             case 'team_disband':
                 return [[IH_Teams::disband($p)], null];
             case 'team_post':

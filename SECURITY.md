@@ -56,6 +56,16 @@ flawless: it is what to check, and where a mistake would most likely be.
   require `manage_options` plus their own nonce. Hiding a link is never treated as a control.
 - **Redirects are validated** with `wp_validate_redirect()`, so a crafted form cannot bounce a
   player off-site.
+- **Guessing and flooding are rate-limited in the database.** Crew joins allow five attempts an hour
+  per hacker and private or crew mail a configurable number of messages an hour (30 by default).
+  The count and the check are one guarded `UPDATE`, so parallel requests get no extra tries.
+- **Crew passwords** must be 10 to 64 characters, not a common password, and not contain the crew or
+  hacker name (NIST SP 800-63B: length and a blocklist, no composition rules). They are stored with
+  `wp_hash_password()`. Crews formed earlier keep their password until the leader changes it.
+- **Security events are logged** (Imperial Hackers Online > Logs): forms without a valid nonce, wrong
+  crew passwords, hitting the join or mail limits, and sysop-only actions tried by others. Entries hold
+  the user, the connecting IP (`REMOTE_ADDR` only, never a forwarded header) and a short description;
+  never a password, nonce or posted value. They are capped per user and kept for 90 days.
 - **Turn, credit and stock changes are atomic** single UPDATE statements with the guard in the
   WHERE clause, so a double-submitted form cannot spend the same turn or credits twice.
 
