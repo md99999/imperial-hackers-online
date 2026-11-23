@@ -502,7 +502,7 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   untouched. If they find you, the raid has to burn through your remaining honeypots; if it gets
   past them, your computer is seized. Security bots never defend a computer in a subnet: they
   are assigned to buildings only.
-- **Crews (team play):** hackers form or join a crew with a password. Crewmates share buildings
+- **Crews (team play):** hackers form or join a crew with a password (10 to 64 characters; the leader can change it). Crewmates share buildings
   (they can add to each other's, but only the owner takes anything out) and honeypot fields, cannot attack each other, chat on a crew channel and rank together by
   combined net worth and pwns (rival computers taken down). The leader can remove members, hand over the lead or disband.
   Safeguard: crews open once 12 hackers have played in the last 7 days, and a crew holds at most a

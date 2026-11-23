@@ -231,8 +231,10 @@ class IH_Maintenance {
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('news') . ' WHERE created_at < %s', $cutoff));
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
+        IH_Throttle::purge();
+        IH_Log::purge_security();
         update_option('ih_last_daily', current_time('mysql'), false);
-        return 'Daily maintenance: turns reset, ' . $syndicate['summary'] . ', building earnings reported, scammer crews grew, the Bug Bounty grew, old news and mail purged.';
+        return 'Daily maintenance: turns reset, ' . $syndicate['summary'] . ', building earnings reported, scammer crews grew, the Bug Bounty grew, old news, mail, rate-limit counters and security events older than ' . IH_Log::SECURITY_KEEP_DAYS . ' days purged.';
     }
 
     /**

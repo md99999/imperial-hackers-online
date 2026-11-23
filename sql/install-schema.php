@@ -133,7 +133,8 @@ CREATE TABLE {prefix}ih_messages (
   team_id bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   KEY recipient_player_id (recipient_player_id),
-  KEY team_id (team_id)
+  KEY team_id (team_id),
+  KEY sender_created (sender_player_id,created_at)
 ) {charset_collate};
 CREATE TABLE {prefix}ih_fleets (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -169,6 +170,16 @@ CREATE TABLE {prefix}ih_admin_log (
   message text NOT NULL,
   user_id bigint(20) unsigned NOT NULL DEFAULT 0,
   created_at datetime DEFAULT NULL,
-  PRIMARY KEY  (id)
+  PRIMARY KEY  (id),
+  KEY event_type (event_type),
+  KEY created_at (created_at)
+) {charset_collate};
+CREATE TABLE {prefix}ih_throttle (
+  throttle_key varchar(64) NOT NULL DEFAULT '',
+  bucket bigint(20) unsigned NOT NULL DEFAULT 0,
+  hits int(11) unsigned NOT NULL DEFAULT 0,
+  expires_at bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (throttle_key,bucket),
+  KEY expires_at (expires_at)
 ) {charset_collate};
 SQL;

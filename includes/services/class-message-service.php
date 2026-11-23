@@ -8,6 +8,24 @@ class IH_Messages {
     /** The longest message body accepted; the compose box enforces the same limit. */
     const MAX_LENGTH = 5000;
 
+    /**
+     * Mail is throttled per hacker: at most the mail_per_hour setting (30 by default, 0 = no limit)
+     * messages an hour, counted per inbox they land in, so a crew message to five crewmates counts
+     * five and a post on the crew channel counts one. Sysop announcements are not limited.
+     */
+    public static function throttle($p, $deliveries) {
+        $limit = (int) IH_Settings::get('mail_per_hour');
+        if ($limit <= 0) return;
+        if (IH_Throttle::hit('mail:' . (int) $p->id, HOUR_IN_SECONDS, $limit, $deliveries)) return;
+        IH_Log::security('mail_throttled', sprintf('Hacker #%d reached the mail limit of %d an hour.', (int) $p->id, $limit));
+        $left = max(0, $limit - IH_Throttle::used('mail:' . (int) $p->id, HOUR_IN_SECONDS));
+        throw new IH_Game_Exception(sprintf(
+            'The net throttles mail to %d messages an hour%s. You can send %s until %s.',
+            $limit, $deliveries > 1 ? ', counting each crewmate a crew message reaches' : '',
+            $left > 0 ? sprintf('%d more', $left) : 'no more', wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS))
+        ), 'warning');
+    }
+
     /** "Whole crew" on the Messages page: the same message to every crewmate's inbox. */
     const TO_CREW = -1;
 
@@ -21,6 +39,7 @@ class IH_Messages {
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
         $subject = mb_substr('[Crew] ' . ($subject !== '' ? $subject : '(no subject)'), 0, 120);
+        self::throttle($p, count($mates));
         $sent = 0;
         foreach ($mates as $m) {
             $sent += (int) $wpdb->insert(IH_DB::t('messages'), [
@@ -42,6 +61,7 @@ class IH_Messages {
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        self::throttle($p, 1);
         $ok = $wpdb->insert(IH_DB::t('messages'), [
             'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
             'subject' => mb_substr($subject !== '' ? $subject : '(no subject)', 0, 120),
@@ -60,7 +80,10 @@ class IH_Messages {
      */
     public static function broadcast($subject, $text) {
         global $wpdb;
-        if (!current_user_can('manage_options')) throw new IH_Game_Exception('Only a site administrator can message every hacker.');
+        if (!current_user_can('manage_options')) {
+            IH_Log::security('privilege_refused', 'A player tried to send a sysop announcement to every hacker.');
+            throw new IH_Game_Exception('Only a site administrator can message every hacker.');
+        }
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
@@ -77,7 +100,10 @@ class IH_Messages {
 
     /** A sysop's own entry in Imperial Hacker News. Administrators only, checked here as well. */
     public static function post_news($text) {
-        if (!current_user_can('manage_options')) throw new IH_Game_Exception('Only a site administrator can post to the news.');
+        if (!current_user_can('manage_options')) {
+            IH_Log::security('privilege_refused', 'A player tried to post to Imperial Hacker News as the sysop.');
+            throw new IH_Game_Exception('Only a site administrator can post to the news.');
+        }
         $text = trim(preg_replace('/\s+/', ' ', sanitize_textarea_field((string) $text)));
         if ($text === '') throw new IH_Game_Exception('Write the news entry first.');
         if (strlen($text) > 1000) throw new IH_Game_Exception('Keep news entries under 1,000 characters.');

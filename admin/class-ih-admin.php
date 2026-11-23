@@ -94,7 +94,10 @@ class IH_Admin {
     }
 
     public static function handle($action) {
-        if (!current_user_can(self::CAP)) wp_die('Not allowed.', 403);
+        if (!current_user_can(self::CAP)) {
+            IH_Log::security('admin_refused', sprintf('A signed-in user without administrator rights tried the admin action %s.', $action));
+            wp_die('Not allowed.', 403);
+        }
         check_admin_referer('ih_admin_' . $action, '_ihnonce');
         $back = wp_get_referer() ?: admin_url('admin.php?page=ih_dashboard');
         try {

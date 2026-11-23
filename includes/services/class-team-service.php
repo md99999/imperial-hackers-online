@@ -8,6 +8,66 @@ if (!defined('ABSPATH')) exit;
  */
 class IH_Teams {
 
+    /**
+     * Crew password rules, applied whenever a password is set or changed (crews formed before this
+     * rule keep the password they have until their leader changes it). A crew password is shared and
+     * sits behind a join form anyone signed in can reach, so length is what protects it: NIST SP
+     * 800-63B asks for length and a check against known-bad choices, and advises against composition
+     * rules (a digit, a symbol...), which make passwords harder to remember and no harder to guess.
+     */
+    const PASSWORD_MIN = 10;
+    const PASSWORD_MAX = 64;
+
+    /** Join attempts allowed per hacker an hour, right or wrong. */
+    const JOIN_TRIES_PER_HOUR = 5;
+
+    /** Password change attempts allowed per leader an hour. */
+    const CHANGE_TRIES_PER_HOUR = 5;
+
+    /**
+     * Passwords that are among the first anyone would try: common choices of 10 or more characters,
+     * keyboard runs, and the game's own words. Compared in lower case.
+     */
+    const COMMON_PASSWORDS = [
+        '1234567890', '0123456789', '0987654321', '12345678910', '1234567891', '1122334455', '1111111111',
+        'qwertyuiop', 'qwerty1234', 'qwerty12345', 'qwerty123456', '1q2w3e4r5t', '1q2w3e4r5t6y', '1qaz2wsx3edc',
+        'qazwsxedcrfv', 'asdfghjkl1', 'asdfghjkl;', 'zxcvbnm123', 'zaq12wsxcde3', 'abcdefghij', 'abc1234567', 'a1b2c3d4e5',
+        'password12', 'password123', 'password1!', 'password1234', 'passw0rd123', 'p@ssw0rd123', 'p@ssword123',
+        'iloveyou12', 'iloveyou123', 'letmein123', 'welcome123', 'welcome1234', 'trustno1234', 'changeme123',
+        'football123', 'baseball123', 'sunshine123', 'princess123', 'dragon1234', 'monkey12345', 'superman123',
+        'starwars123', 'administrator', 'admin12345', 'secret1234', 'crewpassword', 'teampassword', 'mypassword1',
+        'hacker1234', 'hackerman1', 'hackers1234', 'imperialhackers', 'imperial123', 'imperium123', 'cryptara123',
+        'cryptaraprime', 'scriptkiddie', 'netrunner1', 'netrunner123',
+    ];
+
+    /**
+     * Why a new crew password is not acceptable, or '' when it is. Pure: no database, so it can be
+     * tested on its own.
+     *
+     * @param mixed    $password the password as posted (anything that is not a string is refused)
+     * @param string[] $context  words the password must not contain: the crew name, the hacker name
+     */
+    public static function password_problem($password, array $context = []) {
+        if (!is_string($password)) return 'Choose a crew password.';
+        if (!mb_check_encoding($password, 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/', $password)) {
+            return 'Crew passwords cannot contain control characters.';
+        }
+        $len = mb_strlen($password, 'UTF-8');
+        if ($len < self::PASSWORD_MIN || $len > self::PASSWORD_MAX) {
+            return sprintf('Crew passwords must be %d to %d characters. A short phrase is easy to share and hard to guess.', self::PASSWORD_MIN, self::PASSWORD_MAX);
+        }
+        $lower = mb_strtolower($password, 'UTF-8');
+        if (in_array($lower, self::COMMON_PASSWORDS, true)) return 'That password is one of the first anyone would try. Choose another.';
+        if (preg_match('/^(.)\1*$/u', $password)) return 'A password of one repeated character is too easy to guess.';
+        foreach ($context as $word) {
+            $word = mb_strtolower(trim((string) $word), 'UTF-8');
+            if (mb_strlen($word, 'UTF-8') >= 3 && strpos($lower, $word) !== false) {
+                return 'A crew password should not contain the crew name or your hacker name.';
+            }
+        }
+        return '';
+    }
+
     public static function get($id) {
         global $wpdb;
         return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('teams') . ' WHERE id = %d', $id));
@@ -84,7 +144,8 @@ class IH_Teams {
         if ((int) $p->team_id) throw new IH_Game_Exception('Leave your current crew first.');
         $name = trim(sanitize_text_field($name));
         if (strlen($name) < 3 || strlen($name) > 41) throw new IH_Game_Exception('Crew names must be 3 to 41 characters.');
-        if (strlen($password) < 4 || strlen($password) > 64) throw new IH_Game_Exception('Choose a crew password of 4 to 64 characters.');
+        $problem = self::password_problem($password, [$name, $p->alias_name]);
+        if ($problem !== '') throw new IH_Game_Exception($problem);
         if (!self::unlocked()) {
             throw new IH_Game_Exception(sprintf('Crews open once %d hackers are active on the net; there are %d now.',
                 (int) IH_Settings::get('team_min_active'), self::active_count()));
@@ -110,15 +171,18 @@ class IH_Teams {
         if ((int) $p->team_id) throw new IH_Game_Exception('Leave your current crew first.');
         $team = self::get($team_id);
         if (!$team) throw new IH_Game_Exception('That crew no longer exists.');
-        // Guessing is throttled: five wrong passwords an hour per hacker, then the door stays shut.
-        $tries_key = 'ih_crew_tries_' . (int) $p->id;
-        $tries = (int) get_transient($tries_key);
-        if ($tries >= 5) throw new IH_Game_Exception('Too many wrong crew passwords. Try again in an hour.');
-        if (strlen((string) $password) > 64 || !wp_check_password((string) $password, $team->password_hash)) {
-            set_transient($tries_key, $tries + 1, HOUR_IN_SECONDS);
+        // Guessing is throttled: JOIN_TRIES_PER_HOUR attempts an hour per hacker. Every attempt is
+        // counted before the password is looked at, in one guarded statement, so firing guesses in
+        // parallel gets no more tries than sending them one at a time.
+        if (!IH_Throttle::hit('crew_join:' . (int) $p->id, HOUR_IN_SECONDS, self::JOIN_TRIES_PER_HOUR)) {
+            IH_Log::security('crew_join_throttled', sprintf('Hacker #%d hit the crew join limit (last tried crew #%d).', (int) $p->id, (int) $team->id));
+            throw new IH_Game_Exception(sprintf('Too many crew join attempts. Try again after %s.',
+                wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS))));
+        }
+        if (!is_string($password) || strlen($password) > self::PASSWORD_MAX * 4 || !wp_check_password($password, $team->password_hash)) {
+            IH_Log::security('crew_password_failed', sprintf('Hacker #%d gave a wrong password for crew #%d.', (int) $p->id, (int) $team->id));
             throw new IH_Game_Exception('Incorrect crew password.');
         }
-        delete_transient($tries_key);
         $max = self::size_limit();
         if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception(sprintf('That crew is full (%d hackers).', $max));
         self::set_player_team($p->id, $team->id);
@@ -175,6 +239,32 @@ class IH_Teams {
         return sprintf('%s now leads the crew.', $member->alias_name);
     }
 
+    /**
+     * The leader sets a new crew password. The current one is asked for as well, so a session left
+     * open on a shared computer is not enough to lock the crew's members out of rejoining.
+     * Members already in the crew are unaffected; the new password is for hackers joining from now on.
+     */
+    public static function change_password($p, $current, $new) {
+        global $wpdb;
+        $team = self::require_captain($p);
+        if (!IH_Throttle::hit('crew_pw_change:' . (int) $p->id, HOUR_IN_SECONDS, self::CHANGE_TRIES_PER_HOUR)) {
+            IH_Log::security('crew_password_change_throttled', sprintf('Hacker #%d hit the crew password change limit for crew #%d.', (int) $p->id, (int) $team->id));
+            throw new IH_Game_Exception('Too many password changes. Try again in an hour.');
+        }
+        if (!is_string($current) || strlen($current) > self::PASSWORD_MAX * 4 || !wp_check_password($current, $team->password_hash)) {
+            IH_Log::security('crew_password_change_failed', sprintf('Hacker #%d gave a wrong current password for crew #%d.', (int) $p->id, (int) $team->id));
+            throw new IH_Game_Exception('The current crew password is not right.');
+        }
+        $problem = self::password_problem($new, [$team->team_name, $p->alias_name]);
+        if ($problem !== '') throw new IH_Game_Exception($problem);
+        if (hash_equals((string) $current, (string) $new)) throw new IH_Game_Exception('The new password is the same as the current one.');
+        $ok = $wpdb->update(IH_DB::t('teams'), ['password_hash' => wp_hash_password($new)], ['id' => $team->id]);
+        if ($ok === false) throw new IH_Game_Exception('The password could not be saved. Please try again.');
+        IH_Log::security('crew_password_changed', sprintf('Hacker #%d changed the password of crew #%d.', (int) $p->id, (int) $team->id));
+        self::broadcast($team->id, 0, 'Password changed', sprintf('%s changed the crew password. Members stay in the crew; ask the leader for the new one before inviting anyone.', $p->alias_name));
+        return 'Crew password changed.';
+    }
+
     public static function disband($p) {
         $team = self::require_captain($p);
         foreach (self::members($team->id) as $m) {
@@ -209,6 +299,7 @@ class IH_Teams {
         $text = trim(sanitize_textarea_field((string) $text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > IH_Messages::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep crew messages under %s characters.', IH_Game::fmt(IH_Messages::MAX_LENGTH)));
+        IH_Messages::throttle($p, 1);
         self::broadcast($p->team_id, $p->id, 'Crew channel', $text);
         return 'Message posted to your crew.';
     }

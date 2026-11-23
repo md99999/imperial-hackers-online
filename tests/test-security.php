@@ -59,20 +59,21 @@ IH_Test::check('bogus mode never stored', in_array($f1->fleet_mode, ['offensive'
 IH_Test::refused('deploy into a rival-held subnet', function () use ($a) { return IH_Test::action('deploy', ['qty' => '10', 'mode' => 'defensive'], $a()); });
 
 echo "Crews\n";
-IH_Test::allowed('create a crew with HTML in its name', function () use ($v) { return IH_Test::action('team_create', ['team_name' => '<b>Evil</b><script>x()</script>', 'password' => 'secret1'], $v()); });
+IH_Test::refused('a 7-character crew password', function () use ($v) { return IH_Test::action('team_create', ['team_name' => 'Short Pass', 'password' => 'secret1'], $v()); });
+IH_Test::allowed('create a crew with HTML in its name', function () use ($v) { return IH_Test::action('team_create', ['team_name' => '<b>Evil</b><script>x()</script>', 'password' => 'orbit lantern 42'], $v()); });
 $name = (string) $wpdb->get_var('SELECT team_name FROM ' . IH_DB::t('teams'));
 IH_Test::check('crew name stored without tags', strpos($name, '<') === false, $name);
 $tid = (int) $v()->team_id;
 IH_Test::refused('100,000-character password', function () use ($a) { return IH_Test::action('team_create', ['team_name' => 'Long Pass', 'password' => str_repeat('x', 100000)], $a()); });
 for ($i = 1; $i <= 6; $i++) { try { IH_Test::action('team_join', ['team_id' => $tid, 'password' => "guess$i"], $a()); } catch (IH_Game_Exception $e) {} }
-IH_Test::refused('right password refused after six wrong guesses', function () use ($a, $tid) { return IH_Test::action('team_join', ['team_id' => $tid, 'password' => 'secret1'], $a()); });
+IH_Test::refused('right password refused after six wrong guesses', function () use ($a, $tid) { return IH_Test::action('team_join', ['team_id' => $tid, 'password' => 'orbit lantern 42'], $a()); });
 foreach (['kick as a non-member' => ['team_kick', ['member_id' => $V->id]],
           'make self leader as a non-member' => ['team_captain', ['member_id' => $A->id]],
           'disband as a non-member' => ['team_disband', []],
           'post to a crew as a non-member' => ['team_post', ['message' => 'hi']]] as $label => $req) {
     IH_Test::refused($label, function () use ($a, $req) { return IH_Test::action($req[0], $req[1], $a()); });
 }
-IH_Test::allowed('mate joins with the password', function () use ($m, $tid) { return IH_Test::action('team_join', ['team_id' => $tid, 'password' => 'secret1'], $m()); });
+IH_Test::allowed('mate joins with the password', function () use ($m, $tid) { return IH_Test::action('team_join', ['team_id' => $tid, 'password' => 'orbit lantern 42'], $m()); });
 IH_Test::allowed('mate posts a script tag', function () use ($m) { return IH_Test::action('team_post', ['message' => '<img src=x onerror=alert(1)>hello'], $m()); });
 $chat = (string) $wpdb->get_var('SELECT message_text FROM ' . IH_DB::t('messages') . " WHERE team_id = $tid AND sender_player_id > 0");
 IH_Test::check('crew chat stored without tags', stripos($chat, '<img') === false, $chat);

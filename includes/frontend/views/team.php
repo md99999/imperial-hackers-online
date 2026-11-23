@@ -18,7 +18,8 @@ $unlocked = IH_Teams::unlocked();
             <?php else : ?>
             <?php echo IH_UI::form_open('team_create', 'ih-stack'); ?>
                 <label>Crew name <input type="text" name="team_name" maxlength="41" required></label>
-                <label>Crew password <input type="password" name="password" minlength="4" required autocomplete="new-password"></label>
+                <label>Crew password <input type="password" name="password" minlength="<?php echo (int) IH_Teams::PASSWORD_MIN; ?>" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="new-password"></label>
+                <p class="ih-small ih-dim"><?php echo (int) IH_Teams::PASSWORD_MIN; ?> to <?php echo (int) IH_Teams::PASSWORD_MAX; ?> characters. A short phrase you can say out loud works well; it should not contain the crew name or your hacker name.</p>
                 <button type="submit" class="ih-btn">Form crew</button>
             </form>
             <?php endif; ?>
@@ -37,7 +38,7 @@ $unlocked = IH_Teams::unlocked();
                             <?php endforeach; ?>
                         </select>
                     </label>
-                    <label>Password <input type="password" name="password" required autocomplete="off"></label>
+                    <label>Password <input type="password" name="password" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="off"></label>
                     <button type="submit" class="ih-btn">Join</button>
                 </form>
                 <p class="ih-small ih-dim">Ask the crew's leader for the password.</p>
@@ -85,6 +86,17 @@ $unlocked = IH_Teams::unlocked();
             <?php echo IH_UI::button('team_leave', 'Leave crew', [], 'ih-btn-alt', 'Leave ' . $team->team_name . '?'); ?>
             <?php if ($captain) echo IH_UI::button('team_disband', 'Disband crew', [], 'ih-btn-danger', 'Disband the crew permanently?'); ?>
         </p>
+        <?php if ($captain) : ?>
+            <details class="ih-help">
+                <summary>Change the crew password</summary>
+                <?php echo IH_UI::form_open('team_password', 'ih-stack'); ?>
+                    <label>Current password <input type="password" name="current_password" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="current-password"></label>
+                    <label>New password <input type="password" name="new_password" minlength="<?php echo (int) IH_Teams::PASSWORD_MIN; ?>" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="new-password"></label>
+                    <p class="ih-small ih-dim"><?php echo (int) IH_Teams::PASSWORD_MIN; ?> to <?php echo (int) IH_Teams::PASSWORD_MAX; ?> characters. Members stay in the crew; the new password is for hackers joining from now on.</p>
+                    <button type="submit" class="ih-btn">Change password</button>
+                </form>
+            </details>
+        <?php endif; ?>
     </div>
 
     <div class="ih-panel">

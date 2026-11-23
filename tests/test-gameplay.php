@@ -53,8 +53,8 @@ IH_Test::refused("fund a stranger's building", function () use ($r, $broke) { re
 
 echo "Crewmates only add\n";
 $hq = $building('Owner HQ', ['fighters' => 500, 'shield_points' => 50, 'ore' => 40, 'bastion_vault' => 9000, 'bastion_level' => 1]);
-IH_Teams::create($o(), 'Shared Desk', 'secret1');
-IH_Teams::join($r(), $o()->team_id, 'secret1');
+IH_Teams::create($o(), 'Shared Desk', 'quiet harbor 77');
+IH_Teams::join($r(), $o()->team_id, 'quiet harbor 77');
 IH_Player::update($r(), ['sector_id' => $out, 'fighters' => 100, 'credits' => 5000]);
 IH_Planets::land($r(), $hq);
 IH_Test::refused('crewmate removes security bots', function () use ($r) { return IH_Planets::transfer($r(), 'fighters', 'take', 100); });
