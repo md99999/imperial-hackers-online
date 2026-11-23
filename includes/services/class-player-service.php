@@ -45,6 +45,7 @@ class IH_Player {
 
     public static function refresh($p) {
         $fresh = self::get($p->id);
+        if (!$fresh) return $p;
         foreach (get_object_vars($fresh) as $k => $v) $p->$k = $v;
         return $p;
     }
@@ -80,6 +81,7 @@ class IH_Player {
         if (!IH_Game::universe_exists()) throw new IH_Game_Exception('The network has not been founded yet. Ask an administrator to found the network.');
         if (self::by_user($user_id)) throw new IH_Game_Exception('You already have a hacker.');
         if (strlen($alias) < 3 || strlen($alias) > 41) throw new IH_Game_Exception('Your hacker name must be 3 to 41 characters.');
+        if (self::is_reserved_name($alias)) throw new IH_Game_Exception('That name belongs to the network itself. Choose another.');
         if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('players') . ' WHERE alias_name = %s', $alias))) {
             throw new IH_Game_Exception('That hacker name is already taken.');
         }
@@ -88,15 +90,25 @@ class IH_Player {
         // The WordPress display name is deliberately not copied here. Other players only ever see
         // the hacker name, so the game has no use for it, and the less of it the game table holds
         // the less there is to leak.
-        $wpdb->insert(IH_DB::t('players'), [
+        $ok = $wpdb->insert(IH_DB::t('players'), [
             'user_id' => $user_id, 'alias_name' => $alias,
-            'ship_name' => substr($ship_name, 0, 41), 'ship_type' => IH_Ships::DEFAULT_TYPE,
+            'ship_name' => mb_substr($ship_name, 0, 41), 'ship_type' => IH_Ships::DEFAULT_TYPE,
             'sector_id' => 1, 'fighters' => $s['starting_fighters'], 'shield_points' => $s['starting_shields'],
             'cargo_holds' => $s['starting_holds'], 'credits' => $s['starting_credits'],
             'turns_remaining' => $s['turns_per_day'], 'last_turn_reset' => IH_Game::today(),
             'created_at' => current_time('mysql'), 'last_seen' => current_time('mysql'),
         ]);
-        $id = (int) $wpdb->insert_id;
+        // A failed insert (most likely a second hacker for the same account, from a double submit:
+        // user_id is UNIQUE) must stop here, not carry on with id 0.
+        $id = $ok ? (int) $wpdb->insert_id : 0;
+        if (!$id) throw new IH_Game_Exception('Your hacker could not be registered. If you already have one, open the game home page.');
+        // The name check above and the insert are two statements, so two players could claim the same
+        // name at once. The earlier row keeps it; the later one is withdrawn.
+        $first = (int) $wpdb->get_var($wpdb->prepare('SELECT MIN(id) FROM ' . IH_DB::t('players') . ' WHERE alias_name = %s', $alias));
+        if ($first && $first !== $id) {
+            $wpdb->delete(IH_DB::t('players'), ['id' => $id]);
+            throw new IH_Game_Exception('That hacker name was just taken.');
+        }
         self::mark_visited($id, 1);
         // New hackers know the neighbourhood: everything within three hops of Aurelia, so the
         // nearest DataHouses and Syndicates are on their map from the start.
@@ -111,6 +123,18 @@ class IH_Player {
             $s['turns_per_day'] . " turns each day. Following a route and connecting to a system cost turns. Good luck, hacker.");
         self::$current = false;
         return $id;
+    }
+
+    /**
+     * Names a player may not take, because other players would read them as the game or the sysop
+     * speaking: "The Imperium Hackers Group" signs every system message. Compared with case, spaces
+     * and punctuation ignored, so "the imperium-hackers group" is caught too.
+     */
+    public static function is_reserved_name($name) {
+        $flat = preg_replace('/[^a-z0-9]/', '', strtolower(remove_accents((string) $name)));
+        if ($flat === '') return true;
+        if (strpos($flat, 'imperiumhackersgroup') !== false) return true;
+        return in_array($flat, ['sysop', 'admin', 'administrator', 'system', 'moderator', 'unknown', 'imperium', 'imperialhackersonline'], true);
     }
 
     /** Atomically deducts turns or throws. */
@@ -149,6 +173,40 @@ class IH_Player {
         ));
         if (!$ok) throw new IH_Game_Exception(sprintf('That costs %s credits; you only have %s.', IH_Game::fmt($amount), IH_Game::fmt($p->credits)));
         $p->credits -= $amount;
+    }
+
+    /**
+     * Atomically takes things the hacker holds (data, security bots, honeypots, Shell Companies...)
+     * or throws. Each column is guarded in the WHERE clause, so two requests fired at once can never
+     * both spend the same units: the second one finds too few left and is refused.
+     *
+     * Use this, never add() with a negative delta, wherever a player chooses to spend something they
+     * hold: add() checks nothing, and the in-memory $p it is compared against can be stale.
+     *
+     * @param object $p
+     * @param array  $amounts [column => quantity to take], every quantity greater than zero
+     * @param string $message what the player sees when there is not enough
+     */
+    public static function take($p, array $amounts, $message = 'You do not have that many.') {
+        global $wpdb;
+        $sets = [];
+        $guards = [];
+        foreach ($amounts as $col => $qty) {
+            if (!in_array($col, self::COUNTERS, true)) throw new IH_Game_Exception('You cannot spend that.');
+            $qty = (int) $qty;
+            if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
+            $sets[] = $wpdb->prepare("$col = $col - %d", $qty);
+            $guards[] = $wpdb->prepare("$col >= %d", $qty);
+            $amounts[$col] = $qty;
+        }
+        if (!$sets) return;
+        $ok = $wpdb->query('UPDATE ' . IH_DB::t('players') . ' SET ' . implode(', ', $sets)
+            . $wpdb->prepare(' WHERE id = %d', $p->id) . ' AND ' . implode(' AND ', $guards));
+        if (!$ok) {
+            self::refresh($p);   // show the player what they really have now
+            throw new IH_Game_Exception($message);
+        }
+        foreach ($amounts as $col => $qty) $p->$col = (int) $p->$col - $qty;
     }
 
     /** Adds (or subtracts) values from integer columns, announcing any promotion that results. */
@@ -389,7 +447,8 @@ class IH_Player {
         if (!isset(IH_Game::COMMODITIES[$commodity])) throw new IH_Game_Exception('Invalid data class.');
         $qty = min((int) $qty, (int) $p->$commodity);
         if ($qty <= 0) throw new IH_Game_Exception('Nothing to wipe.');
-        self::add($p, [$commodity => -$qty]);
+        // Atomic, so storage can never be wiped below zero (which would read as free space).
+        self::take($p, [$commodity => $qty], 'That data has already gone from your storage.');
         return sprintf('Wiped %s datacrons of %s from storage.', IH_Game::fmt($qty), IH_Game::label($commodity));
     }
 

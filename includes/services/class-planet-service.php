@@ -243,7 +243,10 @@ class IH_Planets {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
             if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
         }
-        IH_Player::add($p, [$what => -$qty]);
+        // Atomic: two Assigns fired at once must not both spend the same units from the Room.
+        IH_Player::take($p, [$what => $qty], $data
+            ? sprintf('Your storage does not hold %s datacrons of %s.', IH_Game::fmt($qty), $label)
+            : sprintf('Your Room does not hold %s %s.', IH_Game::fmt($qty), strtolower($label)));
         $wpdb->query($wpdb->prepare("UPDATE $t SET " . IH_DB::add_int($what) . " WHERE id = %d", $qty, $planet->id));
         return $data
             ? sprintf('Uploaded %s datacrons of %s to %s.', IH_Game::fmt($qty), $label, $planet->planet_name)
@@ -334,12 +337,19 @@ class IH_Planets {
         if (count(self::in_sector($p->sector_id)) >= self::MAX_PER_SECTOR) throw new IH_Game_Exception('This subnet has no room for another building.');
         $name = trim(sanitize_text_field($name));
         if ($name === '') $name = $p->alias_name . "'s Hideout";
+        $name = mb_substr($name, 0, 100);
         $class = self::random_class();
-        IH_Player::add($p, ['worldseeds' => -1, 'experience' => 10]);
-        $wpdb->insert(IH_DB::t('planets'), [
-            'sector_id' => $p->sector_id, 'planet_name' => substr($name, 0, 100), 'planet_class' => $class,
+        // Atomic: one Shell Company opens one building, however many requests arrive at once.
+        IH_Player::take($p, ['worldseeds' => 1], 'You have no Shell Companies.');
+        $ok = $wpdb->insert(IH_DB::t('planets'), [
+            'sector_id' => $p->sector_id, 'planet_name' => $name, 'planet_class' => $class,
             'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'created_at' => current_time('mysql'),
         ]);
+        if (!$ok) {
+            IH_Player::add($p, ['worldseeds' => 1]);
+            throw new IH_Game_Exception('The building could not be registered. Your Shell Company is untouched; please try again.');
+        }
+        IH_Player::add($p, ['experience' => 10]);
         IH_Log::news('worldseed', sprintf('%s set up a Shell Company, a new %s called %s, in subnet %s.', $p->alias_name, self::class_name($class), $name, IH_Game::subnet($p->sector_id)));
         return sprintf('Your Shell Company opens its doors: a new %s, %s, is wired into the net!', self::class_name($class), $name);
     }
