@@ -21,7 +21,7 @@ $ih_faq = [
                 its routes and a scan of the subnets next door, and the systems near you: DataHouses to hack data from and
                 Syndicates to trade it with. Plan a route here, with its Risk and the honeypots it calls for.</li>
             <li><strong>' . $ih_url('port', 'Systems') . ':</strong> the system you are connected to. Hack data out of a
-                DataHouse or buy and sell at a Syndicate, then see where to sell what you carry, or what to hack next, with
+                DataHouse or buy and sell at a Syndicate, then see where to sell what you carry, or where to hack or buy next, with
                 <em>Route &amp; Connect</em> or <em>Route &amp; Hack In</em> to get there in one click.</li>
             <li><strong>' . $ih_url('planet', 'Buildings') . ':</strong> once your runs have paid for one, your buildings turn
                 scammers into wealth while you are away. Assign scammers, security bots and honeypots, build the Security

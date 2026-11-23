@@ -590,53 +590,76 @@ class IH_Ports {
 
     /**
      * Where to go next: the charted ports that will buy what is in the holds, and, for empty
-     * holds, the ones selling nearby. This is the question a trader asks after every sale, and
-     * answering it on the Port page is what keeps the loop off the Computer page.
+     * holds, where to hack or buy the next load. This is the question a trader asks after every
+     * sale, and answering it on the Port page is what keeps the loop off the Computer page.
+     *
+     * With empty holds the list mixes DataHouses (hack) and Syndicates (buy) when both are charted,
+     * rather than letting the DataHouse discount crowd every Syndicate out, and it includes the
+     * system in the hacker's own subnet: after selling out at a Syndicate, buying there is the
+     * cheapest next run of all.
      *
      * @param  object $p
      * @param  int    $limit rows to return
-     * @return array  rows of ['port', 'commodity', 'mode', 'price', 'units', 'value', 'hops', 'turns', 'reachable']
+     * @return array  rows of ['port', 'commodity', 'mode', 'action', 'here', 'price', 'units',
+     *                'value', 'hops', 'turns', 'reachable']; action is 'sell', 'hack' or 'buy'
      */
     public static function runs_for($p, $limit = 8) {
-        $move = (int) IH_Settings::get('move_turn_cost');
-        $dock = (int) IH_Settings::get('dock_turn_cost');
+        $limit = max(1, min(50, (int) $limit));
+        $move = max(0, (int) IH_Settings::get('move_turn_cost'));
+        $dock = max(0, (int) IH_Settings::get('dock_turn_cost'));
         $turns = (int) $p->turns_remaining;
         $here = (int) $p->sector_id;
+        $docked_id = (int) $p->docked_port_id;
+        $credits = max(0, (int) $p->credits);
+        $free = max(0, (int) IH_Player::holds_free($p));
 
         $carrying = [];
         foreach (array_keys(IH_Game::COMMODITIES) as $key) {
-            if ((int) $p->$key > 0) $carrying[$key] = (int) $p->$key;
+            if (isset($p->$key) && (int) $p->$key > 0) $carrying[$key] = (int) $p->$key;
         }
         $selling = !empty($carrying);
         $rows = [];
 
         foreach (self::charted($p) as $entry) {
             list($port, $hops) = $entry;
-            if ((int) $port->sector_id === $here || !self::is_trading_port($port)) continue;
+            if (!self::is_trading_port($port)) continue;
+            $is_here = (int) $port->sector_id === $here;
+            // Selling: the trading table on this page already covers the system you are in.
+            if ($is_here && $selling) continue;
 
             foreach (self::goods($port) as $key) {
                 $mode = self::mode($port, $key);
+                $price = self::price($port, $key);
                 if ($selling) {
                     // Somewhere to sell what is aboard.
                     if ($mode !== 'buying' || empty($carrying[$key])) continue;
                     $units = min($carrying[$key], self::qty($port, $key));
                 } else {
-                    // Nothing aboard: somewhere to buy, sized to holds and credits.
+                    // Nothing aboard: somewhere to hack or buy, sized to storage and credits.
                     if ($mode !== 'selling') continue;
-                    $price = self::price($port, $key);
-                    $units = min(self::qty($port, $key), IH_Player::holds_free($p), (int) floor($p->credits / max(1, $price)));
+                    $units = min(self::qty($port, $key), $free, intdiv($credits, max(1, $price)));
+                }
+                // Already connected to a DataHouse here: the tool rolled on connect caps the take.
+                if (!$selling && $is_here && $docked_id === (int) $port->id && self::is_datahouse($port)) {
+                    $units = min($units, max(0, (int) $p->hack_left));
                 }
                 if ($units < 1) continue;
-                $price = self::price($port, $key);
-                $cost = $hops * $move + $dock;
+                if ($is_here) {
+                    // No route; connecting is the only cost, and nothing if already connected.
+                    $cost = $docked_id === (int) $port->id ? 0 : $dock;
+                } else {
+                    $cost = $hops * $move + $dock;
+                }
                 $rows[] = [
                     'port'      => $port,
                     'commodity' => $key,
                     'mode'      => $mode,
+                    'action'    => $selling ? 'sell' : (self::is_datahouse($port) ? 'hack' : 'buy'),
+                    'here'      => $is_here,
                     'price'     => $price,
                     'units'     => $units,
                     'value'     => $units * $price,
-                    'hops'      => $hops,
+                    'hops'      => $is_here ? 0 : (int) $hops,
                     'turns'     => $cost,
                     'reachable' => $turns >= $cost,
                 ];
@@ -646,25 +669,61 @@ class IH_Ports {
         // Best first: what the run is worth, then how far away it is. Selling ranks on the money
         // on offer; buying ranks on the cheapest goods, since the profit comes later.
         usort($rows, function ($a, $b) use ($selling) {
-            if ($selling) {
-                if ($a['reachable'] !== $b['reachable']) return $a['reachable'] ? -1 : 1;
-                $cmp = $b['value'] <=> $a['value'];
-            } else {
-                if ($a['reachable'] !== $b['reachable']) return $a['reachable'] ? -1 : 1;
-                $cmp = $a['price'] <=> $b['price'];
-            }
+            if ($a['reachable'] !== $b['reachable']) return $a['reachable'] ? -1 : 1;
+            $cmp = $selling ? $b['value'] <=> $a['value'] : $a['price'] <=> $b['price'];
             return $cmp ?: $a['hops'] <=> $b['hops'];
         });
 
-        // Spread the list across what is aboard, rather than filling it with the one commodity
-        // that happens to pay best: a hold of ore and a hold of biostock each need a buyer.
-        $by_commodity = [];
-        foreach ($rows as $row) $by_commodity[$row['commodity']][] = $row;
+        if ($selling) return self::spread($rows, 'commodity', $limit);
+
+        // Buying: what is on offer right here comes first, then DataHouses and Syndicates take
+        // turns, each list itself spread across the data classes. The kind whose best run is
+        // better leads, so the first suggestion is still the best one.
         $out = [];
-        $limit = max(1, (int) $limit);
+        $by_kind = ['hack' => [], 'buy' => []];
+        foreach ($rows as $row) {
+            if ($row['here'] && $row['reachable']) {
+                if (count($out) < $limit) $out[] = $row;
+            } else {
+                $by_kind[$row['action']][] = $row;
+            }
+        }
+        $lists = [];
+        foreach ($by_kind as $list) {
+            if ($list) $lists[] = self::spread($list, 'commodity', $limit);
+        }
+        // spread() keeps each list's best row first, and both are already in usort order.
+        if (count($lists) === 2) {
+            $a = $lists[0][0];
+            $b = $lists[1][0];
+            $first_better = $a['reachable'] !== $b['reachable'] ? $a['reachable']
+                : ($a['price'] !== $b['price'] ? $a['price'] < $b['price'] : $a['hops'] <= $b['hops']);
+            if (!$first_better) $lists = array_reverse($lists);
+        }
+        for ($i = 0; count($out) < $limit; $i++) {
+            $added = false;
+            foreach ($lists as $list) {
+                if (!isset($list[$i])) continue;
+                $out[] = $list[$i];
+                $added = true;
+                if (count($out) >= $limit) break;
+            }
+            if (!$added) break;
+        }
+        return $out;
+    }
+
+    /**
+     * Round-robin the (already ranked) rows across one field, so the list is not filled by the
+     * one value that happens to rank best: a hold of ore and a hold of biostock each need a buyer.
+     */
+    private static function spread(array $rows, $field, $limit) {
+        $groups = [];
+        foreach ($rows as $row) $groups[(string) $row[$field]][] = $row;
+        $out = [];
         for ($round = 0; count($out) < $limit; $round++) {
             $added = false;
-            foreach ($by_commodity as $list) {
+            foreach ($groups as $list) {
                 if (!isset($list[$round])) continue;
                 $out[] = $list[$round];
                 $added = true;
