@@ -477,7 +477,9 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   honeypot. Network charts reveal whole zones of the net.
 - **Running data.** On the Systems page, **Where to sell this data** lists the charted systems that
   buy what is in storage, best payout first, with the turns the trip costs; **Route & Connect** routes
-  you there and connects when you arrive. The subnet number does the same wherever a system is listed.
+  you there and connects when you arrive. With empty storage it becomes **Where to hack or buy next**:
+  what the system in your own subnet sells, then DataHouses to hack and Syndicates to buy from in turn,
+  cheapest first. The subnet number does the same wherever a system is listed.
 - **The Scanner.** The planning page: route to any subnet and see the path and its risk before you
   commit, Auto-Route there, use the System finder to see where to hack or sell each data class, and
   check where your security bots are deployed.
