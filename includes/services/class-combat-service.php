@@ -363,6 +363,8 @@ class IH_Combat {
                 : 'With no honeypots to throw them off, they find you and seize your computer!';
             if ($seized) $msgs[] = IH_Seized::confiscate_message($seized);
             $msgs[] = 'You slip away and head back to Aurelia...';
+            // Static string; flashes are escaped with esc_html() in IH_UI::render_flashes().
+            $msgs[] = 'How do you expect to be a Imperial Hacker if you get caught!';
             $p->destroyed = true;
             return $msgs;
         }
