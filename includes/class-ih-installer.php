@@ -78,6 +78,18 @@ class IH_Installer {
                 $wpdb->update(IH_DB::t('planets'), ['vending_fund' => IH_Planets::vending_cost($pl) * $days], ['id' => $pl->id]);
             }
         }
+        // v14: the Imperial Syndicate Payment default rose from 500 to 10,000 credits and its ceiling
+        // fell from 1,000,000 to 50,000. A site still saving the old default moves to the new one;
+        // any other value is kept, brought down to the new ceiling if it is above it.
+        if ($from > 0 && $from < 14) {
+            $saved = get_option(IH_Settings::OPTION, []);
+            if (is_array($saved) && array_key_exists('syndicate_payment', $saved)) {
+                $old = IH_Settings::parse_count($saved['syndicate_payment']);
+                if ($old === 500) $saved['syndicate_payment'] = (int) IH_Settings::defaults()['syndicate_payment'];
+                elseif ($old !== null && $old > IH_Settings::MAX['syndicate_payment']) $saved['syndicate_payment'] = (int) IH_Settings::MAX['syndicate_payment'];
+                update_option(IH_Settings::OPTION, $saved);
+            }
+        }
         update_option('ih_db_version', IH_DB_VERSION);
     }
 

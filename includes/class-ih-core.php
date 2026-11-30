@@ -101,7 +101,7 @@ class IH_Settings {
             'bounty_growth_percent' => 5,
             'raid_strength_percent' => 100,
             'vraxori_regeneration_rate' => 100,
-            'syndicate_payment'    => 500,
+            'syndicate_payment'    => 10000,
             'mail_per_hour'        => 30,
         ];
     }
@@ -134,7 +134,7 @@ class IH_Settings {
         'bounty_growth_percent'      => 100,
         // Credits, not a percentage: the nightly Imperial Syndicate Payment to every hacker. The
         // ceiling keeps a typo from flooding the economy (or the credits column) overnight.
-        'syndicate_payment'          => 1000000,
+        'syndicate_payment'          => 50000,
         // Messages, not a percentage: how many private or crew messages a hacker may send an hour.
         'mail_per_hour'              => 1000,
     ];
