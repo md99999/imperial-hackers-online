@@ -11,15 +11,17 @@ $today = IH_Game::today();
 $news = function () use ($wpdb) { return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('news') . " WHERE event_type = 'syndicate'"); };
 
 echo "The setting\n";
-IH_Test::check('defaults to 500', (int) IH_Settings::defaults()['syndicate_payment'] === 500);
+IH_Test::check('defaults to 10,000', (int) IH_Settings::defaults()['syndicate_payment'] === 10000);
+IH_Test::check('the highest allowed (50,000) saves', (int) IH_Settings::update(['syndicate_payment' => '50000'])['syndicate_payment'] === 50000 && !IH_Settings::$capped);
 IH_Test::check('a whole number saves', (int) IH_Settings::update(['syndicate_payment' => '750'])['syndicate_payment'] === 750);
 foreach (['-5', 'abc', '1e9', '12.5', '0x1F', '', ' 7 7'] as $bad) {
     $saved = IH_Settings::update(['syndicate_payment' => $bad]);
     IH_Test::check("'$bad' is refused and the old value kept", (int) $saved['syndicate_payment'] === 750 && IH_Settings::$rejected === ['syndicate_payment'], $saved['syndicate_payment']);
 }
 IH_Test::check('an array is refused', (int) IH_Settings::update(['syndicate_payment' => ['1']])['syndicate_payment'] === 750);
-IH_Test::check('capped at 1,000,000', (int) IH_Settings::update(['syndicate_payment' => '999999999'])['syndicate_payment'] === 1000000
-    && IH_Settings::$capped === ['syndicate_payment' => 1000000]);
+IH_Test::check('capped at 50,000', (int) IH_Settings::update(['syndicate_payment' => '50001'])['syndicate_payment'] === 50000
+    && IH_Settings::$capped === ['syndicate_payment' => 50000]);
+IH_Test::check('a huge value is capped at 50,000', (int) IH_Settings::update(['syndicate_payment' => '999999999'])['syndicate_payment'] === 50000);
 IH_Test::check('the ceiling is not a percentage', !IH_Settings::is_percent('syndicate_payment') && IH_Settings::is_percent('loot_percent'));
 IH_Settings::update(['syndicate_payment' => '500']);
 
@@ -48,4 +50,24 @@ IH_Test::check('0 pays nobody', $r['ok'] && $r['paid'] === 0 && $credits(999997)
 update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['syndicate_payment' => 'junk']));
 $r = IH_Maintenance::syndicate_payment(date('Y-m-d', strtotime($today . ' +3 day')));
 IH_Test::check('a corrupted setting fails closed', !$r['ok'] && $r['paid'] === 0 && $credits(999997) === 1100, json_encode($r));
+IH_Settings::update(['syndicate_payment' => '500']);
+
+echo "Upgrading from DB version 13\n";
+$upgrade = function ($value) {
+    update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['syndicate_payment' => $value]));
+    update_option('ih_db_version', '13');
+    IH_Installer::install_schema();
+    return IH_Settings::get('syndicate_payment');
+};
+IH_Test::check('the old 500 default becomes 10,000', (int) $upgrade(500) === 10000);
+IH_Test::check('a value the admin chose is kept', (int) $upgrade(750) === 750);
+IH_Test::check('0 (turned off) stays off', (int) $upgrade(0) === 0);
+IH_Test::check('a value above the new ceiling comes down to 50,000', (int) $upgrade(1000000) === 50000);
+IH_Test::check('the upgrade records the new DB version', get_option('ih_db_version') === IH_DB_VERSION);
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['syndicate_payment' => 500]));
+IH_Installer::install_schema();
+IH_Test::check('and does not run again: a 500 set after it stays 500', (int) IH_Settings::get('syndicate_payment') === 500);
+update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['syndicate_payment' => 900000]));
+$r = IH_Maintenance::syndicate_payment(date('Y-m-d', strtotime($today . ' +4 day')));
+IH_Test::check('a stored value above the ceiling pays no more than 50,000', $r['amount'] === 50000, json_encode($r));
 IH_Settings::update(['syndicate_payment' => '500']);
