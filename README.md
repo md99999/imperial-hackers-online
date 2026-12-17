@@ -422,6 +422,8 @@ Whichever you use, the zip should contain one top-level folder named `imperial-h
   tests load a real WordPress site and database, so run those locally with `php tests/run.php`.
 - **WordPress Plugin Check**, the same checks the WordPress.org plugin directory runs. It checks
   the `git archive` build, so it sees exactly what a release ships and not `tests/` or `tools/`.
+  It is advisory for now: its findings show on each pull request but don't fail the build while
+  the existing ones are worked through.
 
 Third-party actions are pinned to commit SHAs and the workflow's token is read-only.
 

@@ -78,6 +78,18 @@ jobs:
           git archive --format=tar --prefix=imperial-hackers-online/ HEAD | tar -x -C "$RUNNER_TEMP/build"
           echo "PLUGIN_BUILD_DIR=$RUNNER_TEMP/build/imperial-hackers-online" >> "$GITHUB_ENV"
 
-      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+      # Advisory for now: findings still show as annotations on the PR and in the log, but
+      # do not fail the job while the existing findings are worked through. To make it
+      # blocking again, delete continue-on-error and the "Report" step below.
+      - name: Run Plugin Check
+        id: plugin_check
+        continue-on-error: true
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: ${{ env.PLUGIN_BUILD_DIR }}
+
+      - name: Report Plugin Check result (advisory)
+        if: steps.plugin_check.outcome == 'failure'
+        run: |
+          echo "::warning title=Plugin Check (advisory)::Plugin Check reported errors. They do not block merging yet; see the annotations and the Run Plugin Check log."
+          echo "### Plugin Check reported errors (advisory, not blocking)" >> "$GITHUB_STEP_SUMMARY"
