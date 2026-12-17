@@ -413,6 +413,18 @@ cd .. && zip -r imperial-hackers-online.zip imperial-hackers-online -x '*/.git/*
 Whichever you use, the zip should contain one top-level folder named `imperial-hackers-online` with
 `imperial-hackers-online.php` directly inside it, and no `.git` directory.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+- **Lint and tests**, on PHP 7.4, 8.1, 8.3 and 8.4: `php -l` on every PHP file, then the tests
+  that need no WordPress (`tests/test-static.php` and `tests/test-password-policy.php`). The other
+  tests load a real WordPress site and database, so run those locally with `php tests/run.php`.
+- **WordPress Plugin Check**, the same checks the WordPress.org plugin directory runs. It checks
+  the `git archive` build, so it sees exactly what a release ships and not `tests/` or `tools/`.
+
+Third-party actions are pinned to commit SHAs and the workflow's token is read-only.
+
 ### Updating and uninstalling
 
 - **Updating:** replace the plugin folder with the new version. Database changes are applied

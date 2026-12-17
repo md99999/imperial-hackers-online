@@ -1,0 +1,83 @@
+# Continuous integration: PHP lint, the standalone tests, and WordPress Plugin Check.
+#
+# Security notes:
+# - Every third-party action is pinned to a full commit SHA (tags can be moved); the
+#   version comment next to each pin says which release it is.
+# - The token is read-only, and this workflow only runs on push and pull_request, never
+#   pull_request_target, so code from a fork never runs with secrets or write access.
+# - checkout does not leave the token behind in .git/config (persist-credentials: false).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: PHP ${{ matrix.php }} lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.4 is the plugin's "Requires PHP"; the rest cover current releases.
+        php: ['7.4', '8.1', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Lint every PHP file
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null || status=1
+          done < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit "$status"
+
+      # The other tests/test-*.php files load a real WordPress site with a database
+      # (see tests/bootstrap.php), so only the standalone ones run here.
+      - name: Static security scan
+        run: php tests/test-static.php
+
+      - name: Password policy tests
+        run: php tests/test-password-policy.php
+
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Check exactly what ships: the same git archive as a release zip, so files that
+      # .gitattributes marks export-ignore (tests/, tools/, .github/) are left out.
+      # The folder name becomes the plugin slug Plugin Check uses.
+      - name: Build the release copy of the plugin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/build"
+          git archive --format=tar --prefix=imperial-hackers-online/ HEAD | tar -x -C "$RUNNER_TEMP/build"
+          echo "PLUGIN_BUILD_DIR=$RUNNER_TEMP/build/imperial-hackers-online" >> "$GITHUB_ENV"
+
+      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: ${{ env.PLUGIN_BUILD_DIR }}
