@@ -76,12 +76,12 @@ class IH_Ports {
 
     public static function in_sector($sector_id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE sector_id = %d', $sector_id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE sector_id = %d', IH_DB::t('ports'), $sector_id));
     }
 
     public static function get($id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE id = %d', $id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('ports'), $id));
     }
 
     public static function is_trading_port($port) {
@@ -348,8 +348,8 @@ class IH_Ports {
         }
 
         // Claim the port's stock/demand so two traders can't take the same units.
-        $claimed = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('ports') . " SET $col = $col - %d WHERE id = %d AND $col >= %d", $qty, $port->id, $qty
+        $claimed = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET %i = %i - %d WHERE id = %d AND %i >= %d', IH_DB::t('ports'), $col, $col, $qty, $port->id, $col, $qty
         ));
         if (!$claimed) {
             if ($held) IH_Player::add($p, $held);
@@ -360,7 +360,10 @@ class IH_Ports {
             try {
                 IH_Player::spend_credits($p, $total);
             } catch (IH_Game_Exception $e) {
-                $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . ' SET ' . IH_DB::add_int($col) . ' WHERE id = %d', $qty, $port->id));
+                IH_DB::query($wpdb->prepare(
+                    'UPDATE %i SET %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647) WHERE id = %d',
+                    IH_DB::t('ports'), $col, $col, $qty, $port->id
+                ));
                 if ($held) IH_Player::add($p, $held);
                 throw $e;
             }
@@ -548,7 +551,7 @@ class IH_Ports {
         $charted = array_flip(IH_Player::charted_ids($p->id));
         $dist = IH_Pathfinder::distances(null, (int) $p->sector_id);
         $out = [];
-        foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports')) as $port) {
+        foreach (IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('ports'))) as $port) {
             $sector = (int) $port->sector_id;
             if (!isset($charted[$sector], $dist[$sector])) continue;
             $out[] = [$port, (int) $dist[$sector]];
@@ -737,15 +740,14 @@ class IH_Ports {
     public static function regenerate() {
         global $wpdb;
         $pct = max(0, (int) IH_Settings::get('port_regen_percent')) / 100;
-        $t = IH_DB::t('ports');
-        return $wpdb->query($wpdb->prepare(
-            "UPDATE $t SET
+        return IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET
                 ore_qty = LEAST(ore_max, ore_qty + CEIL(ore_max * %f)),
                 org_qty = LEAST(org_max, org_qty + CEIL(org_max * %f)),
                 equ_qty = LEAST(equ_max, equ_qty + CEIL(equ_max * %f)),
                 spec_qty = LEAST(spec_max, spec_qty + CEIL(spec_max * %f))
-             WHERE port_class BETWEEN 1 AND 8",
-            $pct, $pct, $pct, $pct
+             WHERE port_class BETWEEN 1 AND 8',
+            IH_DB::t('ports'), $pct, $pct, $pct, $pct
         ));
     }
 }

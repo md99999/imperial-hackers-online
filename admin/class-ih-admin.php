@@ -289,10 +289,10 @@ class IH_Admin {
         global $wpdb;
         $id = (int) self::post('player_id');
         $sector = (int) self::post('sector_id');
-        if (!$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $sector))) {
+        if (!IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE id = %d', IH_DB::t('sectors'), $sector))) {
             throw new IH_Game_Exception('That subnet does not exist.');
         }
-        $wpdb->update(IH_DB::t('players'), [
+        IH_DB::update(IH_DB::t('players'), [
             'turns_remaining' => max(0, (int) self::post('turns_remaining')),
             'credits' => max(0, (int) self::post('credits')),
             'fighters' => max(0, (int) self::post('fighters')),
@@ -307,11 +307,11 @@ class IH_Admin {
         $p = IH_Player::get((int) self::post('player_id'));
         if (!$p) throw new IH_Game_Exception('Hacker not found.');
         if ((int) $p->team_id) IH_Teams::leave($p);
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('explored'), ['player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('players'), ['id' => $p->id]);
+        IH_DB::update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('explored'), ['player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('players'), ['id' => $p->id]);
         IH_Log::admin('player', sprintf('Deleted hacker %s (#%d).', $p->alias_name, $p->id));
         self::notice('success', sprintf('Deleted %s. Their buildings are now unclaimed.', $p->alias_name));
     }
@@ -334,7 +334,7 @@ class IH_Admin {
 
     private static function do_ports_restock() {
         global $wpdb;
-        $wpdb->query('UPDATE ' . IH_DB::t('ports') . ' SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max, spec_qty = spec_max');
+        IH_DB::query($wpdb->prepare('UPDATE %i SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max, spec_qty = spec_max', IH_DB::t('ports')));
         IH_Log::admin('ports', 'All systems fully restocked.');
         self::notice('success', 'All systems restocked to capacity.');
     }

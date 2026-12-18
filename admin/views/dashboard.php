@@ -1,9 +1,14 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$count = function ($table, $where = '') use ($wpdb) {
-    return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t($table) . ($where ? ' WHERE ' . $where : ''));
+$count = function ($table) use ($wpdb) {
+    return (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t($table)));
 };
+$active_today = (int) IH_DB::value($wpdb->prepare(
+    'SELECT COUNT(*) FROM %i WHERE last_seen >= %s',
+    IH_DB::t('players'), gmdate('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)
+));
+$counter_hack_groups = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE owner_player_id = 0', IH_DB::t('fleets')));
 $universe = get_option('ih_universe');
 $ids = get_option('ih_page_ids', []);
 $locations = get_registered_nav_menus();
@@ -14,8 +19,8 @@ $locations = get_registered_nav_menus();
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('planets')); ?></strong>Buildings</div>
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players')); ?></strong>Hackers</div>
     <div class="ih-card"><strong><?php echo IH_Game::fmt($count('teams')); ?></strong>Crews</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players', "last_seen >= '" . esc_sql(date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)) . "'")); ?></strong>Active today</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Colonial Counter Hack Team groups</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($active_today); ?></strong>Active today</div>
+    <div class="ih-card"><strong><?php echo IH_Game::fmt($counter_hack_groups); ?></strong>Colonial Counter Hack Team groups</div>
 </div>
 
 <?php if (!$universe) : ?>

@@ -8,7 +8,7 @@ $graph = IH_Pathfinder::graph();
 $explored = array_flip(IH_Player::charted_ids($p->id));
 $visited = array_flip(IH_Player::visited_ids($p->id));
 if ($show_all) {
-    $explored = array_flip(array_map('intval', $wpdb->get_col('SELECT id FROM ' . IH_DB::t('sectors'))));
+    $explored = array_flip(array_map('intval', IH_DB::col($wpdb->prepare('SELECT id FROM %i', IH_DB::t('sectors')))));
     $visited = $explored;
 }
 
@@ -20,13 +20,16 @@ foreach (array_keys($explored) as $sid) {
 $ids = array_map('intval', array_keys($known));
 $sectors = [];
 foreach (array_chunk($ids, 1000) as $chunk) {
-    $rows = $wpdb->get_results('SELECT id, x, y, is_core FROM ' . IH_DB::t('sectors') . ' WHERE id IN (' . implode(',', $chunk) . ')');
+    $rows = IH_DB::results($wpdb->prepare(
+        'SELECT id, x, y, is_core FROM %i WHERE id IN (' . implode(',', array_fill(0, count($chunk), '%d')) . ')',
+        array_merge([IH_DB::t('sectors')], $chunk)
+    ));
     foreach ($rows as $r) $sectors[(int) $r->id] = $r;
 }
 $ports = [];
-foreach ($wpdb->get_results('SELECT sector_id, port_class FROM ' . IH_DB::t('ports')) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
+foreach (IH_DB::results($wpdb->prepare('SELECT sector_id, port_class FROM %i', IH_DB::t('ports'))) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
 $planets = [];
-foreach ($wpdb->get_results('SELECT sector_id, owner_player_id, team_id FROM ' . IH_DB::t('planets')) as $r) {
+foreach (IH_DB::results($wpdb->prepare('SELECT sector_id, owner_player_id, team_id FROM %i', IH_DB::t('planets'))) as $r) {
     $mine = (int) $r->owner_player_id === (int) $p->id || ((int) $p->team_id && (int) $r->owner_player_id && (int) $r->team_id === (int) $p->team_id);
     $already_mine = ($planets[(int) $r->sector_id] ?? '') === 'mine';
     $planets[(int) $r->sector_id] = ($mine || $already_mine) ? 'mine' : 'other';

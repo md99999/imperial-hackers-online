@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$planets = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' ORDER BY owner_player_id DESC, sector_id LIMIT 500');
+$planets = IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY owner_player_id DESC, sector_id LIMIT 500', IH_DB::t('planets')));
 ?>
 <p>Owned buildings are listed first (up to 500).</p>
 <table class="widefat striped">

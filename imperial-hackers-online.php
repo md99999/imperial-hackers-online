@@ -7,7 +7,7 @@ Author URI: https://maddogproductions.online/
 Description: Imperial Hackers Online: a turn-based hacking, data-trading and conquest game on the colony planet Cryptara Prime. Hack data, sell it, build a criminal empire and fight your way from Vagrant to Imperial Hacker, played through WordPress pages using shortcodes.
 Version: 1.0.0
 Requires PHP: 7.4
-Requires at least: 5.8
+Requires at least: 6.2
 Text Domain: imperial-hackers-online
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html

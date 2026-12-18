@@ -25,17 +25,81 @@ class IH_DB {
         return $wpdb->prefix . 'ih_' . $name;
     }
 
+    /*
+     * Every query on the game's own tables goes through the methods below, so the two rules that
+     * cannot apply to them are answered once, here, with the reason, rather than on every call:
+     *
+     * - DirectDatabaseQuery: WordPress has no API for a plugin's own tables, so they are queried
+     *   directly. These tables are the live game state (credits, turns, stock), and the game's
+     *   guarded UPDATEs depend on every read seeing the database as it is now, so they are not put
+     *   behind the object cache either.
+     * - PreparedSQL / DirectDB on $sql: the SQL arrives already prepared. Every caller writes
+     *   IH_DB::row($wpdb->prepare('...%i...', IH_DB::t('players'), ...)), so Plugin Check still
+     *   checks each query where it is written, and tests/test-static.php fails if any caller passes
+     *   anything other than a $wpdb->prepare() call straight in.
+     *
+     * Table and column names go in as %i placeholders (WordPress 6.2+), never concatenated.
+     */
+
+    /** One row, or null. @param string $sql from $wpdb->prepare() */
+    public static function row($sql, $output = OBJECT) {
+        global $wpdb;
+        return $wpdb->get_row($sql, $output); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see above: prepared by the caller, live game state.
+    }
+
+    /** All rows. @param string $sql from $wpdb->prepare() */
+    public static function results($sql, $output = OBJECT) {
+        global $wpdb;
+        return $wpdb->get_results($sql, $output); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see above: prepared by the caller, live game state.
+    }
+
+    /** One value, or null. @param string $sql from $wpdb->prepare() */
+    public static function value($sql) {
+        global $wpdb;
+        return $wpdb->get_var($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see above: prepared by the caller, live game state.
+    }
+
+    /** One column. @param string $sql from $wpdb->prepare() */
+    public static function col($sql) {
+        global $wpdb;
+        return $wpdb->get_col($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see above: prepared by the caller, live game state.
+    }
+
+    /** A write; rows affected, or false. @param string $sql from $wpdb->prepare() */
+    public static function query($sql) {
+        global $wpdb;
+        return $wpdb->query($sql); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see above: prepared by the caller, live game state.
+    }
+
+    /** $wpdb->insert() on a game table (it escapes the values itself). */
+    public static function insert($table, array $data, $format = null) {
+        global $wpdb;
+        return $wpdb->insert($table, $data, $format); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- see above: the game's own table.
+    }
+
+    /** $wpdb->update() on a game table (it escapes the values itself). */
+    public static function update($table, array $data, array $where, $format = null, $where_format = null) {
+        global $wpdb;
+        return $wpdb->update($table, $data, $where, $format, $where_format); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above: the game's own table, live game state.
+    }
+
+    /** $wpdb->delete() on a game table (it escapes the values itself). */
+    public static function delete($table, array $where, $where_format = null) {
+        global $wpdb;
+        return $wpdb->delete($table, $where, $where_format); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above: the game's own table, live game state.
+    }
+
     /** The range of the game's INT(11) columns: scores, counts and stock. */
     const INT_MIN = -2147483648;
     const INT_MAX = 2147483647;
 
-    /**
-     * SQL to add a (prepared) amount to an INT column without ever rolling over or erroring: the
-     * sum is done as BIGINT and pinned to the column's range. Use as "SET " . IH_DB::add_int('fighters').
+    /*
+     * Adding to an INT column without ever rolling over or erroring: the sum is done as BIGINT and
+     * pinned to the column's range, written in each query as
+     *     %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647)
+     * with the column name passed twice and the amount once. The two numbers are INT_MIN and
+     * INT_MAX; tests/test-static.php checks every copy of the expression against them.
      */
-    public static function add_int($col) {
-        return sprintf('%1$s = LEAST(GREATEST(CAST(%1$s AS SIGNED) + %%d, %2$d), %3$d)', $col, self::INT_MIN, self::INT_MAX);
-    }
 
     /** The same pin in PHP, for keeping an in-memory copy in step. */
     public static function clamp_int($n) {
@@ -213,7 +277,7 @@ class IH_Log {
     /** Public Imperial Hacker News item shown to all players. */
     public static function news($type, $message) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('news'), [
+        IH_DB::insert(IH_DB::t('news'), [
             'event_type' => $type,
             'message'    => $message,
             'created_at' => current_time('mysql'),
@@ -223,7 +287,7 @@ class IH_Log {
     /** Administrative audit log. */
     public static function admin($type, $message) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('admin_log'), [
+        IH_DB::insert(IH_DB::t('admin_log'), [
             'event_type' => $type,
             'message'    => $message,
             'user_id'    => get_current_user_id(),
@@ -269,7 +333,7 @@ class IH_Log {
         $text = mb_substr(trim((string) $text), 0, 300);
         $text .= ' [IP ' . self::client_ip() . ']';
         if ($count + 1 === self::SECURITY_PER_HOUR) $text .= ' Further events of this kind from this user are not logged for an hour.';
-        $wpdb->insert(IH_DB::t('admin_log'), [
+        IH_DB::insert(IH_DB::t('admin_log'), [
             'event_type' => self::SECURITY_PREFIX . $type,
             'message'    => $text,
             'user_id'    => $user,
@@ -291,8 +355,8 @@ class IH_Log {
     public static function purge_security() {
         global $wpdb;
         $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - self::SECURITY_KEEP_DAYS * DAY_IN_SECONDS);
-        return (int) $wpdb->query($wpdb->prepare(
-            'DELETE FROM ' . IH_DB::t('admin_log') . ' WHERE event_type LIKE %s AND created_at < %s',
+        return (int) IH_DB::query($wpdb->prepare(
+            'DELETE FROM %i WHERE event_type LIKE %s AND created_at < %s', IH_DB::t('admin_log'),
             $wpdb->esc_like(self::SECURITY_PREFIX) . '%', $cutoff
         ));
     }
@@ -326,12 +390,12 @@ class IH_Throttle {
         $window = max(60, (int) $window);
         $bucket = intdiv(time(), $window);
         $t = IH_DB::t('throttle');
-        $wpdb->query($wpdb->prepare(
-            "INSERT IGNORE INTO $t (throttle_key, bucket, hits, expires_at) VALUES (%s, %d, 0, %d)",
+        IH_DB::query($wpdb->prepare(
+            'INSERT IGNORE INTO %i (throttle_key, bucket, hits, expires_at) VALUES (%s, %d, 0, %d)', $t,
             $key, $bucket, ($bucket + 1) * $window
         ));
-        return (bool) $wpdb->query($wpdb->prepare(
-            "UPDATE $t SET hits = hits + %d WHERE throttle_key = %s AND bucket = %d AND hits + %d <= %d",
+        return (bool) IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET hits = hits + %d WHERE throttle_key = %s AND bucket = %d AND hits + %d <= %d', $t,
             $n, $key, $bucket, $n, $limit
         ));
     }
@@ -340,8 +404,8 @@ class IH_Throttle {
     public static function used($key, $window) {
         global $wpdb;
         $window = max(60, (int) $window);
-        return (int) $wpdb->get_var($wpdb->prepare(
-            'SELECT hits FROM ' . IH_DB::t('throttle') . ' WHERE throttle_key = %s AND bucket = %d',
+        return (int) IH_DB::value($wpdb->prepare(
+            'SELECT hits FROM %i WHERE throttle_key = %s AND bucket = %d', IH_DB::t('throttle'),
             substr((string) $key, 0, 64), intdiv(time(), $window)
         ));
     }
@@ -355,7 +419,7 @@ class IH_Throttle {
     /** Daily: windows that have closed are deleted. @return int rows removed */
     public static function purge() {
         global $wpdb;
-        return (int) $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('throttle') . ' WHERE expires_at < %d', time()));
+        return (int) IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE expires_at < %d', IH_DB::t('throttle'), time()));
     }
 }
 
@@ -430,13 +494,13 @@ class IH_Game {
 
     public static function universe_exists() {
         global $wpdb;
-        return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors')) > 0;
+        return (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors'))) > 0;
     }
 
     public static function is_core($sector_id) {
         global $wpdb;
-        return (bool) $wpdb->get_var($wpdb->prepare(
-            'SELECT is_core FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $sector_id
+        return (bool) IH_DB::value($wpdb->prepare(
+            'SELECT is_core FROM %i WHERE id = %d', IH_DB::t('sectors'), $sector_id
         ));
     }
 

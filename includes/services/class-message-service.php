@@ -42,7 +42,7 @@ class IH_Messages {
         self::throttle($p, count($mates));
         $sent = 0;
         foreach ($mates as $m) {
-            $sent += (int) $wpdb->insert(IH_DB::t('messages'), [
+            $sent += (int) IH_DB::insert(IH_DB::t('messages'), [
                 'sender_player_id' => $p->id, 'recipient_player_id' => $m->id,
                 'subject' => $subject, 'message_text' => $text, 'created_at' => current_time('mysql'),
             ]);
@@ -62,7 +62,7 @@ class IH_Messages {
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
         self::throttle($p, 1);
-        $ok = $wpdb->insert(IH_DB::t('messages'), [
+        $ok = IH_DB::insert(IH_DB::t('messages'), [
             'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
             'subject' => mb_substr($subject !== '' ? $subject : '(no subject)', 0, 120),
             'message_text' => $text, 'created_at' => current_time('mysql'),
@@ -89,11 +89,11 @@ class IH_Messages {
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
         if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
         $subject = mb_substr('Sysop announcement: ' . ($subject !== '' ? $subject : 'news for all hackers'), 0, 120);
-        $sent = (int) $wpdb->query($wpdb->prepare(
-            'INSERT INTO ' . IH_DB::t('messages') . ' (sender_player_id, recipient_player_id, subject, message_text, is_read, created_at)
-             SELECT 0, id, %s, %s, 0, %s FROM ' . IH_DB::t('players'),
+        $sent = (int) IH_DB::query($wpdb->prepare(
+            'INSERT INTO %i (sender_player_id, recipient_player_id, subject, message_text, is_read, created_at)
+             SELECT 0, id, %s, %s, 0, %s FROM %i', IH_DB::t('messages'),
             $subject, $text, current_time('mysql')
-        ));
+        , IH_DB::t('players')));
         IH_Log::admin('broadcast', sprintf('Sent "%s" to %d hackers.', $subject, $sent));
         return $sent;
     }
@@ -114,7 +114,7 @@ class IH_Messages {
 
     public static function system($recipient_id, $subject, $text) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('messages'), [
+        IH_DB::insert(IH_DB::t('messages'), [
             'sender_player_id' => 0, 'recipient_player_id' => $recipient_id,
             'subject' => mb_substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
@@ -122,33 +122,33 @@ class IH_Messages {
 
     public static function inbox($player_id, $limit = 100) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
-            'SELECT * FROM ' . IH_DB::t('messages') . ' WHERE recipient_player_id = %d ORDER BY id DESC LIMIT %d', $player_id, $limit
+        return IH_DB::results($wpdb->prepare(
+            'SELECT * FROM %i WHERE recipient_player_id = %d ORDER BY id DESC LIMIT %d', IH_DB::t('messages'), $player_id, $limit
         ));
     }
 
     public static function unread_count($player_id) {
         global $wpdb;
-        return (int) $wpdb->get_var($wpdb->prepare(
-            'SELECT COUNT(*) FROM ' . IH_DB::t('messages') . ' WHERE recipient_player_id = %d AND is_read = 0', $player_id
+        return (int) IH_DB::value($wpdb->prepare(
+            'SELECT COUNT(*) FROM %i WHERE recipient_player_id = %d AND is_read = 0', IH_DB::t('messages'), $player_id
         ));
     }
 
     public static function mark_all_read($player_id) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('messages'), ['is_read' => 1], ['recipient_player_id' => $player_id, 'is_read' => 0]);
+        IH_DB::update(IH_DB::t('messages'), ['is_read' => 1], ['recipient_player_id' => $player_id, 'is_read' => 0]);
     }
 
     public static function delete($p, $message_id) {
         global $wpdb;
-        $deleted = $wpdb->delete(IH_DB::t('messages'), ['id' => (int) $message_id, 'recipient_player_id' => $p->id]);
+        $deleted = IH_DB::delete(IH_DB::t('messages'), ['id' => (int) $message_id, 'recipient_player_id' => $p->id]);
         if (!$deleted) throw new IH_Game_Exception('That message is not in your inbox.');
         return 'Message deleted.';
     }
 
     public static function delete_read($p) {
         global $wpdb;
-        $wpdb->delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id, 'is_read' => 1]);
+        IH_DB::delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id, 'is_read' => 1]);
         return 'All read messages deleted.';
     }
 
@@ -160,14 +160,14 @@ class IH_Messages {
     public static function news_counts_since($since) {
         global $wpdb;
         $out = [];
-        foreach ($wpdb->get_results($wpdb->prepare(
-            'SELECT event_type, COUNT(*) n FROM ' . IH_DB::t('news') . ' WHERE created_at >= %s GROUP BY event_type', $since
+        foreach (IH_DB::results($wpdb->prepare(
+            'SELECT event_type, COUNT(*) n FROM %i WHERE created_at >= %s GROUP BY event_type', IH_DB::t('news'), $since
         )) as $r) $out[$r->event_type] = (int) $r->n;
         return $out;
     }
 
     public static function news($limit = 15) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('news') . ' ORDER BY created_at DESC, id DESC LIMIT %d', $limit));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY created_at DESC, id DESC LIMIT %d', IH_DB::t('news'), $limit));
     }
 }

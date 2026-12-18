@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players') . ' ORDER BY alias_name');
+$players = IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY alias_name', IH_DB::t('players')));
 ?>
 <div class="ih-box" style="max-width:760px">
     <h2 style="margin-top:0">Send a message to all hackers</h2>

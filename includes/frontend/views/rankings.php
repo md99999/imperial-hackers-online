@@ -52,7 +52,7 @@ if (IH_Shortcodes::att('compact', false)) :
         </div>
         <?php endif; ?>
     <?php else :
-        $ih_rows = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players'));
+        $ih_rows = IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('players')));
         foreach ($ih_rows as $pl) $pl->worth = IH_Player::net_worth($pl);
         $ih_sort = [
             'networth' => function ($a, $b) { return $b->worth <=> $a->worth; },
@@ -133,7 +133,7 @@ if (!isset($tabs[$by])) $by = 'networth';
 <?php else :
     $crews = [];
     foreach (IH_Teams::all() as $t) $crews[(int) $t->id] = $t->team_name;
-    $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players'));
+    $players = IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('players')));
     foreach ($players as $pl) $pl->worth = IH_Player::net_worth($pl);
     $sorters = [
         'networth' => function ($a, $b) { return $b->worth <=> $a->worth; },

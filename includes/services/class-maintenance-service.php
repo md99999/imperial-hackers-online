@@ -63,13 +63,13 @@ class IH_Maintenance {
      */
     private static function lock($job) {
         global $wpdb;
-        $got = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', self::lock_name($job)));
+        $got = IH_DB::value($wpdb->prepare('SELECT GET_LOCK(%s, 0)', self::lock_name($job)));
         return $got === null ? true : (int) $got === 1;
     }
 
     private static function unlock($job) {
         global $wpdb;
-        $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', self::lock_name($job)));
+        IH_DB::query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', self::lock_name($job)));
     }
 
     private static function ran_within($option, $seconds) {
@@ -218,8 +218,8 @@ class IH_Maintenance {
 
     private static function run_daily($today) {
         global $wpdb;
-        $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('players') . ' SET turns_remaining = %d, last_turn_reset = %s WHERE last_turn_reset IS NULL OR last_turn_reset <> %s',
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET turns_remaining = %d, last_turn_reset = %s WHERE last_turn_reset IS NULL OR last_turn_reset <> %s', IH_DB::t('players'),
             (int) IH_Settings::get('turns_per_day'), $today, $today
         ));
         $syndicate = self::syndicate_payment($today);
@@ -228,9 +228,9 @@ class IH_Maintenance {
         IH_Planets::grow();
         IH_Bounty::grow();
         $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
-        $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('news') . ' WHERE created_at < %s', $cutoff));
+        IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE created_at < %s', IH_DB::t('news'), $cutoff));
         $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
-        $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('messages') . ' WHERE is_read = 1 AND created_at < %s', $mail_cutoff));
+        IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE is_read = 1 AND created_at < %s', IH_DB::t('messages'), $mail_cutoff));
         IH_Throttle::purge();
         IH_Log::purge_security();
         update_option('ih_last_daily', current_time('mysql'), false);
@@ -268,9 +268,9 @@ class IH_Maintenance {
             error_log('Imperial Hackers Online: the Imperial Syndicate Payment was given a bad date; nothing was paid.');
             return ['paid' => 0, 'amount' => $amount, 'ok' => false, 'summary' => 'no Imperial Syndicate Payment (bad date)'];
         }
-        $paid = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('players') . ' SET credits = credits + %d, last_syndicate_payment = %s
-             WHERE last_syndicate_payment IS NULL OR last_syndicate_payment <> %s',
+        $paid = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET credits = credits + %d, last_syndicate_payment = %s
+             WHERE last_syndicate_payment IS NULL OR last_syndicate_payment <> %s', IH_DB::t('players'),
             $amount, $today, $today
         ));
         if ($paid === false) {

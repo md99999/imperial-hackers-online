@@ -100,7 +100,7 @@ class IH_Factions {
         }
 
         foreach ($rows as $r) {
-            $wpdb->insert(IH_DB::t('fleets'), [
+            IH_DB::insert(IH_DB::t('fleets'), [
                 'faction' => $r[0], 'owner_player_id' => 0,
                 'sector_id' => $r[1], 'fighter_count' => $r[2], 'fleet_mode' => $r[3], 'created_at' => $now,
             ]);
@@ -113,8 +113,8 @@ class IH_Factions {
         global $wpdb;
         $fleets = IH_DB::t('fleets');
         $regen = (int) IH_Settings::get('vraxori_regeneration_rate');
-        $wpdb->query($wpdb->prepare(
-            "UPDATE $fleets SET fighter_count = LEAST(%d, fighter_count + %d) WHERE faction = %s",
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET fighter_count = LEAST(%d, fighter_count + %d) WHERE faction = %s', $fleets,
             self::VRAXORI_MAX_FIGHTERS, $regen, self::VRAXORI_SYNDICATE
         ));
 
@@ -122,17 +122,19 @@ class IH_Factions {
         foreach (self::all() as $key => $def) {
             if ($def['behavior'] === 'roam') $roamers[] = $key;
         }
-        $in = "'" . implode("','", array_map('esc_sql', $roamers)) . "'";
-        $moving = $wpdb->get_results("SELECT id, sector_id FROM $fleets WHERE owner_player_id = 0 AND faction IN ($in)");
+        $moving = $roamers ? IH_DB::results($wpdb->prepare(
+            'SELECT id, sector_id FROM %i WHERE owner_player_id = 0 AND faction IN (' . implode(',', array_fill(0, count($roamers), '%s')) . ')',
+            array_merge([$fleets], $roamers)
+        )) : [];
         $moved = 0;
         foreach ($moving as $fleet) {
             if (mt_rand(1, 100) > 60) continue; // not every fleet moves every hour
-            $options = $wpdb->get_col($wpdb->prepare(
-                'SELECT w.to_sector FROM ' . IH_DB::t('warps') . ' w JOIN ' . IH_DB::t('sectors') . ' s ON s.id = w.to_sector
-                 WHERE w.from_sector = %d AND s.is_core = 0', $fleet->sector_id
+            $options = IH_DB::col($wpdb->prepare(
+                'SELECT w.to_sector FROM %i w JOIN %i s ON s.id = w.to_sector
+                 WHERE w.from_sector = %d AND s.is_core = 0', IH_DB::t('warps'), IH_DB::t('sectors'), $fleet->sector_id
             ));
             if (!$options) continue;
-            $wpdb->update($fleets, ['sector_id' => (int) $options[array_rand($options)]], ['id' => $fleet->id]);
+            IH_DB::update($fleets, ['sector_id' => (int) $options[array_rand($options)]], ['id' => $fleet->id]);
             $moved++;
         }
         return $moved;

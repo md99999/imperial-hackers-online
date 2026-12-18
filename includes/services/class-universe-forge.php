@@ -84,8 +84,8 @@ class IH_Universe_Forge {
         global $wpdb;
         foreach (IH_DB::TABLES as $table) {
             if ($table === 'admin_log') continue;
-            if ($wpdb->query('TRUNCATE TABLE ' . IH_DB::t($table)) === false) {
-                $wpdb->query('DELETE FROM ' . IH_DB::t($table));
+            if (IH_DB::query($wpdb->prepare('TRUNCATE TABLE %i', IH_DB::t($table))) === false) {
+                IH_DB::query($wpdb->prepare('DELETE FROM %i', IH_DB::t($table)));
             }
         }
         delete_option('ih_universe');
@@ -261,12 +261,45 @@ class IH_Universe_Forge {
         return $nebula;
     }
 
-    private function insert_rows($table, $columns, $placeholders, $rows) {
+    /**
+     * Bulk inserts, 500 rows to a statement. Each table's column list and row placeholders are
+     * written out literally so every statement is fully prepared.
+     */
+    private function insert_rows($table, array $rows) {
         global $wpdb;
         foreach (array_chunk($rows, 500) as $chunk) {
-            $values = [];
-            foreach ($chunk as $row) $values[] = $wpdb->prepare('(' . $placeholders . ')', $row);
-            $wpdb->query('INSERT INTO ' . IH_DB::t($table) . ' (' . $columns . ') VALUES ' . implode(',', $values));
+            $args = array_merge([IH_DB::t($table)], ...array_map('array_values', $chunk));
+            switch ($table) {
+                case 'sectors':
+                    IH_DB::query($wpdb->prepare(
+                        'INSERT INTO %i (id, x, y, nebula, is_core, beacon) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %f, %f, %s, %d, %s)')),
+                        $args
+                    ));
+                    break;
+                case 'warps':
+                    IH_DB::query($wpdb->prepare(
+                        'INSERT INTO %i (from_sector, to_sector) VALUES ' . implode(',', array_fill(0, count($chunk), '(%d, %d)')),
+                        $args
+                    ));
+                    break;
+                case 'ports':
+                    IH_DB::query($wpdb->prepare(
+                        'INSERT INTO %i (sector_id, port_name, port_class, ore_qty, ore_max, org_qty, org_max, equ_qty, equ_max, spec_commodity, spec_mode, spec_qty, spec_max) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %s, %d, %d, %d, %d, %d, %d, %d, %s, %s, %d, %d)')),
+                        $args
+                    ));
+                    break;
+                case 'planets':
+                    IH_DB::query($wpdb->prepare(
+                        'INSERT INTO %i (sector_id, planet_name, planet_class, owner_player_id, fighters, created_at) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %s, %s, %d, %d, %s)')),
+                        $args
+                    ));
+                    break;
+                default:
+                    throw new InvalidArgumentException('No bulk insert is defined for that table.');
+            }
         }
     }
 
@@ -276,7 +309,7 @@ class IH_Universe_Forge {
             $beacon = $id === 1 ? 'Aurelia - Home of the Imperium Hackers Group' : ($id <= $fed ? 'Imperial Core - no attacks, no raids' : '');
             $rows[] = [$id, $s['x'], $s['y'], $nebula[$id], $id <= $fed ? 1 : 0, $beacon];
         }
-        $this->insert_rows('sectors', 'id, x, y, nebula, is_core, beacon', '%d, %f, %f, %s, %d, %s', $rows);
+        $this->insert_rows('sectors', $rows);
     }
 
     private function insert_warps($graph) {
@@ -284,7 +317,7 @@ class IH_Universe_Forge {
         foreach ($graph as $from => $tos) {
             foreach ($tos as $to) $rows[] = [$from, $to];
         }
-        $this->insert_rows('warps', 'from_sector, to_sector', '%d, %d', $rows);
+        $this->insert_rows('warps', $rows);
         return count($rows);
     }
 
@@ -376,9 +409,7 @@ class IH_Universe_Forge {
             }
             $rows[] = $row;
         }
-        $this->insert_rows('ports',
-            'sector_id, port_name, port_class, ore_qty, ore_max, org_qty, org_max, equ_qty, equ_max, spec_commodity, spec_mode, spec_qty, spec_max',
-            '%d, %s, %d, %d, %d, %d, %d, %d, %d, %s, %s, %d, %d', $rows);
+        $this->insert_rows('ports', $rows);
         return count($rows);
     }
 
@@ -400,8 +431,7 @@ class IH_Universe_Forge {
                 $rows[] = [$sid, self::planet_name(), IH_Planets::random_class(), 0, 0, $now];
             }
         }
-        $this->insert_rows('planets', 'sector_id, planet_name, planet_class, owner_player_id, fighters, created_at',
-            '%d, %s, %s, %d, %d, %s', $rows);
+        $this->insert_rows('planets', $rows);
         return count($rows);
     }
 
@@ -409,7 +439,7 @@ class IH_Universe_Forge {
     public static function validate() {
         global $wpdb;
         $out = [];
-        $sectors = array_map('intval', $wpdb->get_col('SELECT id FROM ' . IH_DB::t('sectors')));
+        $sectors = array_map('intval', IH_DB::col($wpdb->prepare('SELECT id FROM %i', IH_DB::t('sectors'))));
         $n = count($sectors);
         if (!$n) return [['error', 'No network exists. Found the network.']];
         $out[] = ['ok', sprintf('%s subnets present.', IH_Game::fmt($n))];
@@ -432,15 +462,15 @@ class IH_Universe_Forge {
         $out[] = $fwd === $n ? ['ok', 'Every subnet is reachable from Aurelia.'] : ['error', ($n - $fwd) . ' subnets cannot be reached from Aurelia.'];
         $out[] = $back === $n ? ['ok', 'Every subnet can find its way back to Aurelia.'] : ['error', ($n - $back) . ' subnets are one-way traps with no route back to Aurelia.'];
 
-        $classes = $wpdb->get_results('SELECT port_class, COUNT(*) c FROM ' . IH_DB::t('ports') . ' GROUP BY port_class ORDER BY port_class');
+        $classes = IH_DB::results($wpdb->prepare('SELECT port_class, COUNT(*) c FROM %i GROUP BY port_class ORDER BY port_class', IH_DB::t('ports')));
         $parts = [];
         $has = [];
         foreach ($classes as $c) { $parts[] = IH_Ports::class_code($c->port_class) . ': ' . $c->c; $has[(int) $c->port_class] = true; }
         $out[] = ['ok', 'Systems by class - ' . implode(', ', $parts)];
         if (empty($has[IH_Ports::ARMORY])) $out[] = ['error', 'The Imperial Store (class 0) is missing.'];
         if (empty($has[IH_Ports::SHIPYARD])) $out[] = ['error', 'The Imperial Network Building (class 9) is missing.'];
-        if (!$wpdb->get_var('SELECT id FROM ' . IH_DB::t('planets') . " WHERE planet_class = 'C'")) $out[] = ['error', 'Aurelia Prime, the Crown building, is missing.'];
-        $orphans = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('players') . ' p LEFT JOIN ' . IH_DB::t('sectors') . ' s ON s.id = p.sector_id WHERE s.id IS NULL');
+        if (!IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE planet_class = \'C\'', IH_DB::t('planets')))) $out[] = ['error', 'Aurelia Prime, the Crown building, is missing.'];
+        $orphans = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i p LEFT JOIN %i s ON s.id = p.sector_id WHERE s.id IS NULL', IH_DB::t('players'), IH_DB::t('sectors')));
         if ($orphans) $out[] = ['error', "$orphans hackers are in subnets that do not exist."];
         return $out;
     }
@@ -452,11 +482,11 @@ class IH_Universe_Forge {
         return [
             'exported_at' => current_time('mysql'),
             'universe' => get_option('ih_universe'),
-            'sectors' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('sectors') . ' ORDER BY id', ARRAY_A),
+            'sectors' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY id', IH_DB::t('sectors')), ARRAY_A),
             'warps' => $warps,
-            'ports' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports') . ' ORDER BY sector_id', ARRAY_A),
-            'planets' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' ORDER BY sector_id', ARRAY_A),
-            'fleets' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('fleets') . ' ORDER BY sector_id', ARRAY_A),
+            'ports' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('ports')), ARRAY_A),
+            'planets' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('planets')), ARRAY_A),
+            'fleets' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('fleets')), ARRAY_A),
         ];
     }
 }

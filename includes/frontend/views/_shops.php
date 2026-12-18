@@ -19,7 +19,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
 $ih_listed = array_map(function ($r) { return (int) $r[0]->port_class; }, $ih_shops);
 if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
     global $wpdb;
-    $ih_nb = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE port_class = %d LIMIT 1', IH_Ports::SHIPYARD));
+    $ih_nb = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE port_class = %d LIMIT 1', IH_DB::t('ports'), IH_Ports::SHIPYARD));
     $ih_dist = $ih_nb ? IH_Pathfinder::distances(null, (int) $p->sector_id) : [];
     if ($ih_nb && isset($ih_dist[(int) $ih_nb->sector_id])) $ih_shops[] = [$ih_nb, (int) $ih_dist[(int) $ih_nb->sector_id]];
 }

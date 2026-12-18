@@ -98,7 +98,7 @@ count. Team play is not part of this game.
 
 ## Requirements
 
-- WordPress 5.8 or later
+- WordPress 6.2 or later
 - PHP 7.4 or later
 - MySQL 5.7+ / 8.x or MariaDB 10.3+ (the standard WordPress database)
 

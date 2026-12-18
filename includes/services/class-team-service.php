@@ -70,20 +70,18 @@ class IH_Teams {
 
     public static function get($id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('teams') . ' WHERE id = %d', $id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('teams'), $id));
     }
 
     public static function all() {
         global $wpdb;
-        return $wpdb->get_results(
-            'SELECT t.*, COUNT(p.id) AS members FROM ' . IH_DB::t('teams') . ' t LEFT JOIN ' . IH_DB::t('players') . ' p ON p.team_id = t.id
-             GROUP BY t.id ORDER BY t.team_name'
-        );
+        return IH_DB::results($wpdb->prepare('SELECT t.*, COUNT(p.id) AS members FROM %i t LEFT JOIN %i p ON p.team_id = t.id
+             GROUP BY t.id ORDER BY t.team_name', IH_DB::t('teams'), IH_DB::t('players')));
     }
 
     public static function members($team_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('players') . ' WHERE team_id = %d ORDER BY alias_name', $team_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE team_id = %d ORDER BY alias_name', IH_DB::t('players'), $team_id));
     }
 
     public static function name($team_id) {
@@ -103,7 +101,7 @@ class IH_Teams {
     public static function active_count() {
         global $wpdb;
         $days = max(1, (int) IH_Settings::get('team_active_days'));
-        return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . IH_DB::t('players') . ' WHERE last_seen >= %s',
+        return (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE last_seen >= %s', IH_DB::t('players'),
             date('Y-m-d H:i:s', current_time('timestamp') - $days * DAY_IN_SECONDS)));
     }
 
@@ -134,9 +132,9 @@ class IH_Teams {
     /** Keeps a hacker's buildings and honeypot fields in step with their crew membership. */
     private static function set_player_team($player_id, $team_id) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('players'), ['team_id' => $team_id], ['id' => $player_id]);
-        $wpdb->update(IH_DB::t('planets'), ['team_id' => $team_id], ['owner_player_id' => $player_id]);
-        $wpdb->update(IH_DB::t('fleets'), ['team_id' => $team_id], ['owner_player_id' => $player_id]);
+        IH_DB::update(IH_DB::t('players'), ['team_id' => $team_id], ['id' => $player_id]);
+        IH_DB::update(IH_DB::t('planets'), ['team_id' => $team_id], ['owner_player_id' => $player_id]);
+        IH_DB::update(IH_DB::t('fleets'), ['team_id' => $team_id], ['owner_player_id' => $player_id]);
     }
 
     public static function create($p, $name, $password) {
@@ -150,10 +148,10 @@ class IH_Teams {
             throw new IH_Game_Exception(sprintf('Crews open once %d hackers are active on the net; there are %d now.',
                 (int) IH_Settings::get('team_min_active'), self::active_count()));
         }
-        if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('teams') . ' WHERE team_name = %s', $name))) {
+        if (IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE team_name = %s', IH_DB::t('teams'), $name))) {
             throw new IH_Game_Exception('A crew with that name already exists.');
         }
-        $ok = $wpdb->insert(IH_DB::t('teams'), [
+        $ok = IH_DB::insert(IH_DB::t('teams'), [
             'team_name' => $name, 'password_hash' => wp_hash_password($password),
             'captain_player_id' => $p->id, 'created_at' => current_time('mysql'),
         ]);
@@ -204,7 +202,7 @@ class IH_Teams {
             return sprintf('You left %s. With no members left, the crew has broken up.', $team->team_name);
         }
         if ((int) $team->captain_player_id === (int) $p->id) {
-            $wpdb->update(IH_DB::t('teams'), ['captain_player_id' => $remaining[0]->id], ['id' => $team->id]);
+            IH_DB::update(IH_DB::t('teams'), ['captain_player_id' => $remaining[0]->id], ['id' => $team->id]);
             self::broadcast($team->id, 0, 'New leader', sprintf('%s left the crew. %s is the new leader.', $p->alias_name, $remaining[0]->alias_name));
         } else {
             self::broadcast($team->id, 0, 'Member left', sprintf('%s left the crew.', $p->alias_name));
@@ -234,7 +232,7 @@ class IH_Teams {
         $team = self::require_captain($p);
         $member = IH_Player::get($member_id);
         if (!$member || (int) $member->team_id !== (int) $team->id) throw new IH_Game_Exception('That hacker is not in your crew.');
-        $wpdb->update(IH_DB::t('teams'), ['captain_player_id' => $member->id], ['id' => $team->id]);
+        IH_DB::update(IH_DB::t('teams'), ['captain_player_id' => $member->id], ['id' => $team->id]);
         self::broadcast($team->id, 0, 'New leader', sprintf('%s now leads the crew.', $member->alias_name));
         return sprintf('%s now leads the crew.', $member->alias_name);
     }
@@ -258,7 +256,7 @@ class IH_Teams {
         $problem = self::password_problem($new, [$team->team_name, $p->alias_name]);
         if ($problem !== '') throw new IH_Game_Exception($problem);
         if (hash_equals((string) $current, (string) $new)) throw new IH_Game_Exception('The new password is the same as the current one.');
-        $ok = $wpdb->update(IH_DB::t('teams'), ['password_hash' => wp_hash_password($new)], ['id' => $team->id]);
+        $ok = IH_DB::update(IH_DB::t('teams'), ['password_hash' => wp_hash_password($new)], ['id' => $team->id]);
         if ($ok === false) throw new IH_Game_Exception('The password could not be saved. Please try again.');
         IH_Log::security('crew_password_changed', sprintf('Hacker #%d changed the password of crew #%d.', (int) $p->id, (int) $team->id));
         self::broadcast($team->id, 0, 'Password changed', sprintf('%s changed the crew password. Members stay in the crew; ask the leader for the new one before inviting anyone.', $p->alias_name));
@@ -279,16 +277,16 @@ class IH_Teams {
     public static function delete($team_id) {
         global $wpdb;
         foreach (['players', 'planets', 'fleets'] as $table) {
-            $wpdb->update(IH_DB::t($table), ['team_id' => 0], ['team_id' => $team_id]);
+            IH_DB::update(IH_DB::t($table), ['team_id' => 0], ['team_id' => $team_id]);
         }
-        $wpdb->delete(IH_DB::t('messages'), ['team_id' => $team_id]);
-        $wpdb->delete(IH_DB::t('teams'), ['id' => $team_id]);
+        IH_DB::delete(IH_DB::t('messages'), ['team_id' => $team_id]);
+        IH_DB::delete(IH_DB::t('teams'), ['id' => $team_id]);
     }
 
     /** A message on the crew channel. Sender 0 is the channel itself announcing a change. */
     public static function broadcast($team_id, $sender_id, $subject, $text) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('messages'), [
+        IH_DB::insert(IH_DB::t('messages'), [
             'sender_player_id' => $sender_id, 'recipient_player_id' => 0, 'team_id' => $team_id,
             'subject' => mb_substr($subject, 0, 120), 'message_text' => $text, 'created_at' => current_time('mysql'),
         ]);
@@ -306,15 +304,18 @@ class IH_Teams {
 
     public static function board($team_id, $limit = 30) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
-            'SELECT * FROM ' . IH_DB::t('messages') . ' WHERE team_id = %d ORDER BY id DESC LIMIT %d', $team_id, $limit
+        return IH_DB::results($wpdb->prepare(
+            'SELECT * FROM %i WHERE team_id = %d ORDER BY id DESC LIMIT %d', IH_DB::t('messages'), $team_id, $limit
         ));
     }
 
     /** A takedown: a crew member took down a rival's computer. */
     public static function award_medal($team_id) {
         global $wpdb;
-        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('teams') . ' SET ' . str_replace('%d', '1', IH_DB::add_int('combat_medals')) . ' WHERE id = %d', $team_id));
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET combat_medals = LEAST(GREATEST(CAST(combat_medals AS SIGNED) + 1, -2147483648), 2147483647) WHERE id = %d',
+            IH_DB::t('teams'), $team_id
+        ));
     }
 
     /** A crew's net worth is the sum of its members' net worth. */

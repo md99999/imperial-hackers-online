@@ -4,9 +4,15 @@ global $wpdb;
 $class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null;
 $paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1);
 $per = 100;
-$where = $class === null ? '' : $wpdb->prepare(' WHERE port_class = %d', $class);
-$total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('ports') . $where);
-$ports = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports') . $where . $wpdb->prepare(' ORDER BY sector_id LIMIT %d OFFSET %d', $per, ($paged - 1) * $per));
+if ($class === null) {
+    $total = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('ports')));
+    $ports = IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id LIMIT %d OFFSET %d', IH_DB::t('ports'), $per, ($paged - 1) * $per));
+} else {
+    $total = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE port_class = %d', IH_DB::t('ports'), $class));
+    $ports = IH_DB::results($wpdb->prepare(
+        'SELECT * FROM %i WHERE port_class = %d ORDER BY sector_id LIMIT %d OFFSET %d', IH_DB::t('ports'), $class, $per, ($paged - 1) * $per
+    ));
+}
 $base = admin_url('admin.php?page=ih_ports');
 ?>
 <form method="get" style="margin:12px 0">

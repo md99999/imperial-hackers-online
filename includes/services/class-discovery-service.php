@@ -85,7 +85,7 @@ class IH_Discovery {
 
     private static function find_ambush($p) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('fleets'), [
+        IH_DB::insert(IH_DB::t('fleets'), [
             'faction' => IH_Factions::REAVER_PIRATES, 'owner_player_id' => 0,
             'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
@@ -125,11 +125,11 @@ class IH_Discovery {
     /** @return array zone name => [subnets, charted by this hacker], excluding the Imperial Core */
     public static function nebulae($p) {
         global $wpdb;
-        $rows = $wpdb->get_results($wpdb->prepare(
+        $rows = IH_DB::results($wpdb->prepare(
             'SELECT s.nebula, COUNT(*) total, SUM(e.sector_id IS NOT NULL) charted
-             FROM ' . IH_DB::t('sectors') . ' s
-             LEFT JOIN ' . IH_DB::t('explored') . ' e ON e.sector_id = s.id AND e.player_id = %d
-             WHERE s.is_core = 0 GROUP BY s.nebula ORDER BY s.nebula', $p->id
+             FROM %i s
+             LEFT JOIN %i e ON e.sector_id = s.id AND e.player_id = %d
+             WHERE s.is_core = 0 GROUP BY s.nebula ORDER BY s.nebula', IH_DB::t('sectors'), IH_DB::t('explored'), $p->id
         ));
         $out = [];
         foreach ($rows as $r) $out[$r->nebula] = [(int) $r->total, (int) $r->charted];
@@ -142,8 +142,8 @@ class IH_Discovery {
         if (!in_array((int) $port->port_class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) {
             throw new IH_Game_Exception('Network charts are sold only at the Imperial Store and the Imperial Network Building.');
         }
-        $sectors = array_map('intval', $wpdb->get_col($wpdb->prepare(
-            'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE nebula = %s AND is_core = 0', $nebula
+        $sectors = array_map('intval', IH_DB::col($wpdb->prepare(
+            'SELECT id FROM %i WHERE nebula = %s AND is_core = 0', IH_DB::t('sectors'), $nebula
         )));
         if (!$sectors) throw new IH_Game_Exception('No such zone is known to the Imperium cartographers.');
         IH_Player::spend_credits($p, (int) IH_Settings::get('price_nebula_chart'));

@@ -30,8 +30,8 @@ class IH_Bounty {
         global $wpdb;
         $old = (int) get_option(self::SECTOR_OPTION, 0);
         $vault = (int) get_option(IH_Seized::VAULT_OPTION, 0);
-        $id = (int) $wpdb->get_var($wpdb->prepare(
-            'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE is_core = 0 AND id NOT IN (%d, %d) ORDER BY RAND() LIMIT 1', $old, $vault
+        $id = (int) IH_DB::value($wpdb->prepare(
+            'SELECT id FROM %i WHERE is_core = 0 AND id NOT IN (%d, %d) ORDER BY RAND() LIMIT 1', IH_DB::t('sectors'), $old, $vault
         ));
         if ($id) update_option(self::SECTOR_OPTION, $id, false);
         return $id;

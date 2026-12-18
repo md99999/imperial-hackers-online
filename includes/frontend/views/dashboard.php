@@ -23,7 +23,7 @@ $news = IH_Messages::news(12);
     </div>
 <?php else :
     $port = IH_Ports::in_sector($p->sector_id);
-    $sector = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $p->sector_id));
+    $sector = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('sectors'), $p->sector_id));
     $unread = IH_Messages::unread_count($p->id);
     ?>
     <div class="ih-logo-row">

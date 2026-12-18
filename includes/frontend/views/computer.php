@@ -14,7 +14,7 @@ $move_cost = (int) IH_Settings::get('move_turn_cost');
 
 // Systems in charted subnets, nearest first.
 $known_ports = [];
-foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports')) as $port) {
+foreach (IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('ports'))) as $port) {
     if (isset($explored[(int) $port->sector_id]) && isset($dist[(int) $port->sector_id])) {
         $port->distance = $dist[(int) $port->sector_id];
         $known_ports[] = $port;
@@ -181,7 +181,7 @@ include IH_PATH . 'includes/frontend/views/sector.php';
             </tbody>
         </table>
     <?php endif; ?>
-    <p class="ih-small">Charted subnets: <?php echo IH_Game::fmt(count($explored)); ?> (visited <?php echo IH_Game::fmt(count($visited)); ?>) of <?php echo IH_Game::fmt((int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors'))); ?>.</p>
+    <p class="ih-small">Charted subnets: <?php echo IH_Game::fmt(count($explored)); ?> (visited <?php echo IH_Game::fmt(count($visited)); ?>) of <?php echo IH_Game::fmt((int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors')))); ?>.</p>
 </div>
 
 <?php include IH_PATH . 'includes/frontend/views/_shops.php'; ?>

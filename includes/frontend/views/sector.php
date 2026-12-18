@@ -3,7 +3,7 @@
 if (!defined('ABSPATH')) exit;
 global $wpdb;
 $sid = (int) $p->sector_id;
-$sector = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $sid));
+$sector = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('sectors'), $sid));
 $warps = IH_Player::warps_from($sid);
 $visited = array_flip(IH_Player::visited_ids($p->id));
 
@@ -15,7 +15,7 @@ foreach ($warps as $to) {
         if (!IH_Combat::fleet_is_friendly($p, $f)) $hostile += (int) $f->fighter_count;
     }
     $scan[$to] = [
-        'sector' => $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $to)),
+        'sector' => IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('sectors'), $to)),
         'port' => IH_Ports::in_sector($to),
         'planets' => count(IH_Planets::in_sector($to)),
         'hostile' => $hostile,

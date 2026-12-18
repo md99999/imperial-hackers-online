@@ -29,7 +29,7 @@ $has_universe = IH_Game::universe_exists();
 <?php $ih_help_open = true; include IH_PATH . 'includes/frontend/views/_how-to-play.php'; ?>
 
 <?php if ($has_universe) :
-    $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players'));
+    $players = IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('players')));
     foreach ($players as $pl) $pl->worth = IH_Player::net_worth($pl);
     usort($players, function ($a, $b) { return $b->worth <=> $a->worth; });
     $leaders = array_slice($players, 0, 10);
@@ -56,7 +56,7 @@ $has_universe = IH_Game::universe_exists();
                     </tbody>
                 </table>
                 <p class="ih-small ih-dim"><?php echo IH_Game::fmt(count($players)); ?> hackers are working a net of
-                    <?php echo IH_Game::fmt((int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors'))); ?> subnets.</p>
+                    <?php echo IH_Game::fmt((int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors')))); ?> subnets.</p>
             <?php endif; ?>
         </div>
         <?php
