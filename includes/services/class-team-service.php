@@ -143,10 +143,10 @@ class IH_Teams {
         $name = trim(sanitize_text_field($name));
         if (strlen($name) < 3 || strlen($name) > 41) throw new IH_Game_Exception('Crew names must be 3 to 41 characters.');
         $problem = self::password_problem($password, [$name, $p->alias_name]);
-        if ($problem !== '') throw new IH_Game_Exception($problem);
+        if ($problem !== '') throw new IH_Game_Exception(esc_html($problem));
         if (!self::unlocked()) {
             throw new IH_Game_Exception(sprintf('Crews open once %d hackers are active on the net; there are %d now.',
-                (int) IH_Settings::get('team_min_active'), self::active_count()));
+                (int) IH_Settings::get('team_min_active'), esc_html(self::active_count())));
         }
         if (IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE team_name = %s', IH_DB::t('teams'), $name))) {
             throw new IH_Game_Exception('A crew with that name already exists.');
@@ -175,14 +175,14 @@ class IH_Teams {
         if (!IH_Throttle::hit('crew_join:' . (int) $p->id, HOUR_IN_SECONDS, self::JOIN_TRIES_PER_HOUR)) {
             IH_Log::security('crew_join_throttled', sprintf('Hacker #%d hit the crew join limit (last tried crew #%d).', (int) $p->id, (int) $team->id));
             throw new IH_Game_Exception(sprintf('Too many crew join attempts. Try again after %s.',
-                wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS))));
+                esc_html(wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS)))));
         }
         if (!is_string($password) || strlen($password) > self::PASSWORD_MAX * 4 || !wp_check_password($password, $team->password_hash)) {
             IH_Log::security('crew_password_failed', sprintf('Hacker #%d gave a wrong password for crew #%d.', (int) $p->id, (int) $team->id));
             throw new IH_Game_Exception('Incorrect crew password.');
         }
         $max = self::size_limit();
-        if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception(sprintf('That crew is full (%d hackers).', $max));
+        if ($max && count(self::members($team->id)) >= $max) throw new IH_Game_Exception(sprintf('That crew is full (%d hackers).', esc_html($max)));
         self::set_player_team($p->id, $team->id);
         $p->team_id = $team->id;
         self::broadcast($team->id, 0, 'New member', sprintf('%s has joined the crew.', $p->alias_name));
@@ -254,7 +254,7 @@ class IH_Teams {
             throw new IH_Game_Exception('The current crew password is not right.');
         }
         $problem = self::password_problem($new, [$team->team_name, $p->alias_name]);
-        if ($problem !== '') throw new IH_Game_Exception($problem);
+        if ($problem !== '') throw new IH_Game_Exception(esc_html($problem));
         if (hash_equals((string) $current, (string) $new)) throw new IH_Game_Exception('The new password is the same as the current one.');
         $ok = IH_DB::update(IH_DB::t('teams'), ['password_hash' => wp_hash_password($new)], ['id' => $team->id]);
         if ($ok === false) throw new IH_Game_Exception('The password could not be saved. Please try again.');
@@ -296,7 +296,7 @@ class IH_Teams {
         if (!(int) $p->team_id) throw new IH_Game_Exception('You are not in a crew.');
         $text = trim(sanitize_textarea_field((string) $text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
-        if (strlen($text) > IH_Messages::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep crew messages under %s characters.', IH_Game::fmt(IH_Messages::MAX_LENGTH)));
+        if (strlen($text) > IH_Messages::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep crew messages under %s characters.', esc_html(IH_Game::fmt(IH_Messages::MAX_LENGTH))));
         IH_Messages::throttle($p, 1);
         self::broadcast($p->team_id, $p->id, 'Crew channel', $text);
         return 'Message posted to your crew.';

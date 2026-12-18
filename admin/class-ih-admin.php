@@ -98,7 +98,7 @@ class IH_Admin {
         if (!$list) return;
         delete_transient($key);
         foreach ($list as $n) {
-            echo '<div class="notice notice-' . esc_attr($n[0]) . ' is-dismissible"><p>' . esc_html($n[1]) . '</p></div>';
+            echo '<div class="notice notice-' . esc_attr($n[0]) . ' is-dismissible"><p>' . wp_kses($n[1], []) . '</p></div>';
         }
     }
 
@@ -167,7 +167,7 @@ class IH_Admin {
         // that listed every page) are removed.
         $menu = wp_get_nav_menu_object('Imperial Hackers Online');
         $menu_id = $menu ? $menu->term_id : wp_create_nav_menu('Imperial Hackers Online');
-        if (is_wp_error($menu_id)) throw new IH_Game_Exception('Could not create the menu: ' . $menu_id->get_error_message());
+        if (is_wp_error($menu_id)) throw new IH_Game_Exception('Could not create the menu: ' . esc_html($menu_id->get_error_message()));
         $home_item = 0;
         foreach ((array) wp_get_nav_menu_items($menu_id) as $item) {
             if (!$item) continue;
@@ -182,7 +182,7 @@ class IH_Admin {
             'menu-item-object-id' => $ids['dashboard'], 'menu-item-type' => 'post_type',
             'menu-item-status' => 'publish', 'menu-item-parent-id' => 0, 'menu-item-position' => 1,
         ]);
-        if (is_wp_error($item_id)) throw new IH_Game_Exception('Could not add the menu item: ' . $item_id->get_error_message());
+        if (is_wp_error($item_id)) throw new IH_Game_Exception('Could not add the menu item: ' . esc_html($item_id->get_error_message()));
 
         $msg = sprintf('%d page(s) created, %d renamed to the "Imperial Hackers - ..." titles; the "Imperial Hackers Online" menu (a single home page link) is ready.', $created, $renamed);
 
@@ -227,7 +227,7 @@ class IH_Admin {
         } else {
             $result = wp_insert_post($post, true);
         }
-        if (is_wp_error($result)) throw new IH_Game_Exception('Could not create the block navigation menu: ' . $result->get_error_message());
+        if (is_wp_error($result)) throw new IH_Game_Exception('Could not create the block navigation menu: ' . esc_html($result->get_error_message()));
         update_option('ih_nav_post_id', (int) $result, false);
     }
 

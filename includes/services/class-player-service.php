@@ -146,7 +146,7 @@ class IH_Player {
             $n, $p->id, $n
         ));
         if (!$ok) {
-            throw new IH_Game_Exception(sprintf('You need %d turn(s) and have %d left. Turns reset daily.', $n, $p->turns_remaining));
+            throw new IH_Game_Exception(sprintf('You need %d turn(s) and have %d left. Turns reset daily.', esc_html($n), esc_html($p->turns_remaining)));
         }
         $p->turns_remaining -= $n;
         if ($p->turns_remaining === 0) {
@@ -171,7 +171,7 @@ class IH_Player {
             'UPDATE %i SET credits = credits - %d WHERE id = %d AND credits >= %d', IH_DB::t('players'),
             $amount, $p->id, $amount
         ));
-        if (!$ok) throw new IH_Game_Exception(sprintf('That costs %s credits; you only have %s.', IH_Game::fmt($amount), IH_Game::fmt($p->credits)));
+        if (!$ok) throw new IH_Game_Exception(sprintf('That costs %s credits; you only have %s.', esc_html(IH_Game::fmt($amount)), esc_html(IH_Game::fmt($p->credits))));
         $p->credits -= $amount;
     }
 
@@ -208,7 +208,7 @@ class IH_Player {
         ));
         if (!$ok) {
             self::refresh($p);   // show the player what they really have now
-            throw new IH_Game_Exception($message);
+            throw new IH_Game_Exception(esc_html($message));
         }
         foreach ($amounts as $col => $qty) $p->$col = (int) $p->$col - $qty;
     }
@@ -351,7 +351,7 @@ class IH_Player {
     public static function move($p, $to) {
         $to = (int) $to;
         if (!in_array($to, self::warps_from($p->sector_id), true)) {
-            throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', IH_Game::subnet($p->sector_id), IH_Game::subnet($to)));
+            throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', esc_html(IH_Game::subnet($p->sector_id)), esc_html(IH_Game::subnet($to))));
         }
         self::spend_turns($p, (int) IH_Settings::get('move_turn_cost'));
         $kicked = IH_Combat::detect($p, $to, 'route');
@@ -397,7 +397,7 @@ class IH_Player {
     public static function autopilot($p, $target) {
         $target = (int) $target;
         $path = IH_Pathfinder::shortestPath(null, (int) $p->sector_id, $target);
-        if (!$path) throw new IH_Game_Exception(sprintf('No known route to subnet %s.', IH_Game::subnet($target)));
+        if (!$path) throw new IH_Game_Exception(sprintf('No known route to subnet %s.', esc_html(IH_Game::subnet($target))));
         if (count($path) === 1) throw new IH_Game_Exception('You are already there.');
         $cost = (int) IH_Settings::get('move_turn_cost');
         $msgs = [];

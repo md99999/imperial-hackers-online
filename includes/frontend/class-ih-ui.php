@@ -107,7 +107,10 @@ class IH_UI {
         if ($p) $list = array_merge(IH_Planets::take_notices($p->id), $list);
         $out = '';
         foreach ($list as $f) {
-            $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(esc_html($f[1])) . '</div>';
+            // Plain text, which may already carry entities: a game exception escapes the values it
+            // puts in its message when it is thrown. wp_kses() with no tags allowed strips any markup
+            // and encodes stray < > & without encoding an existing entity a second time.
+            $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(wp_kses($f[1], [])) . '</div>';
         }
         $out .= $extra;
         if ($out === '') return '';

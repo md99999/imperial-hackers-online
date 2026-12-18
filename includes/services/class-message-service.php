@@ -21,8 +21,8 @@ class IH_Messages {
         $left = max(0, $limit - IH_Throttle::used('mail:' . (int) $p->id, HOUR_IN_SECONDS));
         throw new IH_Game_Exception(sprintf(
             'The net throttles mail to %d messages an hour%s. You can send %s until %s.',
-            $limit, $deliveries > 1 ? ', counting each crewmate a crew message reaches' : '',
-            $left > 0 ? sprintf('%d more', $left) : 'no more', wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS))
+            esc_html($limit), $deliveries > 1 ? ', counting each crewmate a crew message reaches' : '',
+            $left > 0 ? sprintf('%d more', esc_html($left)) : 'no more', esc_html(wp_date(get_option('time_format'), IH_Throttle::window_ends(HOUR_IN_SECONDS)))
         ), 'warning');
     }
 
@@ -37,7 +37,7 @@ class IH_Messages {
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
-        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', esc_html(IH_Game::fmt(self::MAX_LENGTH))));
         $subject = mb_substr('[Crew] ' . ($subject !== '' ? $subject : '(no subject)'), 0, 120);
         self::throttle($p, count($mates));
         $sent = 0;
@@ -60,7 +60,7 @@ class IH_Messages {
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
-        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', esc_html(IH_Game::fmt(self::MAX_LENGTH))));
         self::throttle($p, 1);
         $ok = IH_DB::insert(IH_DB::t('messages'), [
             'sender_player_id' => $p->id, 'recipient_player_id' => $recipient->id,
@@ -87,7 +87,7 @@ class IH_Messages {
         $subject = trim(sanitize_text_field($subject));
         $text = trim(sanitize_textarea_field($text));
         if ($text === '') throw new IH_Game_Exception('Write a message first.');
-        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', IH_Game::fmt(self::MAX_LENGTH)));
+        if (strlen($text) > self::MAX_LENGTH) throw new IH_Game_Exception(sprintf('Keep messages under %s characters.', esc_html(IH_Game::fmt(self::MAX_LENGTH))));
         $subject = mb_substr('Sysop announcement: ' . ($subject !== '' ? $subject : 'news for all hackers'), 0, 120);
         $sent = (int) IH_DB::query($wpdb->prepare(
             'INSERT INTO %i (sender_player_id, recipient_player_id, subject, message_text, is_read, created_at)

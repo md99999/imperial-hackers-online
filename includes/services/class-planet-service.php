@@ -100,7 +100,7 @@ class IH_Planets {
         $planet = self::get($planet_id);
         if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That building is not in this subnet.');
         if (self::is_hostile($p, $planet) && (int) $planet->fighters > 0) {
-            throw new IH_Game_Exception(sprintf('Building security (%s security bots) blocks the door. Defeat them first.', IH_Game::fmt($planet->fighters)));
+            throw new IH_Game_Exception(sprintf('Building security (%s security bots) blocks the door. Defeat them first.', esc_html(IH_Game::fmt($planet->fighters))));
         }
         IH_Player::update($p, ['landed_planet_id' => $planet->id, 'docked_port_id' => 0]);
         return $planet;
@@ -167,7 +167,7 @@ class IH_Planets {
             }
             if (current_time('timestamp') < self::siege_ends($planet)) {
                 throw new IH_Game_Exception(sprintf('The building is under siege, and its owner has been warned. You can claim it from %s if its defences are still down.',
-                    date_i18n('M j, g:i a', self::siege_ends($planet))));
+                    esc_html(date_i18n('M j, g:i a', self::siege_ends($planet)))));
             }
         }
         $previous = (int) $planet->owner_player_id;
@@ -224,10 +224,10 @@ class IH_Planets {
                 throw new IH_Game_Exception('Only the owner can remove or download from this building. Crewmates can assign and upload.');
             }
             if ($data && $qty > IH_Player::holds_free($p)) {
-                throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', IH_Game::fmt(IH_Player::holds_free($p))));
+                throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', esc_html(IH_Game::fmt(IH_Player::holds_free($p)))));
             }
             $ok = IH_DB::query($wpdb->prepare('UPDATE %i SET %i = %i - %d WHERE id = %d AND %i >= %d', $t, $what, $what, $qty, $planet->id, $what, $qty));
-            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? $label : strtolower($label)));
+            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? esc_html($label) : esc_html(strtolower($label))));
             IH_Player::add($p, [$what => $qty]);
             return $data
                 ? sprintf('Downloaded %s datacrons of %s into storage.', IH_Game::fmt($qty), $label)
@@ -236,12 +236,12 @@ class IH_Planets {
 
         if ($qty > (int) $p->$what) {
             throw new IH_Game_Exception($data
-                ? sprintf('Your storage only holds %s datacrons of %s.', IH_Game::fmt($p->$what), $label)
-                : sprintf('Your Room only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
+                ? sprintf('Your storage only holds %s datacrons of %s.', esc_html(IH_Game::fmt($p->$what)), esc_html($label))
+                : sprintf('Your Room only holds %s %s.', esc_html(IH_Game::fmt($p->$what)), esc_html(strtolower($label))));
         }
         if ($what === 'colonists') {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
-            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
+            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', esc_html(IH_Game::fmt($max))));
         }
         // Atomic: two Assigns fired at once must not both spend the same units from the Room.
         IH_Player::take($p, [$what => $qty], $data
@@ -263,7 +263,7 @@ class IH_Planets {
         if (!isset(self::BASTION[$next])) throw new IH_Game_Exception('The Security Stack is already at its maximum level.');
         $req = self::BASTION[$next];
         if ((int) $planet->colonists < $req['colonists']) {
-            throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', $next, IH_Game::fmt($req['colonists']), IH_Game::fmt($planet->colonists)));
+            throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', esc_html($next), esc_html(IH_Game::fmt($req['colonists'])), esc_html(IH_Game::fmt($planet->colonists))));
         }
         IH_Player::spend_credits($p, $req['credits']);
         IH_DB::query($wpdb->prepare('UPDATE %i SET bastion_level = %d WHERE id = %d', IH_DB::t('planets'), $next, $planet->id));
@@ -325,7 +325,7 @@ class IH_Planets {
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         $afford = (int) floor((int) $p->credits / max(1, (int) IH_Settings::get('price_colonist')));
-        if ($qty > $afford) throw new IH_Game_Exception(sprintf('You can afford %s scammers.', IH_Game::fmt($afford)));
+        if ($qty > $afford) throw new IH_Game_Exception(sprintf('You can afford %s scammers.', esc_html(IH_Game::fmt($afford))));
         $cost = $qty * (int) IH_Settings::get('price_colonist');
         IH_Player::spend_credits($p, $cost);
         IH_Player::add($p, ['colonists' => $qty]);

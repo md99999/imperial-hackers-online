@@ -309,23 +309,23 @@ class IH_Ports {
             if ($locked > 0) {
                 throw new IH_Game_Exception(sprintf(
                     'The sysop cut you off after that haggle and will not trade %s with you for another %d minute(s).',
-                    $label, $locked
+                    esc_html($label), esc_html($locked)
                 ), 'warning');
             }
         }
 
         if ($mode === 'selling') {
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', IH_Game::fmt($stock), $label, $datahouse ? 'available' : 'for sale'));
-            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', esc_html(IH_Game::fmt($stock)), esc_html($label), $datahouse ? 'available' : 'for sale'));
+            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', esc_html(IH_Player::holds_free($p))));
             if ($datahouse && $qty > (int) $p->hack_left) {
                 $tool = self::TOOLS[(int) $p->hack_tool]['name'] ?? 'your tool';
                 throw new IH_Game_Exception((int) $p->hack_left > 0
-                    ? sprintf('Your %s can only take %s more datacrons on this connection.', $tool, IH_Game::fmt($p->hack_left))
-                    : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', $tool));
+                    ? sprintf('Your %s can only take %s more datacrons on this connection.', esc_html($tool), esc_html(IH_Game::fmt($p->hack_left)))
+                    : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', esc_html($tool)));
             }
         } else {
-            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d datacrons of %s.', $p->$commodity, $label));
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', IH_Game::fmt($stock), $label));
+            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d datacrons of %s.', esc_html($p->$commodity), esc_html($label)));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', esc_html(IH_Game::fmt($stock)), esc_html($label)));
         }
 
         // Only Syndicates haggle. A DataHouse's cost effort is what it is.
@@ -448,7 +448,7 @@ class IH_Ports {
         set_transient($key, $state, HOUR_IN_SECONDS);
         throw new IH_Game_Exception(sprintf(
             '"%s per unit? Ridiculous! I could do %s." (%d haggle attempt(s) left)',
-            IH_Game::fmt($offer), IH_Game::fmt($state['counter']), $max - $state['attempts']
+            esc_html(IH_Game::fmt($offer)), esc_html(IH_Game::fmt($state['counter'])), esc_html($max - $state['attempts'])
         ), 'warning');
     }
 
@@ -491,9 +491,9 @@ class IH_Ports {
         $qty = (int) $qty;
         list($label, $unit, $max) = $catalog[$item];
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', IH_Game::fmt($max)));
-        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more Shell Companies.', IH_Game::fmt($max)));
-        if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', IH_Game::fmt($max), strtolower($label)));
+        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', esc_html(IH_Game::fmt($max))));
+        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more Shell Companies.', esc_html(IH_Game::fmt($max))));
+        if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', esc_html(IH_Game::fmt($max)), esc_html(strtolower($label))));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);

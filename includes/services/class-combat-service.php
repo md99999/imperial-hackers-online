@@ -62,7 +62,7 @@ class IH_Combat {
         list($usable) = IH_Player::defense($p);
         if ($fighters > $usable) {
             throw new IH_Game_Exception(sprintf('Your computer can direct %s security bots (your Room holds %s, and a %s runs up to %s).',
-                IH_Game::fmt($usable), IH_Game::fmt($p->fighters), IH_Player::ship($p)['name'], IH_Game::fmt(IH_Player::ship($p)['max_fighters'])));
+                esc_html(IH_Game::fmt($usable)), esc_html(IH_Game::fmt($p->fighters)), esc_html(IH_Player::ship($p)['name']), esc_html(IH_Game::fmt(IH_Player::ship($p)['max_fighters']))));
         }
         IH_Player::spend_turns($p, (int) IH_Settings::get('attack_turn_cost'));
         try {
@@ -572,7 +572,7 @@ class IH_Combat {
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > (int) $p->shield_points) throw new IH_Game_Exception(sprintf('You only have %s honeypots.', IH_Game::fmt($p->shield_points)));
+        if ($qty > (int) $p->shield_points) throw new IH_Game_Exception(sprintf('You only have %s honeypots.', esc_html(IH_Game::fmt($p->shield_points))));
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile defences hold this subnet. Clear them first.');

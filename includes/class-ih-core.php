@@ -8,6 +8,10 @@ if (!defined('ABSPATH')) exit;
 /**
  * Thrown by services when a player action cannot be completed.
  * The message is shown to the player; $type controls the flash colour.
+ *
+ * The message is HTML-safe text: wherever one is thrown, every value put into it goes through
+ * esc_html() there, so it is safe even if it ever reaches a page uncaught. Where it is shown, it is
+ * printed through wp_kses() with no tags allowed, which keeps those entities as they are.
  */
 class IH_Game_Exception extends Exception {
     public $type;
