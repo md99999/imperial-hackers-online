@@ -59,7 +59,7 @@ class IH_Admin {
         // is_scalar first: sanitize_key() throws a TypeError on an array, and ?page[]=x is
         // the sort of thing a scanner tries. Everything else here reads a posted field through
         // post(), which already discards non-scalars.
-        $page = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key($_GET['page']) : 'ih_dashboard';
+        $page = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'ih_dashboard'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin screen to show; changes nothing.
         // The view file comes only from the fixed SCREENS list, never from the request itself.
         $view = isset(self::SCREENS[$page]) ? self::SCREENS[$page][1] : 'dashboard';
         if (!preg_match('/^[a-z_]+$/', $view)) $view = 'dashboard';
@@ -70,10 +70,19 @@ class IH_Admin {
     }
 
     /** Opens an admin-post form for $action with nonce. */
-    public static function form_open($action, $attrs = '') {
-        return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" ' . $attrs . '>'
-            . '<input type="hidden" name="action" value="ih_' . esc_attr($action) . '">'
-            . wp_nonce_field('ih_admin_' . $action, '_ihnonce', true, false);
+    /**
+     * Prints the opening of an admin-post form for one of the game's admin actions, with its nonce.
+     *
+     * @param string $action  the handler, without the ih_ prefix
+     * @param string $confirm a question the browser asks before submitting, if any (plain text)
+     * @param string $style   inline CSS for the form, if any
+     */
+    public static function print_form_open($action, $confirm = '', $style = '') {
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"'
+            . ($confirm !== '' ? ' onsubmit="' . esc_attr('return confirm(' . wp_json_encode($confirm) . ');') . '"' : '')
+            . ($style !== '' ? ' style="' . esc_attr($style) . '"' : '')
+            . '><input type="hidden" name="action" value="ih_' . esc_attr($action) . '">';
+        wp_nonce_field('ih_admin_' . $action, '_ihnonce');
     }
 
     public static function notice($type, $message) {
@@ -89,7 +98,7 @@ class IH_Admin {
         if (!$list) return;
         delete_transient($key);
         foreach ($list as $n) {
-            echo '<div class="notice notice-' . esc_attr($n[0]) . ' is-dismissible"><p>' . esc_html($n[1]) . '</p></div>';
+            echo '<div class="notice notice-' . esc_attr($n[0]) . ' is-dismissible"><p>' . wp_kses($n[1], []) . '</p></div>';
         }
     }
 
@@ -112,14 +121,23 @@ class IH_Admin {
 
     /** A posted field as a string; non-scalars are discarded so sanitisers get what they expect. */
     private static function post($name, $default = '') {
+        // Only called from the do_* handlers, which handle() reaches after check_admin_referer().
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handle().
         if (!isset($_POST[$name]) || !is_scalar($_POST[$name])) return $default;
+        // Raw on purpose: each handler applies the sanitiser its field needs (int casts,
+        // sanitize_key(), sanitize_text_field(), IH_Settings::update()'s per-key checks).
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above.
         return wp_unslash((string) $_POST[$name]);
     }
 
     /** A posted array of settings, keys and values reduced to strings. */
     private static function post_array($name) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handle() before any handler runs.
         if (empty($_POST[$name]) || !is_array($_POST[$name])) return [];
         $out = [];
+        // Keys are reduced with sanitize_key() and values to strings here; IH_Settings::update()
+        // then checks each value against its own key's rules.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above.
         foreach (wp_unslash($_POST[$name]) as $key => $value) {
             if (is_scalar($value)) $out[sanitize_key($key)] = (string) $value;
         }
@@ -158,7 +176,7 @@ class IH_Admin {
         // that listed every page) are removed.
         $menu = wp_get_nav_menu_object('Imperial Hackers Online');
         $menu_id = $menu ? $menu->term_id : wp_create_nav_menu('Imperial Hackers Online');
-        if (is_wp_error($menu_id)) throw new IH_Game_Exception('Could not create the menu: ' . $menu_id->get_error_message());
+        if (is_wp_error($menu_id)) throw new IH_Game_Exception('Could not create the menu: ' . esc_html($menu_id->get_error_message()));
         $home_item = 0;
         foreach ((array) wp_get_nav_menu_items($menu_id) as $item) {
             if (!$item) continue;
@@ -173,7 +191,7 @@ class IH_Admin {
             'menu-item-object-id' => $ids['dashboard'], 'menu-item-type' => 'post_type',
             'menu-item-status' => 'publish', 'menu-item-parent-id' => 0, 'menu-item-position' => 1,
         ]);
-        if (is_wp_error($item_id)) throw new IH_Game_Exception('Could not add the menu item: ' . $item_id->get_error_message());
+        if (is_wp_error($item_id)) throw new IH_Game_Exception('Could not add the menu item: ' . esc_html($item_id->get_error_message()));
 
         $msg = sprintf('%d page(s) created, %d renamed to the "Imperial Hackers - ..." titles; the "Imperial Hackers Online" menu (a single home page link) is ready.', $created, $renamed);
 
@@ -218,7 +236,7 @@ class IH_Admin {
         } else {
             $result = wp_insert_post($post, true);
         }
-        if (is_wp_error($result)) throw new IH_Game_Exception('Could not create the block navigation menu: ' . $result->get_error_message());
+        if (is_wp_error($result)) throw new IH_Game_Exception('Could not create the block navigation menu: ' . esc_html($result->get_error_message()));
         update_option('ih_nav_post_id', (int) $result, false);
     }
 
@@ -289,10 +307,10 @@ class IH_Admin {
         global $wpdb;
         $id = (int) self::post('player_id');
         $sector = (int) self::post('sector_id');
-        if (!$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $sector))) {
+        if (!IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE id = %d', IH_DB::t('sectors'), $sector))) {
             throw new IH_Game_Exception('That subnet does not exist.');
         }
-        $wpdb->update(IH_DB::t('players'), [
+        IH_DB::update(IH_DB::t('players'), [
             'turns_remaining' => max(0, (int) self::post('turns_remaining')),
             'credits' => max(0, (int) self::post('credits')),
             'fighters' => max(0, (int) self::post('fighters')),
@@ -307,11 +325,11 @@ class IH_Admin {
         $p = IH_Player::get((int) self::post('player_id'));
         if (!$p) throw new IH_Game_Exception('Hacker not found.');
         if ((int) $p->team_id) IH_Teams::leave($p);
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('explored'), ['player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
-        $wpdb->delete(IH_DB::t('players'), ['id' => $p->id]);
+        IH_DB::update(IH_DB::t('planets'), ['owner_player_id' => 0, 'team_id' => 0], ['owner_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('fleets'), ['owner_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('explored'), ['player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('messages'), ['recipient_player_id' => $p->id]);
+        IH_DB::delete(IH_DB::t('players'), ['id' => $p->id]);
         IH_Log::admin('player', sprintf('Deleted hacker %s (#%d).', $p->alias_name, $p->id));
         self::notice('success', sprintf('Deleted %s. Their buildings are now unclaimed.', $p->alias_name));
     }
@@ -334,7 +352,7 @@ class IH_Admin {
 
     private static function do_ports_restock() {
         global $wpdb;
-        $wpdb->query('UPDATE ' . IH_DB::t('ports') . ' SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max, spec_qty = spec_max');
+        IH_DB::query($wpdb->prepare('UPDATE %i SET ore_qty = ore_max, org_qty = org_max, equ_qty = equ_max, spec_qty = spec_max', IH_DB::t('ports')));
         IH_Log::admin('ports', 'All systems fully restocked.');
         self::notice('success', 'All systems restocked to capacity.');
     }

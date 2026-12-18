@@ -36,9 +36,12 @@ class IH_Universe_Forge {
         $o = wp_parse_args($opts, self::defaults());
         $n = max(self::MIN_SECTORS, min(self::MAX_SECTORS, (int) $o['sectors']));
         $fed = max(1, min((int) IH_Settings::get('core_sectors'), (int) ($n / 10)));
-        $seed = (int) $o['seed'] ?: mt_rand(1, 999999999);
-        mt_srand($seed);
-        if (function_exists('set_time_limit')) @set_time_limit(600);
+        $seed = (int) $o['seed'] ?: (int) wp_rand(1, 999999999);
+        // The forge draws from PHP's seeded generator on purpose, so that a seed always forges the
+        // same universe (the seed is shown to the admin and stored). Gameplay never uses it: see
+        // IH_Game::rand(). The generator is reseeded at random again once the forge is done.
+        mt_srand($seed); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- reproducible generation from a seed; see above.
+        if (function_exists('set_time_limit')) @set_time_limit(600); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged, WordPress.PHP.NoSilencedErrors.Discouraged -- forging a large network can outlast the default limit; admin-only, and some hosts disable the function.
         $started = microtime(true);
 
         self::wipe();
@@ -65,6 +68,7 @@ class IH_Universe_Forge {
             if ($id > $fed && ($home === 0 || $d > $dist[$home])) $home = $id;
         }
         $fleets = IH_Factions::seed($open, $home, $graph, (int) $o['faction_strength']);
+        mt_srand(); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- back to a random seed, so nothing after the forge can be predicted from the universe's seed.
 
         IH_Pathfinder::flush();
         $summary = [
@@ -84,8 +88,8 @@ class IH_Universe_Forge {
         global $wpdb;
         foreach (IH_DB::TABLES as $table) {
             if ($table === 'admin_log') continue;
-            if ($wpdb->query('TRUNCATE TABLE ' . IH_DB::t($table)) === false) {
-                $wpdb->query('DELETE FROM ' . IH_DB::t($table));
+            if (IH_DB::query($wpdb->prepare('TRUNCATE TABLE %i', IH_DB::t($table))) === false) {
+                IH_DB::query($wpdb->prepare('DELETE FROM %i', IH_DB::t($table)));
             }
         }
         delete_option('ih_universe');
@@ -110,8 +114,8 @@ class IH_Universe_Forge {
             $c = $slot % $cols;
             $r = intdiv($slot, $cols);
             $points[] = [
-                'x' => round(($c + mt_rand(15, 85) / 100) * $cw, 1),
-                'y' => round(($r + mt_rand(15, 85) / 100) * $ch, 1),
+                'x' => round(($c + mt_rand(15, 85) / 100) * $cw, 1), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                'y' => round(($r + mt_rand(15, 85) / 100) * $ch, 1), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 'c' => $c, 'r' => $r,
             ];
         }
@@ -164,7 +168,7 @@ class IH_Universe_Forge {
     }
 
     private function weighted(array $weights) {
-        $roll = mt_rand(1, array_sum($weights));
+        $roll = mt_rand(1, array_sum($weights)); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
         foreach ($weights as $value => $w) {
             if (($roll -= $w) <= 0) return $value;
         }
@@ -228,7 +232,7 @@ class IH_Universe_Forge {
         $made = 0;
         foreach ($pairs as $pair) {
             if ($made >= $target) break;
-            if (mt_rand(0, 1)) $pair = [$pair[1], $pair[0]];
+            if (mt_rand(0, 1)) $pair = [$pair[1], $pair[0]]; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
             list($from, $to) = $pair; // remove from -> to, leaving only to -> from
             if (count($graph[$from]) < 2) continue;
             $before = $graph[$from];
@@ -261,12 +265,45 @@ class IH_Universe_Forge {
         return $nebula;
     }
 
-    private function insert_rows($table, $columns, $placeholders, $rows) {
+    /**
+     * Bulk inserts, 500 rows to a statement. Each table's column list and row placeholders are
+     * written out literally so every statement is fully prepared.
+     */
+    private function insert_rows($table, array $rows) {
         global $wpdb;
         foreach (array_chunk($rows, 500) as $chunk) {
-            $values = [];
-            foreach ($chunk as $row) $values[] = $wpdb->prepare('(' . $placeholders . ')', $row);
-            $wpdb->query('INSERT INTO ' . IH_DB::t($table) . ' (' . $columns . ') VALUES ' . implode(',', $values));
+            $args = array_merge([IH_DB::t($table)], ...array_map('array_values', $chunk));
+            switch ($table) {
+                case 'sectors':
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                        'INSERT INTO %i (id, x, y, nebula, is_core, beacon) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %f, %f, %s, %d, %s)')),
+                        $args
+                    ));
+                    break;
+                case 'warps':
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                        'INSERT INTO %i (from_sector, to_sector) VALUES ' . implode(',', array_fill(0, count($chunk), '(%d, %d)')),
+                        $args
+                    ));
+                    break;
+                case 'ports':
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                        'INSERT INTO %i (sector_id, port_name, port_class, ore_qty, ore_max, org_qty, org_max, equ_qty, equ_max, spec_commodity, spec_mode, spec_qty, spec_max) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %s, %d, %d, %d, %d, %d, %d, %d, %s, %s, %d, %d)')),
+                        $args
+                    ));
+                    break;
+                case 'planets':
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                        'INSERT INTO %i (sector_id, planet_name, planet_class, owner_player_id, fighters, created_at) VALUES '
+                            . implode(',', array_fill(0, count($chunk), '(%d, %s, %s, %d, %d, %s)')),
+                        $args
+                    ));
+                    break;
+                default:
+                    throw new InvalidArgumentException('No bulk insert is defined for that table.');
+            }
         }
     }
 
@@ -276,7 +313,7 @@ class IH_Universe_Forge {
             $beacon = $id === 1 ? 'Aurelia - Home of the Imperium Hackers Group' : ($id <= $fed ? 'Imperial Core - no attacks, no raids' : '');
             $rows[] = [$id, $s['x'], $s['y'], $nebula[$id], $id <= $fed ? 1 : 0, $beacon];
         }
-        $this->insert_rows('sectors', 'id, x, y, nebula, is_core, beacon', '%d, %f, %f, %s, %d, %s', $rows);
+        $this->insert_rows('sectors', $rows);
     }
 
     private function insert_warps($graph) {
@@ -284,7 +321,7 @@ class IH_Universe_Forge {
         foreach ($graph as $from => $tos) {
             foreach ($tos as $to) $rows[] = [$from, $to];
         }
-        $this->insert_rows('warps', 'from_sector, to_sector', '%d, %d', $rows);
+        $this->insert_rows('warps', $rows);
         return count($rows);
     }
 
@@ -350,24 +387,24 @@ class IH_Universe_Forge {
         $core_datahouses = 0;
         foreach (array_keys($sectors) as $id) {
             $seed_core = $id > 1 && $id <= $fed && $id !== $drydock && $core_datahouses < 2;
-            if ($id === 1 || $id === $drydock || (!$seed_core && mt_rand(1, 100) > $density)) continue;
-            $class = $seed_core ? mt_rand(4, 7) : $this->weighted($class_weights);
+            if ($id === 1 || $id === $drydock || (!$seed_core && mt_rand(1, 100) > $density)) continue; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+            $class = $seed_core ? mt_rand(4, 7) : $this->weighted($class_weights); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
             if ($id <= $fed && IH_Ports::kind($class) === 'DataHouse') $core_datahouses++;
             $row = [$id, self::port_name($class, $used_names), $class];
             for ($i = 0; $i < 3; $i++) {
-                $max = mt_rand(100, 350) * 10;
-                $row[] = (int) ($max * mt_rand(50, 100) / 100);
+                $max = mt_rand(100, 350) * 10; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                $row[] = (int) ($max * mt_rand(50, 100) / 100); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 $row[] = $max;
             }
             // Roughly 13% of ports near Aurelia, rising to about a third far out.
             $hops = isset($dist[$id]) ? min(20, (int) $dist[$id]) : 10;
-            if ($specialists && mt_rand(1, 100) <= 12 + $hops) {
-                $spec_max = mt_rand(8, 40) * 10;
+            if ($specialists && mt_rand(1, 100) <= 12 + $hops) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                $spec_max = mt_rand(8, 40) * 10; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 $row = array_merge($row, [
                     $specialists[array_rand($specialists)],
                     // A DataHouse only ever has Crypto Vaults available; only Syndicates buy them.
-                    IH_Ports::kind($class) === 'DataHouse' || mt_rand(0, 1) ? 'S' : 'B',
-                    (int) ($spec_max * mt_rand(40, 100) / 100),
+                    IH_Ports::kind($class) === 'DataHouse' || mt_rand(0, 1) ? 'S' : 'B', // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                    (int) ($spec_max * mt_rand(40, 100) / 100), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                     $spec_max,
                 ]);
                 $this->specialist_ports++;
@@ -376,9 +413,7 @@ class IH_Universe_Forge {
             }
             $rows[] = $row;
         }
-        $this->insert_rows('ports',
-            'sector_id, port_name, port_class, ore_qty, ore_max, org_qty, org_max, equ_qty, equ_max, spec_commodity, spec_mode, spec_qty, spec_max',
-            '%d, %s, %d, %d, %d, %d, %d, %d, %d, %s, %s, %d, %d', $rows);
+        $this->insert_rows('ports', $rows);
         return count($rows);
     }
 
@@ -400,8 +435,7 @@ class IH_Universe_Forge {
                 $rows[] = [$sid, self::planet_name(), IH_Planets::random_class(), 0, 0, $now];
             }
         }
-        $this->insert_rows('planets', 'sector_id, planet_name, planet_class, owner_player_id, fighters, created_at',
-            '%d, %s, %s, %d, %d, %s', $rows);
+        $this->insert_rows('planets', $rows);
         return count($rows);
     }
 
@@ -409,7 +443,7 @@ class IH_Universe_Forge {
     public static function validate() {
         global $wpdb;
         $out = [];
-        $sectors = array_map('intval', $wpdb->get_col('SELECT id FROM ' . IH_DB::t('sectors')));
+        $sectors = array_map('intval', IH_DB::col($wpdb->prepare('SELECT id FROM %i', IH_DB::t('sectors'))));
         $n = count($sectors);
         if (!$n) return [['error', 'No network exists. Found the network.']];
         $out[] = ['ok', sprintf('%s subnets present.', IH_Game::fmt($n))];
@@ -432,15 +466,15 @@ class IH_Universe_Forge {
         $out[] = $fwd === $n ? ['ok', 'Every subnet is reachable from Aurelia.'] : ['error', ($n - $fwd) . ' subnets cannot be reached from Aurelia.'];
         $out[] = $back === $n ? ['ok', 'Every subnet can find its way back to Aurelia.'] : ['error', ($n - $back) . ' subnets are one-way traps with no route back to Aurelia.'];
 
-        $classes = $wpdb->get_results('SELECT port_class, COUNT(*) c FROM ' . IH_DB::t('ports') . ' GROUP BY port_class ORDER BY port_class');
+        $classes = IH_DB::results($wpdb->prepare('SELECT port_class, COUNT(*) c FROM %i GROUP BY port_class ORDER BY port_class', IH_DB::t('ports')));
         $parts = [];
         $has = [];
         foreach ($classes as $c) { $parts[] = IH_Ports::class_code($c->port_class) . ': ' . $c->c; $has[(int) $c->port_class] = true; }
         $out[] = ['ok', 'Systems by class - ' . implode(', ', $parts)];
         if (empty($has[IH_Ports::ARMORY])) $out[] = ['error', 'The Imperial Store (class 0) is missing.'];
         if (empty($has[IH_Ports::SHIPYARD])) $out[] = ['error', 'The Imperial Network Building (class 9) is missing.'];
-        if (!$wpdb->get_var('SELECT id FROM ' . IH_DB::t('planets') . " WHERE planet_class = 'C'")) $out[] = ['error', 'Aurelia Prime, the Crown building, is missing.'];
-        $orphans = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('players') . ' p LEFT JOIN ' . IH_DB::t('sectors') . ' s ON s.id = p.sector_id WHERE s.id IS NULL');
+        if (!IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE planet_class = \'C\'', IH_DB::t('planets')))) $out[] = ['error', 'Aurelia Prime, the Crown building, is missing.'];
+        $orphans = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i p LEFT JOIN %i s ON s.id = p.sector_id WHERE s.id IS NULL', IH_DB::t('players'), IH_DB::t('sectors')));
         if ($orphans) $out[] = ['error', "$orphans hackers are in subnets that do not exist."];
         return $out;
     }
@@ -452,11 +486,11 @@ class IH_Universe_Forge {
         return [
             'exported_at' => current_time('mysql'),
             'universe' => get_option('ih_universe'),
-            'sectors' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('sectors') . ' ORDER BY id', ARRAY_A),
+            'sectors' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY id', IH_DB::t('sectors')), ARRAY_A),
             'warps' => $warps,
-            'ports' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports') . ' ORDER BY sector_id', ARRAY_A),
-            'planets' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' ORDER BY sector_id', ARRAY_A),
-            'fleets' => $wpdb->get_results('SELECT * FROM ' . IH_DB::t('fleets') . ' ORDER BY sector_id', ARRAY_A),
+            'ports' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('ports')), ARRAY_A),
+            'planets' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('planets')), ARRAY_A),
+            'fleets' => IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id', IH_DB::t('fleets')), ARRAY_A),
         ];
     }
 }

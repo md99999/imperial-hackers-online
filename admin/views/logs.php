@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) exit;
 global $wpdb;
 $ih_security_like = $wpdb->esc_like(IH_Log::SECURITY_PREFIX) . '%';
-$log = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('admin_log') . ' WHERE event_type NOT LIKE %s ORDER BY id DESC LIMIT 200', $ih_security_like));
-$security = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('admin_log') . ' WHERE event_type LIKE %s ORDER BY id DESC LIMIT 200', $ih_security_like));
+$log = IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE event_type NOT LIKE %s ORDER BY id DESC LIMIT 200', IH_DB::t('admin_log'), $ih_security_like));
+$security = IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE event_type LIKE %s ORDER BY id DESC LIMIT 200', IH_DB::t('admin_log'), $ih_security_like));
 $news = IH_Messages::news(100);
 ?>
 <h2>Security events</h2>

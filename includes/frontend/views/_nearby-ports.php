@@ -36,15 +36,15 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
                 $ih_reachable = (int) $p->turns_remaining >= $ih_turns;
                 $ih_risk = IH_Pathfinder::route_risk($p, IH_Pathfinder::shortestPath(null, (int) $p->sector_id, (int) $ih_port->sector_id)); ?>
                 <tr<?php echo $ih_reachable ? '' : ' class="ih-dim"'; ?>>
-                    <td><?php echo IH_UI::fly_to($p, $ih_port->sector_id, $ih_turns, null, true); ?></td>
+                    <td><?php echo wp_kses(IH_UI::fly_to($p, $ih_port->sector_id, $ih_turns, null, true), IH_UI::allowed_html()); ?></td>
                     <td><?php echo esc_html($ih_port->port_name); ?></td>
-                    <td><?php echo IH_UI::kind_cell($ih_port); ?></td>
-                    <td><?php echo IH_UI::pattern($ih_port); ?></td>
+                    <td><?php echo wp_kses(IH_UI::kind_cell($ih_port), IH_UI::allowed_html()); ?></td>
+                    <td><?php echo wp_kses(IH_UI::pattern($ih_port), IH_UI::allowed_html()); ?></td>
                     <td><?php echo (int) $ih_hops; ?></td>
                     <td><?php echo (int) $ih_turns; ?></td>
-                    <td><?php echo IH_UI::risk_badge($ih_risk); ?></td>
+                    <td><?php echo wp_kses(IH_UI::risk_badge($ih_risk), IH_UI::allowed_html()); ?></td>
                     <td><?php if ($ih_reachable) {
-                            echo IH_UI::button('fly', IH_UI::connect_label($ih_port, true), ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo wp_kses(IH_UI::button('fly', IH_UI::connect_label($ih_port, true), ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small'), IH_UI::allowed_html());
                         } else {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } ?></td>

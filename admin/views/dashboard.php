@@ -1,21 +1,26 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$count = function ($table, $where = '') use ($wpdb) {
-    return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t($table) . ($where ? ' WHERE ' . $where : ''));
+$count = function ($table) use ($wpdb) {
+    return (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t($table)));
 };
+$active_today = (int) IH_DB::value($wpdb->prepare(
+    'SELECT COUNT(*) FROM %i WHERE last_seen >= %s',
+    IH_DB::t('players'), gmdate('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)
+));
+$counter_hack_groups = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE owner_player_id = 0', IH_DB::t('fleets')));
 $universe = get_option('ih_universe');
 $ids = get_option('ih_page_ids', []);
 $locations = get_registered_nav_menus();
 ?>
 <div class="ih-cards">
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('sectors')); ?></strong>Subnets</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('ports')); ?></strong>Systems</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('planets')); ?></strong>Buildings</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players')); ?></strong>Hackers</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('teams')); ?></strong>Crews</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('players', "last_seen >= '" . esc_sql(date('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS)) . "'")); ?></strong>Active today</div>
-    <div class="ih-card"><strong><?php echo IH_Game::fmt($count('fleets', 'owner_player_id = 0')); ?></strong>Colonial Counter Hack Team groups</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($count('sectors'))); ?></strong>Subnets</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($count('ports'))); ?></strong>Systems</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($count('planets'))); ?></strong>Buildings</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($count('players'))); ?></strong>Hackers</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($count('teams'))); ?></strong>Crews</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($active_today)); ?></strong>Active today</div>
+    <div class="ih-card"><strong><?php echo esc_html(IH_Game::fmt($counter_hack_groups)); ?></strong>Colonial Counter Hack Team groups</div>
 </div>
 
 <?php if (!$universe) : ?>
@@ -37,7 +42,7 @@ $locations = get_registered_nav_menus();
         <h3 class="<?php echo $issue['level'] === 'error' ? 'ih-error' : 'ih-warning'; ?>" style="margin-bottom:4px">
             <?php echo esc_html($issue['title']); ?>
         </h3>
-        <?php echo $issue['body']; ?>
+        <?php echo wp_kses_post($issue['body']); ?>
     <?php endforeach; endif; ?>
     <p class="description">Building an installable zip from the repository is covered in the plugin's
         <code>README.md</code>, under <em>Building a release zip</em>.</p>
@@ -76,7 +81,7 @@ $locations = get_registered_nav_menus();
         <?php endforeach; ?>
         </tbody>
     </table>
-    <?php echo IH_Admin::form_open('setup_pages'); ?>
+    <?php IH_Admin::print_form_open('setup_pages'); ?>
         <?php $block_theme = function_exists('wp_is_block_theme') && wp_is_block_theme(); ?>
         <p>
             <label for="ih-menu-location">Assign menu to theme location:</label>

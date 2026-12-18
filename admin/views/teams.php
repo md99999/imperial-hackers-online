@@ -16,7 +16,7 @@ $teams = IH_Teams::all();
             <td><?php echo (int) $t->combat_medals; ?></td>
             <td><?php echo esc_html($t->created_at); ?></td>
             <td>
-                <?php echo IH_Admin::form_open('team_disband'); ?>
+                <?php IH_Admin::print_form_open('team_disband'); ?>
                     <input type="hidden" name="team_id" value="<?php echo (int) $t->id; ?>">
                     <button class="button button-small button-link-delete" onclick="return confirm('Disband this crew?');">Disband</button>
                 </form>

@@ -194,7 +194,7 @@ $ih_faq = [
 <?php if (IH_Shortcodes::att('logo', '1') !== '0') { $ih_logo_small = !empty($p) || IH_Shortcodes::att('compact', false); include IH_PATH . 'includes/frontend/views/_logo.php'; } ?>
 <div class="ih-panel ih-faq">
     <h2>Frequently asked questions</h2>
-    <p class="ih-small ih-dim">Click a question to open its answer. The full rules are in <?php echo $ih_url('howto', 'How to Play'); ?>.</p>
+    <p class="ih-small ih-dim">Click a question to open its answer. The full rules are in <?php echo esc_html($ih_url('howto', 'How to Play')); ?>.</p>
     <?php foreach ($ih_faq as $ih_q => $ih_a) : ?>
         <details class="ih-help ih-faq-item">
             <summary><?php echo esc_html($ih_q); ?></summary>

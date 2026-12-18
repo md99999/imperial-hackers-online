@@ -18,10 +18,10 @@ class IH_Discovery {
     public static function first_visit($p) {
         if (IH_Game::is_core($p->sector_id)) return [];
         IH_Player::add($p, ['experience' => 1]);
-        if (mt_rand(1, 100) > (int) IH_Settings::get('discovery_chance')) {
+        if (IH_Game::rand(1, 100) > (int) IH_Settings::get('discovery_chance')) {
             return [sprintf('Subnet %s added to your charts. (+1 experience)', IH_Game::subnet($p->sector_id))];
         }
-        $roll = mt_rand(1, array_sum(self::FINDS));
+        $roll = IH_Game::rand(1, array_sum(self::FINDS));
         foreach (self::FINDS as $kind => $weight) {
             if (($roll -= $weight) <= 0) break;
         }
@@ -43,7 +43,7 @@ class IH_Discovery {
     }
 
     private static function credit_find($p, $min, $max) {
-        $credits = mt_rand($min, $max);
+        $credits = IH_Game::rand($min, $max);
         IH_Player::add($p, ['credits' => $credits]);
         return $credits;
     }
@@ -51,7 +51,7 @@ class IH_Discovery {
     private static function find_salvage($p) {
         $dump = self::dump_name();
         $commodity = array_rand(IH_Game::COMMODITIES);
-        $qty = min(mt_rand(5, 25), IH_Player::holds_free($p));
+        $qty = min(IH_Game::rand(5, 25), IH_Player::holds_free($p));
         if ($qty <= 0) {
             $credits = self::credit_find($p, 50, 150);
             return sprintf('Your scan turns up %s. Your storage is full, so you sell the login instead: %s credits.', $dump, IH_Game::fmt($credits));
@@ -68,7 +68,7 @@ class IH_Discovery {
     }
 
     private static function find_fighters($p) {
-        $qty = mt_rand(5, 30);
+        $qty = IH_Game::rand(5, 30);
         IH_Player::add($p, ['fighters' => $qty]);
         self::report($p, sprintf('took over %d abandoned security bots.', $qty));
         return sprintf('%d abandoned security bots, still running default credentials, now answer to you. They join your Room.', $qty);
@@ -85,9 +85,9 @@ class IH_Discovery {
 
     private static function find_ambush($p) {
         global $wpdb;
-        $wpdb->insert(IH_DB::t('fleets'), [
+        IH_DB::insert(IH_DB::t('fleets'), [
             'faction' => IH_Factions::REAVER_PIRATES, 'owner_player_id' => 0,
-            'sector_id' => $p->sector_id, 'fighter_count' => mt_rand(15, 50), 'fleet_mode' => 'offensive',
+            'sector_id' => $p->sector_id, 'fighter_count' => IH_Game::rand(15, 50), 'fleet_mode' => 'offensive',
             'created_at' => current_time('mysql'),
         ]);
         self::report($p, 'connected to a Colonial Counter Hack Team honeypot, and the connection set off an alert in the Sentinel Corps SIEM.');
@@ -104,7 +104,7 @@ class IH_Discovery {
             return 'An intrusion detection system flags your connection. With nothing in storage, there is nothing for it to wipe.';
         }
         $commodity = $carried[array_rand($carried)];
-        $lost = max(1, (int) round((int) $p->$commodity * mt_rand(10, 35) / 100));
+        $lost = max(1, (int) round((int) $p->$commodity * IH_Game::rand(10, 35) / 100));
         IH_Player::add($p, [$commodity => -$lost]);
         self::report($p, sprintf('lost %d datacrons of %s to an intrusion detection system.', $lost, IH_Game::label($commodity)));
         return sprintf('An intrusion detection system catches you mid-copy and wipes %d datacrons of %s from storage.',
@@ -113,7 +113,7 @@ class IH_Discovery {
 
     /** An Imperial auditor takes the Imperium's cut from hackers passing through. */
     private static function find_tithe($p) {
-        $due = min((int) $p->credits, max(50, (int) round((int) $p->credits * mt_rand(3, 8) / 100)));
+        $due = min((int) $p->credits, max(50, (int) round((int) $p->credits * IH_Game::rand(3, 8) / 100)));
         if ($due < 1) {
             return "An Imperial auditor comes for the Imperium's cut, finds your accounts empty, and lets you go.";
         }
@@ -125,11 +125,11 @@ class IH_Discovery {
     /** @return array zone name => [subnets, charted by this hacker], excluding the Imperial Core */
     public static function nebulae($p) {
         global $wpdb;
-        $rows = $wpdb->get_results($wpdb->prepare(
+        $rows = IH_DB::results($wpdb->prepare(
             'SELECT s.nebula, COUNT(*) total, SUM(e.sector_id IS NOT NULL) charted
-             FROM ' . IH_DB::t('sectors') . ' s
-             LEFT JOIN ' . IH_DB::t('explored') . ' e ON e.sector_id = s.id AND e.player_id = %d
-             WHERE s.is_core = 0 GROUP BY s.nebula ORDER BY s.nebula', $p->id
+             FROM %i s
+             LEFT JOIN %i e ON e.sector_id = s.id AND e.player_id = %d
+             WHERE s.is_core = 0 GROUP BY s.nebula ORDER BY s.nebula', IH_DB::t('sectors'), IH_DB::t('explored'), $p->id
         ));
         $out = [];
         foreach ($rows as $r) $out[$r->nebula] = [(int) $r->total, (int) $r->charted];
@@ -142,8 +142,8 @@ class IH_Discovery {
         if (!in_array((int) $port->port_class, [IH_Ports::ARMORY, IH_Ports::SHIPYARD], true)) {
             throw new IH_Game_Exception('Network charts are sold only at the Imperial Store and the Imperial Network Building.');
         }
-        $sectors = array_map('intval', $wpdb->get_col($wpdb->prepare(
-            'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE nebula = %s AND is_core = 0', $nebula
+        $sectors = array_map('intval', IH_DB::col($wpdb->prepare(
+            'SELECT id FROM %i WHERE nebula = %s AND is_core = 0', IH_DB::t('sectors'), $nebula
         )));
         if (!$sectors) throw new IH_Game_Exception('No such zone is known to the Imperium cartographers.');
         IH_Player::spend_credits($p, (int) IH_Settings::get('price_nebula_chart'));

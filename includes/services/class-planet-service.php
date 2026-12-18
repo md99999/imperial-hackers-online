@@ -62,17 +62,17 @@ class IH_Planets {
 
     public static function get($id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE id = %d', $id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('planets'), $id));
     }
 
     public static function in_sector($sector_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE sector_id = %d ORDER BY id', $sector_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE sector_id = %d ORDER BY id', IH_DB::t('planets'), $sector_id));
     }
 
     public static function owned_by($player_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE owner_player_id = %d ORDER BY sector_id', IH_DB::t('planets'), $player_id));
     }
 
     /** Yours, or your crew's: crewmates share buildings. */
@@ -83,7 +83,7 @@ class IH_Planets {
 
     public static function team_planets($team_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE team_id = %d AND owner_player_id > 0 ORDER BY sector_id', $team_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE team_id = %d AND owner_player_id > 0 ORDER BY sector_id', IH_DB::t('planets'), $team_id));
     }
 
     public static function is_hostile($p, $planet) {
@@ -100,7 +100,7 @@ class IH_Planets {
         $planet = self::get($planet_id);
         if (!$planet || (int) $planet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('That building is not in this subnet.');
         if (self::is_hostile($p, $planet) && (int) $planet->fighters > 0) {
-            throw new IH_Game_Exception(sprintf('Building security (%s security bots) blocks the door. Defeat them first.', IH_Game::fmt($planet->fighters)));
+            throw new IH_Game_Exception(sprintf('Building security (%s security bots) blocks the door. Defeat them first.', esc_html(IH_Game::fmt($planet->fighters))));
         }
         IH_Player::update($p, ['landed_planet_id' => $planet->id, 'docked_port_id' => 0]);
         return $planet;
@@ -132,7 +132,7 @@ class IH_Planets {
         global $wpdb;
         if (!(int) $planet->owner_player_id || self::siege_active($planet)) return false;
         $now = current_time('mysql');
-        $wpdb->update(IH_DB::t('planets'), ['siege_started_at' => $now], ['id' => $planet->id]);
+        IH_DB::update(IH_DB::t('planets'), ['siege_started_at' => $now], ['id' => $planet->id]);
         $planet->siege_started_at = $now;
         return true;
     }
@@ -167,11 +167,11 @@ class IH_Planets {
             }
             if (current_time('timestamp') < self::siege_ends($planet)) {
                 throw new IH_Game_Exception(sprintf('The building is under siege, and its owner has been warned. You can claim it from %s if its defences are still down.',
-                    date_i18n('M j, g:i a', self::siege_ends($planet))));
+                    esc_html(date_i18n('M j, g:i a', self::siege_ends($planet)))));
             }
         }
         $previous = (int) $planet->owner_player_id;
-        $wpdb->update(IH_DB::t('planets'), ['siege_started_at' => null], ['id' => $planet->id]);
+        IH_DB::update(IH_DB::t('planets'), ['siege_started_at' => null], ['id' => $planet->id]);
         self::set_owner($planet, $p);
         // Taking a rival's building pays a capture bonus that grows with its Security Stack.
         $bonus = $previous ? self::capture_bonus($planet) : 0;
@@ -195,10 +195,10 @@ class IH_Planets {
 
     public static function set_owner($planet, $p) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('planets'), ['owner_player_id' => $p->id, 'team_id' => (int) $p->team_id], ['id' => $planet->id]);
+        IH_DB::update(IH_DB::t('planets'), ['owner_player_id' => $p->id, 'team_id' => (int) $p->team_id], ['id' => $planet->id]);
         // Anyone else inside is put back out on the street.
-        $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('players') . ' SET landed_planet_id = 0 WHERE landed_planet_id = %d AND id <> %d', $planet->id, $p->id
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET landed_planet_id = 0 WHERE landed_planet_id = %d AND id <> %d', IH_DB::t('players'), $planet->id, $p->id
         ));
     }
 
@@ -224,10 +224,10 @@ class IH_Planets {
                 throw new IH_Game_Exception('Only the owner can remove or download from this building. Crewmates can assign and upload.');
             }
             if ($data && $qty > IH_Player::holds_free($p)) {
-                throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', IH_Game::fmt(IH_Player::holds_free($p))));
+                throw new IH_Game_Exception(sprintf('You only have %s datacrons of free storage.', esc_html(IH_Game::fmt(IH_Player::holds_free($p)))));
             }
-            $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET $what = $what - %d WHERE id = %d AND $what >= %d", $qty, $planet->id, $qty));
-            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? $label : strtolower($label)));
+            $ok = IH_DB::query($wpdb->prepare('UPDATE %i SET %i = %i - %d WHERE id = %d AND %i >= %d', $t, $what, $what, $qty, $planet->id, $what, $qty));
+            if (!$ok) throw new IH_Game_Exception(sprintf('The building does not have that many %s.', $data ? esc_html($label) : esc_html(strtolower($label))));
             IH_Player::add($p, [$what => $qty]);
             return $data
                 ? sprintf('Downloaded %s datacrons of %s into storage.', IH_Game::fmt($qty), $label)
@@ -236,18 +236,21 @@ class IH_Planets {
 
         if ($qty > (int) $p->$what) {
             throw new IH_Game_Exception($data
-                ? sprintf('Your storage only holds %s datacrons of %s.', IH_Game::fmt($p->$what), $label)
-                : sprintf('Your Room only holds %s %s.', IH_Game::fmt($p->$what), strtolower($label)));
+                ? sprintf('Your storage only holds %s datacrons of %s.', esc_html(IH_Game::fmt($p->$what)), esc_html($label))
+                : sprintf('Your Room only holds %s %s.', esc_html(IH_Game::fmt($p->$what)), esc_html(strtolower($label))));
         }
         if ($what === 'colonists') {
             $max = self::CLASSES[$planet->planet_class]['max_colonists'];
-            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', IH_Game::fmt($max)));
+            if ($planet->colonists + $qty > $max) throw new IH_Game_Exception(sprintf('This building can only hold %s scammers.', esc_html(IH_Game::fmt($max))));
         }
         // Atomic: two Assigns fired at once must not both spend the same units from the Room.
         IH_Player::take($p, [$what => $qty], $data
             ? sprintf('Your storage does not hold %s datacrons of %s.', IH_Game::fmt($qty), $label)
             : sprintf('Your Room does not hold %s %s.', IH_Game::fmt($qty), strtolower($label)));
-        $wpdb->query($wpdb->prepare("UPDATE $t SET " . IH_DB::add_int($what) . " WHERE id = %d", $qty, $planet->id));
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647) WHERE id = %d',
+            $t, $what, $what, $qty, $planet->id
+        ));
         return $data
             ? sprintf('Uploaded %s datacrons of %s to %s.', IH_Game::fmt($qty), $label, $planet->planet_name)
             : sprintf('Assigned %s %s from your Room to %s.', IH_Game::fmt($qty), strtolower($label), $planet->planet_name);
@@ -260,10 +263,10 @@ class IH_Planets {
         if (!isset(self::BASTION[$next])) throw new IH_Game_Exception('The Security Stack is already at its maximum level.');
         $req = self::BASTION[$next];
         if ((int) $planet->colonists < $req['colonists']) {
-            throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', $next, IH_Game::fmt($req['colonists']), IH_Game::fmt($planet->colonists)));
+            throw new IH_Game_Exception(sprintf('Level %d needs %s scammers in the building to build it (it has %s).', esc_html($next), esc_html(IH_Game::fmt($req['colonists'])), esc_html(IH_Game::fmt($planet->colonists))));
         }
         IH_Player::spend_credits($p, $req['credits']);
-        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_level = %d WHERE id = %d', $next, $planet->id));
+        IH_DB::query($wpdb->prepare('UPDATE %i SET bastion_level = %d WHERE id = %d', IH_DB::t('planets'), $next, $planet->id));
         IH_Player::add($p, ['experience' => 10 * $next]);
         IH_Log::news('bastion', sprintf('%s completed Security Stack level %d (%s) at %s in subnet %s.',
             $p->alias_name, $next, $req['name'], $planet->planet_name, IH_Game::subnet($planet->sector_id)));
@@ -283,13 +286,13 @@ class IH_Planets {
         if ($dir === 'deposit') {
             if ((int) $planet->bastion_level < 1) throw new IH_Game_Exception('Build Security Stack level 1 (Firewall & Vault) before you deposit credits here.');
             IH_Player::spend_credits($p, $amount);
-            $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault + %d WHERE id = %d", $amount, $planet->id));
+            IH_DB::query($wpdb->prepare('UPDATE %i SET bastion_vault = bastion_vault + %d WHERE id = %d', $t, $amount, $planet->id));
             return sprintf('Deposited %s credits in the vault.', IH_Game::fmt($amount));
         }
         if ((int) $planet->owner_player_id !== (int) $p->id) {
             throw new IH_Game_Exception('Only the owner can withdraw from this vault. Crewmates can deposit.');
         }
-        $ok = $wpdb->query($wpdb->prepare("UPDATE $t SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d", $amount, $planet->id, $amount));
+        $ok = IH_DB::query($wpdb->prepare('UPDATE %i SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d', $t, $amount, $planet->id, $amount));
         if (!$ok) throw new IH_Game_Exception('The vault does not hold that much.');
         IH_Player::add($p, ['credits' => $amount]);
         return sprintf('Withdrew %s credits from the vault.', IH_Game::fmt($amount));
@@ -301,7 +304,7 @@ class IH_Planets {
         if ((int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('Only the owner can rename a building.');
         $name = trim(sanitize_text_field($name));
         if ($name === '' || strlen($name) > 100) throw new IH_Game_Exception('Enter a name of up to 100 characters.');
-        $wpdb->update(IH_DB::t('planets'), ['planet_name' => $name], ['id' => $planet->id]);
+        IH_DB::update(IH_DB::t('planets'), ['planet_name' => $name], ['id' => $planet->id]);
         return 'Building renamed to ' . $name . '.';
     }
 
@@ -322,7 +325,7 @@ class IH_Planets {
         $qty = (int) $qty;
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         $afford = (int) floor((int) $p->credits / max(1, (int) IH_Settings::get('price_colonist')));
-        if ($qty > $afford) throw new IH_Game_Exception(sprintf('You can afford %s scammers.', IH_Game::fmt($afford)));
+        if ($qty > $afford) throw new IH_Game_Exception(sprintf('You can afford %s scammers.', esc_html(IH_Game::fmt($afford))));
         $cost = $qty * (int) IH_Settings::get('price_colonist');
         IH_Player::spend_credits($p, $cost);
         IH_Player::add($p, ['colonists' => $qty]);
@@ -341,7 +344,7 @@ class IH_Planets {
         $class = self::random_class();
         // Atomic: one Shell Company opens one building, however many requests arrive at once.
         IH_Player::take($p, ['worldseeds' => 1], 'You have no Shell Companies.');
-        $ok = $wpdb->insert(IH_DB::t('planets'), [
+        $ok = IH_DB::insert(IH_DB::t('planets'), [
             'sector_id' => $p->sector_id, 'planet_name' => $name, 'planet_class' => $class,
             'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'created_at' => current_time('mysql'),
         ]);
@@ -382,14 +385,14 @@ class IH_Planets {
     /** Rounds fractional production up or down at random so small crews still produce over time. */
     private static function random_round($x) {
         $whole = (int) floor($x);
-        return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
+        return $whole + (IH_Game::chance() < ($x - $whole) ? 1 : 0);
     }
 
     /** Hourly: scammers pay credits into the vault, pile up data from their exploits, recruit security bots and set up honeypots. */
     public static function produce() {
         global $wpdb;
         $t = IH_DB::t('planets');
-        $planets = $wpdb->get_results("SELECT id, planet_class, colonists, bastion_level, owner_player_id, fence_data FROM $t WHERE colonists > 0 AND planet_class <> 'C'");
+        $planets = IH_DB::results($wpdb->prepare('SELECT id, planet_class, colonists, bastion_level, owner_player_id, fence_data FROM %i WHERE colonists > 0 AND planet_class <> \'C\'', $t));
         foreach ($planets as $pl) {
             $rates = self::output_rates($pl);
             $gain = [];
@@ -404,11 +407,15 @@ class IH_Planets {
                 }
                 $fenced = self::random_round($fenced);
             }
-            $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET bastion_vault = bastion_vault + %d, " . IH_DB::add_int('ore') . ', ' . IH_DB::add_int('organics') . ',
-                    ' . IH_DB::add_int('equipment') . ', ' . IH_DB::add_int('fighters') . ', ' . IH_DB::add_int('shield_points') . ",
-                    earned_today = earned_today + %d, fenced_today = fenced_today + %d WHERE id = %d",
-                $gain['credits'] + $fenced, $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'],
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET bastion_vault = bastion_vault + %d,
+                    ore = LEAST(GREATEST(CAST(ore AS SIGNED) + %d, -2147483648), 2147483647),
+                    organics = LEAST(GREATEST(CAST(organics AS SIGNED) + %d, -2147483648), 2147483647),
+                    equipment = LEAST(GREATEST(CAST(equipment AS SIGNED) + %d, -2147483648), 2147483647),
+                    fighters = LEAST(GREATEST(CAST(fighters AS SIGNED) + %d, -2147483648), 2147483647),
+                    shield_points = LEAST(GREATEST(CAST(shield_points AS SIGNED) + %d, -2147483648), 2147483647),
+                    earned_today = earned_today + %d, fenced_today = fenced_today + %d WHERE id = %d',
+                $t, $gain['credits'] + $fenced, $gain['ore'], $gain['organics'], $gain['equipment'], $gain['fighters'], $gain['shield_points'],
                 $gain['credits'] + $fenced, $fenced, $pl->id
             ));
         }
@@ -425,7 +432,7 @@ class IH_Planets {
         global $wpdb;
         $planet = self::require_friendly($p);
         if ((int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('Only the owner can change the data fence.');
-        $wpdb->update(IH_DB::t('planets'), ['fence_data' => $on ? 1 : 0], ['id' => $planet->id]);
+        IH_DB::update(IH_DB::t('planets'), ['fence_data' => $on ? 1 : 0], ['id' => $planet->id]);
         return $on
             ? sprintf('The data fence is on: %s now sells the data its scammers turn up, straight into the vault.', $planet->planet_name)
             : sprintf('The data fence is off: %s keeps its data for you to download and sell yourself.', $planet->planet_name);
@@ -443,7 +450,7 @@ class IH_Planets {
         if (!$planet || (int) $planet->owner_player_id !== (int) $p->id) throw new IH_Game_Exception('That building does not belong to you.');
         $amount = min((int) $amount, (int) $planet->bastion_vault);
         if ($amount <= 0) throw new IH_Game_Exception('That vault is empty.');
-        $ok = $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d', $amount, $planet->id, $amount));
+        $ok = IH_DB::query($wpdb->prepare('UPDATE %i SET bastion_vault = bastion_vault - %d WHERE id = %d AND bastion_vault >= %d', IH_DB::t('planets'), $amount, $planet->id, $amount));
         if (!$ok) throw new IH_Game_Exception('The vault does not hold that much.');
         IH_Player::add($p, ['credits' => $amount]);
         return sprintf('Withdrew %s credits from the vault at %s.', IH_Game::fmt($amount), $planet->planet_name);
@@ -467,15 +474,15 @@ class IH_Planets {
     public static function daily_report() {
         global $wpdb;
         $t = IH_DB::t('planets');
-        $rows = $wpdb->get_results("SELECT owner_player_id, SUM(earned_today) earned, SUM(fenced_today) fenced, COUNT(*) n
-            FROM $t WHERE owner_player_id > 0 GROUP BY owner_player_id HAVING SUM(earned_today) > 0");
+        $rows = IH_DB::results($wpdb->prepare('SELECT owner_player_id, SUM(earned_today) earned, SUM(fenced_today) fenced, COUNT(*) n
+            FROM %i WHERE owner_player_id > 0 GROUP BY owner_player_id HAVING SUM(earned_today) > 0', $t));
         foreach ($rows as $r) {
             IH_Messages::system((int) $r->owner_player_id, 'Daily building earnings', sprintf(
                 'Your %s earned %s credits yesterday: %s from your scammers\' earnings and %s from data sold through the fence. It is waiting in the vaults; withdraw it from the Your vaults panel on the My Computer page.',
                 (int) $r->n === 1 ? 'building' : (int) $r->n . ' buildings', IH_Game::fmt($r->earned),
                 IH_Game::fmt((int) $r->earned - (int) $r->fenced), IH_Game::fmt($r->fenced)));
         }
-        $wpdb->query("UPDATE $t SET earned_yesterday = earned_today, fenced_yesterday = fenced_today, earned_today = 0, fenced_today = 0");
+        IH_DB::query($wpdb->prepare('UPDATE %i SET earned_yesterday = earned_today, fenced_yesterday = fenced_today, earned_today = 0, fenced_today = 0', $t));
         return count($rows);
     }
 
@@ -521,7 +528,7 @@ class IH_Planets {
         $amount = (int) $amount;
         if ($amount <= 0) throw new IH_Game_Exception('Enter an amount greater than zero.');
         IH_Player::spend_credits($p, $amount);
-        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET vending_fund = vending_fund + %d WHERE id = %d', $amount, $planet->id));
+        IH_DB::query($wpdb->prepare('UPDATE %i SET vending_fund = vending_fund + %d WHERE id = %d', IH_DB::t('planets'), $amount, $planet->id));
         $cost = self::vending_cost($planet);
         $fund = (int) $planet->vending_fund + $amount;
         return sprintf('Added %s credits to the vending supply fund at %s (%s in the fund%s).', IH_Game::fmt($amount), $planet->planet_name,
@@ -544,7 +551,7 @@ class IH_Planets {
         $desert = max(0, min(100, (int) IH_Settings::get('vending_desert_percent'))) / 100;
         $t = IH_DB::t('planets');
         $count = 0;
-        foreach ($wpdb->get_results("SELECT * FROM $t WHERE owner_player_id > 0 AND colonists > 0") as $pl) {
+        foreach (IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE owner_player_id > 0 AND colonists > 0', $t)) as $pl) {
             $needed = self::vending_needed($pl);
             $using = min((int) $pl->vending_machines, $needed);
             $restock = self::vending_unit_cost($pl);
@@ -562,8 +569,8 @@ class IH_Planets {
                 $walked = min($unserved, (int) ceil($unserved * $desert));
                 $left -= $walked;
             }
-            $wpdb->query($wpdb->prepare(
-                "UPDATE $t SET vending_fund = vending_fund - %d, bastion_vault = bastion_vault - %d, vending_short_days = %d, colonists = %d WHERE id = %d",
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET vending_fund = vending_fund - %d, bastion_vault = bastion_vault - %d, vending_short_days = %d, colonists = %d WHERE id = %d', $t,
                 $from_fund, $from_vault, min(255, $short), $left, $pl->id
             ));
             if ($unserved > 0) {
@@ -632,11 +639,9 @@ class IH_Planets {
         if ($rate <= 0) return;
         foreach (self::CLASSES as $class => $def) {
             if (!$def['max_colonists']) continue;
-            $wpdb->query($wpdb->prepare(
-                // A building short of stocked vending machines does not grow, and with vending machines on a
-                // crew only grows as far as its machines can feed: buying machines makes room to grow.
-                "UPDATE $t SET colonists = GREATEST(colonists, LEAST(%d, colonists + CEIL(colonists * %f), IF(%d > 0, FLOOR(vending_machines * 1000 / %d), %d)))
-                 WHERE planet_class = %s AND colonists > 0 AND vending_short_days = 0",
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET colonists = GREATEST(colonists, LEAST(%d, colonists + CEIL(colonists * %f), IF(%d > 0, FLOOR(vending_machines * 1000 / %d), %d)))
+                 WHERE planet_class = %s AND colonists > 0 AND vending_short_days = 0', $t,
                 $def['max_colonists'], $rate, $per, max(1, $per), $def['max_colonists'], $class
             ));
         }

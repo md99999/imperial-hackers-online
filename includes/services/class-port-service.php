@@ -76,12 +76,12 @@ class IH_Ports {
 
     public static function in_sector($sector_id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE sector_id = %d', $sector_id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE sector_id = %d', IH_DB::t('ports'), $sector_id));
     }
 
     public static function get($id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE id = %d', $id));
+        return IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('ports'), $id));
     }
 
     public static function is_trading_port($port) {
@@ -218,7 +218,7 @@ class IH_Ports {
 
     private static function makes_news() {
         $chance = max(0, min(100, (int) IH_Settings::get('hack_news_chance')));
-        return $chance > 0 && mt_rand(1, 100) <= $chance;
+        return $chance > 0 && IH_Game::rand(1, 100) <= $chance;
     }
 
     /** True when the system has at least one data class available (S), so there is something to take. */
@@ -230,7 +230,7 @@ class IH_Ports {
     }
 
     private static function roll_tool() {
-        $roll = mt_rand(1, array_sum(array_column(self::TOOLS, 'weight')));
+        $roll = IH_Game::rand(1, array_sum(array_column(self::TOOLS, 'weight')));
         foreach (self::TOOLS as $id => $tool) {
             if (($roll -= $tool['weight']) <= 0) return $id;
         }
@@ -309,23 +309,23 @@ class IH_Ports {
             if ($locked > 0) {
                 throw new IH_Game_Exception(sprintf(
                     'The sysop cut you off after that haggle and will not trade %s with you for another %d minute(s).',
-                    $label, $locked
+                    esc_html($label), esc_html($locked)
                 ), 'warning');
             }
         }
 
         if ($mode === 'selling') {
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', IH_Game::fmt($stock), $label, $datahouse ? 'available' : 'for sale'));
-            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', IH_Player::holds_free($p)));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system only has %s datacrons of %s %s.', esc_html(IH_Game::fmt($stock)), esc_html($label), $datahouse ? 'available' : 'for sale'));
+            if ($qty > IH_Player::holds_free($p)) throw new IH_Game_Exception(sprintf('You only have %d datacrons of free storage.', esc_html(IH_Player::holds_free($p))));
             if ($datahouse && $qty > (int) $p->hack_left) {
                 $tool = self::TOOLS[(int) $p->hack_tool]['name'] ?? 'your tool';
                 throw new IH_Game_Exception((int) $p->hack_left > 0
-                    ? sprintf('Your %s can only take %s more datacrons on this connection.', $tool, IH_Game::fmt($p->hack_left))
-                    : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', $tool));
+                    ? sprintf('Your %s can only take %s more datacrons on this connection.', esc_html($tool), esc_html(IH_Game::fmt($p->hack_left)))
+                    : sprintf('Your %s has taken all it can on this connection. Disconnect and connect again for a new roll.', esc_html($tool)));
             }
         } else {
-            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d datacrons of %s.', $p->$commodity, $label));
-            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', IH_Game::fmt($stock), $label));
+            if ($qty > (int) $p->$commodity) throw new IH_Game_Exception(sprintf('You only hold %d datacrons of %s.', esc_html($p->$commodity), esc_html($label)));
+            if ($qty > $stock) throw new IH_Game_Exception(sprintf('The system will only buy %s more datacrons of %s.', esc_html(IH_Game::fmt($stock)), esc_html($label)));
         }
 
         // Only Syndicates haggle. A DataHouse's cost effort is what it is.
@@ -348,8 +348,8 @@ class IH_Ports {
         }
 
         // Claim the port's stock/demand so two traders can't take the same units.
-        $claimed = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('ports') . " SET $col = $col - %d WHERE id = %d AND $col >= %d", $qty, $port->id, $qty
+        $claimed = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET %i = %i - %d WHERE id = %d AND %i >= %d', IH_DB::t('ports'), $col, $col, $qty, $port->id, $col, $qty
         ));
         if (!$claimed) {
             if ($held) IH_Player::add($p, $held);
@@ -360,7 +360,10 @@ class IH_Ports {
             try {
                 IH_Player::spend_credits($p, $total);
             } catch (IH_Game_Exception $e) {
-                $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . ' SET ' . IH_DB::add_int($col) . ' WHERE id = %d', $qty, $port->id));
+                IH_DB::query($wpdb->prepare(
+                    'UPDATE %i SET %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647) WHERE id = %d',
+                    IH_DB::t('ports'), $col, $col, $qty, $port->id
+                ));
                 if ($held) IH_Player::add($p, $held);
                 throw $e;
             }
@@ -425,7 +428,7 @@ class IH_Ports {
             throw new IH_Game_Exception('The sysop cut you off and will not trade that data class with you again this hour.', 'warning');
         }
         $state = get_transient($key);
-        if (!$state) $state = ['tol' => mt_rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
+        if (!$state) $state = ['tol' => IH_Game::rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
 
         $ratio = abs($offer - $list) / $list;
         if ($ratio <= $state['tol']) {
@@ -440,12 +443,12 @@ class IH_Ports {
             set_transient($key . '_lock', time() + HOUR_IN_SECONDS, HOUR_IN_SECONDS);
             throw new IH_Game_Exception('"Nice try, script kiddie. Connection refused!" The sysop will not buy or sell that data class with you for the next hour.', 'warning');
         }
-        $shift = $list * $state['tol'] * mt_rand(40, 80) / 100;
+        $shift = $list * $state['tol'] * IH_Game::rand(40, 80) / 100;
         $state['counter'] = (int) round($mode === 'selling' ? $list - $shift : $list + $shift);
         set_transient($key, $state, HOUR_IN_SECONDS);
         throw new IH_Game_Exception(sprintf(
             '"%s per unit? Ridiculous! I could do %s." (%d haggle attempt(s) left)',
-            IH_Game::fmt($offer), IH_Game::fmt($state['counter']), $max - $state['attempts']
+            esc_html(IH_Game::fmt($offer)), esc_html(IH_Game::fmt($state['counter'])), esc_html($max - $state['attempts'])
         ), 'warning');
     }
 
@@ -488,9 +491,9 @@ class IH_Ports {
         $qty = (int) $qty;
         list($label, $unit, $max) = $catalog[$item];
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', IH_Game::fmt($max)));
-        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more Shell Companies.', IH_Game::fmt($max)));
-        if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', IH_Game::fmt($max), strtolower($label)));
+        if ($item === 'holds' && $qty > $max) throw new IH_Game_Exception(sprintf('Your computer can only take %s more storage.', esc_html(IH_Game::fmt($max))));
+        if ($item === 'worldseed' && $qty > $max) throw new IH_Game_Exception(sprintf('Your Room can only hold %s more Shell Companies.', esc_html(IH_Game::fmt($max))));
+        if ($qty > $max) throw new IH_Game_Exception(sprintf('You can afford %s %s.', esc_html(IH_Game::fmt($max)), esc_html(strtolower($label))));
 
         $cost = $item === 'holds' ? self::hold_cost($p->cargo_holds, $qty) : $unit * $qty;
         IH_Player::spend_credits($p, $cost);
@@ -548,7 +551,7 @@ class IH_Ports {
         $charted = array_flip(IH_Player::charted_ids($p->id));
         $dist = IH_Pathfinder::distances(null, (int) $p->sector_id);
         $out = [];
-        foreach ($wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports')) as $port) {
+        foreach (IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('ports'))) as $port) {
             $sector = (int) $port->sector_id;
             if (!isset($charted[$sector], $dist[$sector])) continue;
             $out[] = [$port, (int) $dist[$sector]];
@@ -737,15 +740,14 @@ class IH_Ports {
     public static function regenerate() {
         global $wpdb;
         $pct = max(0, (int) IH_Settings::get('port_regen_percent')) / 100;
-        $t = IH_DB::t('ports');
-        return $wpdb->query($wpdb->prepare(
-            "UPDATE $t SET
+        return IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET
                 ore_qty = LEAST(ore_max, ore_qty + CEIL(ore_max * %f)),
                 org_qty = LEAST(org_max, org_qty + CEIL(org_max * %f)),
                 equ_qty = LEAST(equ_max, equ_qty + CEIL(equ_max * %f)),
                 spec_qty = LEAST(spec_max, spec_qty + CEIL(spec_max * %f))
-             WHERE port_class BETWEEN 1 AND 8",
-            $pct, $pct, $pct, $pct
+             WHERE port_class BETWEEN 1 AND 8',
+            IH_DB::t('ports'), $pct, $pct, $pct, $pct
         ));
     }
 }

@@ -25,7 +25,7 @@ class IH_Player {
             self::$current = is_user_logged_in() ? self::by_user(get_current_user_id()) : null;
             if (self::$current) {
                 global $wpdb;
-                $wpdb->update(IH_DB::t('players'), ['last_seen' => current_time('mysql')], ['id' => self::$current->id]);
+                IH_DB::update(IH_DB::t('players'), ['last_seen' => current_time('mysql')], ['id' => self::$current->id]);
             }
         }
         return self::$current;
@@ -33,13 +33,13 @@ class IH_Player {
 
     public static function by_user($user_id) {
         global $wpdb;
-        $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('players') . ' WHERE user_id = %d', $user_id));
+        $row = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE user_id = %d', IH_DB::t('players'), $user_id));
         return $row ? self::apply_turn_reset($row) : null;
     }
 
     public static function get($id) {
         global $wpdb;
-        $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('players') . ' WHERE id = %d', $id));
+        $row = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('players'), $id));
         return $row ? self::apply_turn_reset($row) : null;
     }
 
@@ -52,7 +52,7 @@ class IH_Player {
 
     public static function name($id) {
         global $wpdb;
-        $name = $wpdb->get_var($wpdb->prepare('SELECT alias_name FROM ' . IH_DB::t('players') . ' WHERE id = %d', $id));
+        $name = IH_DB::value($wpdb->prepare('SELECT alias_name FROM %i WHERE id = %d', IH_DB::t('players'), $id));
         return $name ? $name : 'Unknown';
     }
 
@@ -62,9 +62,9 @@ class IH_Player {
         if ($p->last_turn_reset !== $today) {
             global $wpdb;
             $turns = (int) IH_Settings::get('turns_per_day');
-            $wpdb->query($wpdb->prepare(
-                'UPDATE ' . IH_DB::t('players') . ' SET turns_remaining = %d, last_turn_reset = %s
-                 WHERE id = %d AND (last_turn_reset IS NULL OR last_turn_reset <> %s)',
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET turns_remaining = %d, last_turn_reset = %s
+                 WHERE id = %d AND (last_turn_reset IS NULL OR last_turn_reset <> %s)', IH_DB::t('players'),
                 $turns, $today, $p->id, $today
             ));
             $p->turns_remaining = $turns;
@@ -82,7 +82,7 @@ class IH_Player {
         if (self::by_user($user_id)) throw new IH_Game_Exception('You already have a hacker.');
         if (strlen($alias) < 3 || strlen($alias) > 41) throw new IH_Game_Exception('Your hacker name must be 3 to 41 characters.');
         if (self::is_reserved_name($alias)) throw new IH_Game_Exception('That name belongs to the network itself. Choose another.');
-        if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . IH_DB::t('players') . ' WHERE alias_name = %s', $alias))) {
+        if (IH_DB::value($wpdb->prepare('SELECT id FROM %i WHERE alias_name = %s', IH_DB::t('players'), $alias))) {
             throw new IH_Game_Exception('That hacker name is already taken.');
         }
         if ($ship_name === '') $ship_name = $alias . "'s Rig";
@@ -90,7 +90,7 @@ class IH_Player {
         // The WordPress display name is deliberately not copied here. Other players only ever see
         // the hacker name, so the game has no use for it, and the less of it the game table holds
         // the less there is to leak.
-        $ok = $wpdb->insert(IH_DB::t('players'), [
+        $ok = IH_DB::insert(IH_DB::t('players'), [
             'user_id' => $user_id, 'alias_name' => $alias,
             'ship_name' => mb_substr($ship_name, 0, 41), 'ship_type' => IH_Ships::DEFAULT_TYPE,
             'sector_id' => 1, 'fighters' => $s['starting_fighters'], 'shield_points' => $s['starting_shields'],
@@ -104,9 +104,9 @@ class IH_Player {
         if (!$id) throw new IH_Game_Exception('Your hacker could not be registered. If you already have one, open the game home page.');
         // The name check above and the insert are two statements, so two players could claim the same
         // name at once. The earlier row keeps it; the later one is withdrawn.
-        $first = (int) $wpdb->get_var($wpdb->prepare('SELECT MIN(id) FROM ' . IH_DB::t('players') . ' WHERE alias_name = %s', $alias));
+        $first = (int) IH_DB::value($wpdb->prepare('SELECT MIN(id) FROM %i WHERE alias_name = %s', IH_DB::t('players'), $alias));
         if ($first && $first !== $id) {
-            $wpdb->delete(IH_DB::t('players'), ['id' => $id]);
+            IH_DB::delete(IH_DB::t('players'), ['id' => $id]);
             throw new IH_Game_Exception('That hacker name was just taken.');
         }
         self::mark_visited($id, 1);
@@ -141,12 +141,12 @@ class IH_Player {
     public static function spend_turns($p, $n) {
         if ($n <= 0) return;
         global $wpdb;
-        $ok = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('players') . ' SET turns_remaining = turns_remaining - %d WHERE id = %d AND turns_remaining >= %d',
+        $ok = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET turns_remaining = turns_remaining - %d WHERE id = %d AND turns_remaining >= %d', IH_DB::t('players'),
             $n, $p->id, $n
         ));
         if (!$ok) {
-            throw new IH_Game_Exception(sprintf('You need %d turn(s) and have %d left. Turns reset daily.', $n, $p->turns_remaining));
+            throw new IH_Game_Exception(sprintf('You need %d turn(s) and have %d left. Turns reset daily.', esc_html($n), esc_html($p->turns_remaining)));
         }
         $p->turns_remaining -= $n;
         if ($p->turns_remaining === 0) {
@@ -167,11 +167,11 @@ class IH_Player {
         $amount = (int) ceil($amount);
         if ($amount <= 0) return;
         global $wpdb;
-        $ok = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('players') . ' SET credits = credits - %d WHERE id = %d AND credits >= %d',
+        $ok = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET credits = credits - %d WHERE id = %d AND credits >= %d', IH_DB::t('players'),
             $amount, $p->id, $amount
         ));
-        if (!$ok) throw new IH_Game_Exception(sprintf('That costs %s credits; you only have %s.', IH_Game::fmt($amount), IH_Game::fmt($p->credits)));
+        if (!$ok) throw new IH_Game_Exception(sprintf('That costs %s credits; you only have %s.', esc_html(IH_Game::fmt($amount)), esc_html(IH_Game::fmt($p->credits))));
         $p->credits -= $amount;
     }
 
@@ -189,22 +189,26 @@ class IH_Player {
      */
     public static function take($p, array $amounts, $message = 'You do not have that many.') {
         global $wpdb;
-        $sets = [];
-        $guards = [];
+        $set_args = [];
+        $guard_args = [];
         foreach ($amounts as $col => $qty) {
             if (!in_array($col, self::COUNTERS, true)) throw new IH_Game_Exception('You cannot spend that.');
             $qty = (int) $qty;
             if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-            $sets[] = $wpdb->prepare("$col = $col - %d", $qty);
-            $guards[] = $wpdb->prepare("$col >= %d", $qty);
+            array_push($set_args, $col, $col, $qty);
+            array_push($guard_args, $col, $qty);
             $amounts[$col] = $qty;
         }
-        if (!$sets) return;
-        $ok = $wpdb->query('UPDATE ' . IH_DB::t('players') . ' SET ' . implode(', ', $sets)
-            . $wpdb->prepare(' WHERE id = %d', $p->id) . ' AND ' . implode(' AND ', $guards));
+        if (!$amounts) return;
+        // One guarded UPDATE: every column is taken, or (when any is short) none is.
+        $ok = IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+            'UPDATE %i SET ' . implode(', ', array_fill(0, count($amounts), '%i = %i - %d'))
+                . ' WHERE id = %d AND ' . implode(' AND ', array_fill(0, count($amounts), '%i >= %d')),
+            array_merge([IH_DB::t('players')], $set_args, [(int) $p->id], $guard_args)
+        ));
         if (!$ok) {
             self::refresh($p);   // show the player what they really have now
-            throw new IH_Game_Exception($message);
+            throw new IH_Game_Exception(esc_html($message));
         }
         foreach ($amounts as $col => $qty) $p->$col = (int) $p->$col - $qty;
     }
@@ -213,20 +217,30 @@ class IH_Player {
     public static function add($p, array $deltas) {
         global $wpdb;
         $rank_before = isset($deltas['experience']) ? IH_Game::rank_title($p->experience) : null;
-        $sets = [];
+        $credits = 0;
+        $pinned = [];
+        $pinned_args = [];
         foreach ($deltas as $col => $delta) {
             if (!in_array($col, self::COUNTERS, true)) continue;
             // Credits are BIGINT and can never get near its limit; every other counter is an INT
             // and is pinned to its range so a score can never roll over or make the update fail.
             if ($col === 'credits') {
-                $sets[] = $wpdb->prepare("$col = $col + %d", (int) $delta);
+                $credits += (int) $delta;
                 $p->$col += (int) $delta;
             } else {
-                $sets[] = $wpdb->prepare(IH_DB::add_int($col), (int) $delta);
+                $pinned[] = $col;
+                array_push($pinned_args, $col, $col, (int) $delta);
                 $p->$col = IH_DB::clamp_int((int) $p->$col + (int) $delta);
             }
         }
-        if ($sets) $wpdb->query('UPDATE ' . IH_DB::t('players') . ' SET ' . implode(', ', $sets) . $wpdb->prepare(' WHERE id = %d', $p->id));
+        if ($credits !== 0 || $pinned) {
+            IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                'UPDATE %i SET credits = credits + %d'
+                    . implode('', array_fill(0, count($pinned), ', %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647)'))
+                    . ' WHERE id = %d',
+                array_merge([IH_DB::t('players'), $credits], $pinned_args, [(int) $p->id])
+            ));
+        }
         if ($rank_before !== null) {
             $rank_after = IH_Game::rank_title($p->experience);
             if ($rank_after !== $rank_before) {
@@ -239,7 +253,7 @@ class IH_Player {
 
     public static function update($p, array $data) {
         global $wpdb;
-        $wpdb->update(IH_DB::t('players'), $data, ['id' => $p->id]);
+        IH_DB::update(IH_DB::t('players'), $data, ['id' => $p->id]);
         foreach ($data as $k => $v) $p->$k = $v;
     }
 
@@ -256,11 +270,11 @@ class IH_Player {
     public static function mark_visited($player_id, $sector_id) {
         global $wpdb;
         $t = IH_DB::t('explored');
-        $before = $wpdb->get_var($wpdb->prepare("SELECT visited FROM $t WHERE player_id = %d AND sector_id = %d", $player_id, $sector_id));
+        $before = IH_DB::value($wpdb->prepare('SELECT visited FROM %i WHERE player_id = %d AND sector_id = %d', $t, $player_id, $sector_id));
         $now = current_time('mysql');
-        $wpdb->query($wpdb->prepare(
-            "INSERT INTO $t (player_id, sector_id, visited, visited_at) VALUES (%d, %d, 1, %s)
-             ON DUPLICATE KEY UPDATE visited = 1, visited_at = COALESCE(visited_at, %s)",
+        IH_DB::query($wpdb->prepare(
+            'INSERT INTO %i (player_id, sector_id, visited, visited_at) VALUES (%d, %d, 1, %s)
+             ON DUPLICATE KEY UPDATE visited = 1, visited_at = COALESCE(visited_at, %s)', $t,
             $player_id, $sector_id, $now, $now
         ));
         return $before === null || (int) $before === 0;
@@ -275,9 +289,12 @@ class IH_Player {
         $sector_ids = array_unique(array_map('intval', $sector_ids));
         $added = 0;
         foreach (array_chunk($sector_ids, 500) as $chunk) {
-            $values = [];
-            foreach ($chunk as $sid) $values[] = $wpdb->prepare('(%d, %d, 0)', $player_id, $sid);
-            $added += (int) $wpdb->query('INSERT IGNORE INTO ' . IH_DB::t('explored') . ' (player_id, sector_id, visited) VALUES ' . implode(',', $values));
+            $args = [IH_DB::t('explored')];
+            foreach ($chunk as $sid) array_push($args, (int) $player_id, $sid);
+            $added += (int) IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
+                'INSERT IGNORE INTO %i (player_id, sector_id, visited) VALUES ' . implode(',', array_fill(0, count($chunk), '(%d, %d, 0)')),
+                $args
+            ));
         }
         return $added;
     }
@@ -285,16 +302,16 @@ class IH_Player {
     /** Subnets the hacker has routed to. */
     public static function visited_ids($player_id) {
         global $wpdb;
-        return array_map('intval', $wpdb->get_col($wpdb->prepare(
-            'SELECT sector_id FROM ' . IH_DB::t('explored') . ' WHERE player_id = %d AND visited = 1', $player_id
+        return array_map('intval', IH_DB::col($wpdb->prepare(
+            'SELECT sector_id FROM %i WHERE player_id = %d AND visited = 1', IH_DB::t('explored'), $player_id
         )));
     }
 
     /** Subnets whose contents the hacker knows: visited or charted. */
     public static function charted_ids($player_id) {
         global $wpdb;
-        return array_map('intval', $wpdb->get_col($wpdb->prepare(
-            'SELECT sector_id FROM ' . IH_DB::t('explored') . ' WHERE player_id = %d', $player_id
+        return array_map('intval', IH_DB::col($wpdb->prepare(
+            'SELECT sector_id FROM %i WHERE player_id = %d', IH_DB::t('explored'), $player_id
         )));
     }
 
@@ -310,8 +327,8 @@ class IH_Player {
     /** Every 50th subnet visited is worth a line in the news. */
     private static function report_exploration($p) {
         global $wpdb;
-        $visited = (int) $wpdb->get_var($wpdb->prepare(
-            'SELECT COUNT(*) FROM ' . IH_DB::t('explored') . ' WHERE player_id = %d AND visited = 1', $p->id
+        $visited = (int) IH_DB::value($wpdb->prepare(
+            'SELECT COUNT(*) FROM %i WHERE player_id = %d AND visited = 1', IH_DB::t('explored'), $p->id
         ));
         if ($visited > 0 && $visited % 50 === 0) {
             IH_Log::news('explore', sprintf('%s has now visited %s subnets of the Cryptara Prime net.',
@@ -321,8 +338,8 @@ class IH_Player {
 
     public static function warps_from($sector_id) {
         global $wpdb;
-        return array_map('intval', $wpdb->get_col($wpdb->prepare(
-            'SELECT to_sector FROM ' . IH_DB::t('warps') . ' WHERE from_sector = %d ORDER BY to_sector', $sector_id
+        return array_map('intval', IH_DB::col($wpdb->prepare(
+            'SELECT to_sector FROM %i WHERE from_sector = %d ORDER BY to_sector', IH_DB::t('warps'), $sector_id
         )));
     }
 
@@ -334,7 +351,7 @@ class IH_Player {
     public static function move($p, $to) {
         $to = (int) $to;
         if (!in_array($to, self::warps_from($p->sector_id), true)) {
-            throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', IH_Game::subnet($p->sector_id), IH_Game::subnet($to)));
+            throw new IH_Game_Exception(sprintf('There is no route from subnet %s to subnet %s.', esc_html(IH_Game::subnet($p->sector_id)), esc_html(IH_Game::subnet($to))));
         }
         self::spend_turns($p, (int) IH_Settings::get('move_turn_cost'));
         $kicked = IH_Combat::detect($p, $to, 'route');
@@ -380,7 +397,7 @@ class IH_Player {
     public static function autopilot($p, $target) {
         $target = (int) $target;
         $path = IH_Pathfinder::shortestPath(null, (int) $p->sector_id, $target);
-        if (!$path) throw new IH_Game_Exception(sprintf('No known route to subnet %s.', IH_Game::subnet($target)));
+        if (!$path) throw new IH_Game_Exception(sprintf('No known route to subnet %s.', esc_html(IH_Game::subnet($target))));
         if (count($path) === 1) throw new IH_Game_Exception('You are already there.');
         $cost = (int) IH_Settings::get('move_turn_cost');
         $msgs = [];
@@ -503,11 +520,11 @@ class IH_Player {
             + (int) ($ship['price'] / 2) + $p->worldseeds * $s['price_worldseed']
             + (int) $p->vending_machines * $s['price_vending'];
         foreach (IH_Game::COMMODITIES as $key => $def) $worth += (int) $p->$key * $def['base'];
-        $planets = $wpdb->get_row($wpdb->prepare(
+        $planets = IH_DB::row($wpdb->prepare(
             'SELECT COALESCE(SUM(bastion_vault),0) cr, COALESCE(SUM(fighters),0) f, COALESCE(SUM(colonists),0) col,
                     COALESCE(SUM(shield_points),0) hp, COALESCE(SUM(ore),0) o, COALESCE(SUM(organics),0) g,
                     COALESCE(SUM(equipment),0) e, COALESCE(SUM(vending_machines),0) vm, COALESCE(SUM(vending_fund),0) vf
-             FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id = %d', $p->id
+             FROM %i WHERE owner_player_id = %d', IH_DB::t('planets'), $p->id
         ));
         if ($planets) {
             $worth += $planets->cr + $planets->f * $s['price_fighter'] + $planets->col * $s['price_colonist']
@@ -543,16 +560,16 @@ class IH_Player {
 
     public static function all_active($exclude_id = 0) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
-            'SELECT id, alias_name FROM ' . IH_DB::t('players') . ' WHERE id <> %d ORDER BY alias_name', $exclude_id
+        return IH_DB::results($wpdb->prepare(
+            'SELECT id, alias_name FROM %i WHERE id <> %d ORDER BY alias_name', IH_DB::t('players'), $exclude_id
         ));
     }
 
     /** Other hackers currently in a subnet (not inside a building). */
     public static function in_sector($sector_id, $exclude_id = 0) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
-            'SELECT * FROM ' . IH_DB::t('players') . ' WHERE sector_id = %d AND id <> %d AND landed_planet_id = 0 ORDER BY alias_name',
+        return IH_DB::results($wpdb->prepare(
+            'SELECT * FROM %i WHERE sector_id = %d AND id <> %d AND landed_planet_id = 0 ORDER BY alias_name', IH_DB::t('players'),
             $sector_id, $exclude_id
         ));
     }

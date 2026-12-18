@@ -1,0 +1,153 @@
+# Continuous integration: PHP lint, the standalone tests, and WordPress Plugin Check.
+#
+# Security notes:
+# - Every third-party action is pinned to a full commit SHA (tags can be moved); the
+#   version comment next to each pin says which release it is.
+# - The token is read-only, and this workflow only runs on push and pull_request, never
+#   pull_request_target, so code from a fork never runs with secrets or write access.
+# - checkout does not leave the token behind in .git/config (persist-credentials: false).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: PHP ${{ matrix.php }} lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.4 is the plugin's "Requires PHP"; the rest cover current releases.
+        php: ['7.4', '8.1', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Lint every PHP file
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null || status=1
+          done < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit "$status"
+
+      # The other tests/test-*.php files load a real WordPress site with a database
+      # (see tests/bootstrap.php), so only the standalone ones run here.
+      - name: Static security scan
+        run: php tests/test-static.php
+
+      - name: Password policy tests
+        run: php tests/test-password-policy.php
+
+      - name: Plugin Check regression tests
+        run: php tests/test-plugin-check.php
+
+  # The full suite: every tests/test-*.php against a throwaway WordPress site and MySQL database.
+  # Nothing here is a real secret: the database lives only inside this job's service container.
+  wordpress-tests:
+    name: WordPress tests (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: wp_test
+          MYSQL_USER: wp_test
+          MYSQL_PASSWORD: ci-only-throwaway
+          MYSQL_ROOT_PASSWORD: ci-only-throwaway-root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_CLI_VERSION: 2.12.0
+      # SHA-512 of wp-cli-2.12.0.phar, from its GitHub release. The download is refused if it differs.
+      WP_CLI_SHA512: be928f6b8ca1e8dfb9d2f4b75a13aa4aee0896f8a9a0a1c45cd5d2c98605e6172e6d014dda2e27f88c98befc16c040cbb2bd1bfa121510ea5cdf5f6a30fe8832
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          coverage: none
+          tools: none
+
+      - name: Install WP-CLI (checksum verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          echo "${WP_CLI_SHA512}  $RUNNER_TEMP/wp" | sha512sum -c -
+          chmod +x "$RUNNER_TEMP/wp"
+          echo "WP=$RUNNER_TEMP/wp" >> "$GITHUB_ENV"
+
+      - name: Install WordPress with the plugin active
+        run: |
+          set -euo pipefail
+          WP_DIR="$RUNNER_TEMP/wordpress"
+          mkdir -p "$WP_DIR"
+          "$WP" core download --path="$WP_DIR" --quiet
+          "$WP" config create --path="$WP_DIR" --dbname=wp_test --dbuser=wp_test \
+            --dbpass=ci-only-throwaway --dbhost=127.0.0.1:3306 --skip-check
+          "$WP" core install --path="$WP_DIR" --url=http://localhost --title=CI \
+            --admin_user=ci-admin --admin_email=ci@example.invalid \
+            --admin_password="$(openssl rand -hex 24)" --skip-email
+          ln -s "$GITHUB_WORKSPACE" "$WP_DIR/wp-content/plugins/imperial-hackers-online"
+          "$WP" plugin activate imperial-hackers-online --path="$WP_DIR"
+          echo "IH_TEST_WP=$WP_DIR/wp-load.php" >> "$GITHUB_ENV"
+
+      - name: Run the full test suite
+        env:
+          IH_TEST_DB_PORT: '3306'
+          IH_TEST_HOST: localhost
+        run: php tests/run.php
+
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Check exactly what ships: the same git archive as a release zip, so files that
+      # .gitattributes marks export-ignore (tests/, tools/, .github/) are left out.
+      # The folder name becomes the plugin slug Plugin Check uses.
+      - name: Build the release copy of the plugin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/build"
+          git archive --format=tar --prefix=imperial-hackers-online/ HEAD | tar -x -C "$RUNNER_TEMP/build"
+          echo "PLUGIN_BUILD_DIR=$RUNNER_TEMP/build/imperial-hackers-online" >> "$GITHUB_ENV"
+
+      # Blocking: any Plugin Check error fails the job. Exceptions are line-level phpcs:ignore
+      # comments that name the rule and give a reason (tests/test-plugin-check.php enforces that).
+      - name: Run Plugin Check
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: ${{ env.PLUGIN_BUILD_DIR }}

@@ -26,8 +26,8 @@ class IH_Combat {
         $att = max(0, (int) $att);
         $def_fighters = max(0, (int) $def_fighters);
         $def_shields = max(0, (int) $def_shields);
-        $a_unit = $att_odds * mt_rand(85, 115) / 100;
-        $d_unit = $def_odds * mt_rand(85, 115) / 100;
+        $a_unit = $att_odds * IH_Game::rand(85, 115) / 100;
+        $d_unit = $def_odds * IH_Game::rand(85, 115) / 100;
 
         $strength = $att * $a_unit;
         $shield_hit = min($def_shields, $strength);
@@ -62,7 +62,7 @@ class IH_Combat {
         list($usable) = IH_Player::defense($p);
         if ($fighters > $usable) {
             throw new IH_Game_Exception(sprintf('Your computer can direct %s security bots (your Room holds %s, and a %s runs up to %s).',
-                IH_Game::fmt($usable), IH_Game::fmt($p->fighters), IH_Player::ship($p)['name'], IH_Game::fmt(IH_Player::ship($p)['max_fighters'])));
+                esc_html(IH_Game::fmt($usable)), esc_html(IH_Game::fmt($p->fighters)), esc_html(IH_Player::ship($p)['name']), esc_html(IH_Game::fmt(IH_Player::ship($p)['max_fighters']))));
         }
         IH_Player::spend_turns($p, (int) IH_Settings::get('attack_turn_cost'));
         try {
@@ -153,7 +153,7 @@ class IH_Combat {
 
     public static function fleets_in_sector($sector_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE sector_id = %d AND fighter_count > 0 ORDER BY id', $sector_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE sector_id = %d AND fighter_count > 0 ORDER BY id', IH_DB::t('fleets'), $sector_id));
     }
 
     /** Your own honeypots, or your crew's. */
@@ -177,16 +177,16 @@ class IH_Combat {
         global $wpdb;
         $left = max(0, (int) $fleet->fighter_count - (int) $lost);
         if ($left === 0) {
-            $wpdb->delete(IH_DB::t('fleets'), ['id' => $fleet->id]);
+            IH_DB::delete(IH_DB::t('fleets'), ['id' => $fleet->id]);
         } else {
-            $wpdb->update(IH_DB::t('fleets'), ['fighter_count' => $left], ['id' => $fleet->id]);
+            IH_DB::update(IH_DB::t('fleets'), ['fighter_count' => $left], ['id' => $fleet->id]);
         }
         return $left;
     }
 
     public static function attack_fleet($p, $fleet_id, $fighters) {
         global $wpdb;
-        $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
+        $fleet = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('fleets'), $fleet_id));
         if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id) throw new IH_Game_Exception('Those defences are not in this subnet.');
         if (self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Those honeypots are yours or your crew\'s.');
         $fighters = self::prepare_attack($p, $fighters);
@@ -243,9 +243,9 @@ class IH_Combat {
         $r = self::resolve($fighters, IH_Player::ship($p)['off'], $planet->fighters, $planet->shield_points, IH_Planets::defense_odds($planet));
         // Relative, not absolute: bots the owner assigns while the fight runs must not be wiped out by
         // a write of numbers read before it began.
-        $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('planets') . ' SET fighters = GREATEST(CAST(fighters AS SIGNED) - %d, 0),
-             shield_points = GREATEST(CAST(shield_points AS SIGNED) - %d, 0) WHERE id = %d',
+        IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET fighters = GREATEST(CAST(fighters AS SIGNED) - %d, 0),
+             shield_points = GREATEST(CAST(shield_points AS SIGNED) - %d, 0) WHERE id = %d', IH_DB::t('planets'),
             (int) $r['def_fighters_lost'], (int) $r['def_shields_lost'], $planet->id
         ));
         $after = IH_Planets::get($planet->id);
@@ -359,17 +359,17 @@ class IH_Combat {
         $hops = isset($dist[(int) $p->sector_id]) ? (int) $dist[(int) $p->sector_id] : 10;
         // The base chance at the edge of the Core, rising by a tenth of itself every hop further out.
         $odds = $chance * (1 + 0.1 * max(0, $hops - 1));
-        if (mt_rand(1, 1000) > (int) round($odds * 10)) return [];
+        if (IH_Game::rand(1, 1000) > (int) round($odds * 10)) return [];
 
         $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
-        $strength = max(5, (int) round(mt_rand(10, 20 + 5 * $hops) * $scale));
+        $strength = max(5, (int) round(IH_Game::rand(10, 20 + 5 * $hops) * $scale));
         $pots = IH_Player::honeypots($p);
         $where = IH_Game::subnet($p->sector_id);
         $msgs = [sprintf('Federal Security Forces raid! A team of %s agents is tracing you in subnet %s.', IH_Game::fmt($strength), $where)];
 
         $escape = $pots > 0 ? min(0.9, $pots / ($pots + $strength)) : 0;
-        if ($escape > 0 && mt_rand() / mt_getrandmax() < $escape) {
-            $used = min($pots, max(1, (int) round($strength * mt_rand(10, 30) / 100)));
+        if ($escape > 0 && IH_Game::chance() < $escape) {
+            $used = min($pots, max(1, (int) round($strength * IH_Game::rand(10, 30) / 100)));
             IH_Player::add($p, ['shield_points' => -$used, 'experience' => 2]);
             $msgs[] = sprintf('Your honeypots send them chasing ghosts. You slip away untouched, burning %s honeypots. (+2 experience)', IH_Game::fmt($used));
             return $msgs;
@@ -542,7 +542,7 @@ class IH_Combat {
     public static function detect($p, $sector, $what, $extra = 0, $note = '') {
         $chance = (IH_Game::is_core($sector) ? 0 : max(0, (int) IH_Settings::get('detect_chance'))) + max(0, (int) $extra);
         $chance = min(80, $chance);
-        if ($chance <= 0 || mt_rand(1, 100) > $chance) return '';
+        if ($chance <= 0 || IH_Game::rand(1, 100) > $chance) return '';
         $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('detect_penalty_percent')) / 100)));
         if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
         IH_Seized::add($fine);   // fines build up the Seized Funds in the team's vault
@@ -572,7 +572,7 @@ class IH_Combat {
         $qty = (int) $qty;
         if (!in_array($mode, ['offensive', 'defensive'], true)) $mode = 'defensive';
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
-        if ($qty > (int) $p->shield_points) throw new IH_Game_Exception(sprintf('You only have %s honeypots.', IH_Game::fmt($p->shield_points)));
+        if ($qty > (int) $p->shield_points) throw new IH_Game_Exception(sprintf('You only have %s honeypots.', esc_html(IH_Game::fmt($p->shield_points))));
         $existing = null;
         foreach (self::fleets_in_sector($p->sector_id) as $fleet) {
             if (!self::fleet_is_friendly($p, $fleet)) throw new IH_Game_Exception('Hostile defences hold this subnet. Clear them first.');
@@ -581,11 +581,12 @@ class IH_Combat {
         // Atomic: honeypots deployed twice at once must not both come out of the same Room.
         IH_Player::take($p, ['shield_points' => $qty], sprintf('You do not have %s honeypots.', IH_Game::fmt($qty)));
         if ($existing) {
-            $wpdb->query($wpdb->prepare(
-                'UPDATE ' . IH_DB::t('fleets') . ' SET ' . IH_DB::add_int('fighter_count') . ', fleet_mode = %s WHERE id = %d', $qty, $mode, $existing->id
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET fighter_count = LEAST(GREATEST(CAST(fighter_count AS SIGNED) + %d, -2147483648), 2147483647), fleet_mode = %s WHERE id = %d',
+                IH_DB::t('fleets'), $qty, $mode, $existing->id
             ));
         } else {
-            $wpdb->insert(IH_DB::t('fleets'), [
+            IH_DB::insert(IH_DB::t('fleets'), [
                 'faction' => '', 'owner_player_id' => $p->id, 'team_id' => (int) $p->team_id, 'sector_id' => $p->sector_id,
                 'fighter_count' => $qty, 'fleet_mode' => $mode, 'created_at' => current_time('mysql'),
             ]);
@@ -601,7 +602,7 @@ class IH_Combat {
 
     public static function recall($p, $fleet_id, $qty) {
         global $wpdb;
-        $fleet = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE id = %d', $fleet_id));
+        $fleet = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', IH_DB::t('fleets'), $fleet_id));
         if (!$fleet || (int) $fleet->sector_id !== (int) $p->sector_id || (int) $fleet->owner_player_id !== (int) $p->id) {
             throw new IH_Game_Exception('You have no honeypots here to take back.');
         }
@@ -609,12 +610,12 @@ class IH_Combat {
         if ($qty <= 0) throw new IH_Game_Exception('Enter a quantity greater than zero.');
         // Atomic: the field gives up the honeypots before the Room gets them, so two recalls fired at
         // once cannot both take back the same field.
-        $ok = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . IH_DB::t('fleets') . ' SET fighter_count = fighter_count - %d WHERE id = %d AND owner_player_id = %d AND fighter_count >= %d',
+        $ok = IH_DB::query($wpdb->prepare(
+            'UPDATE %i SET fighter_count = fighter_count - %d WHERE id = %d AND owner_player_id = %d AND fighter_count >= %d', IH_DB::t('fleets'),
             $qty, $fleet->id, $p->id, $qty
         ));
         if (!$ok) throw new IH_Game_Exception('Those honeypots have already been moved. Check the subnet and try again.');
-        $wpdb->query($wpdb->prepare('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE id = %d AND fighter_count <= 0', $fleet->id));
+        IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE id = %d AND fighter_count <= 0', IH_DB::t('fleets'), $fleet->id));
         IH_Player::add($p, ['shield_points' => $qty]);
         return sprintf('Took back %s honeypots.', IH_Game::fmt($qty));
     }
@@ -629,14 +630,15 @@ class IH_Combat {
         global $wpdb;
         $sectors = array_values(array_unique(array_map('intval', $sectors)));
         if (!$sectors) return [];
-        $in = implode(',', array_fill(0, count($sectors), '%d'));
-        $sql = 'SELECT sector_id, SUM(fighter_count) total FROM ' . IH_DB::t('fleets')
-            . " WHERE fighter_count > 0 AND sector_id IN ($in)"
-            . ' AND NOT (owner_player_id = %d OR (owner_player_id > 0 AND %d > 0 AND team_id = %d))'
-            . ' GROUP BY sector_id';
-        $args = array_merge($sectors, [(int) $p->id, (int) $p->team_id, (int) $p->team_id]);
+        $args = array_merge([IH_DB::t('fleets')], $sectors, [(int) $p->id, (int) $p->team_id, (int) $p->team_id]);
+        $rows = IH_DB::results($wpdb->prepare(
+            'SELECT sector_id, SUM(fighter_count) total FROM %i WHERE fighter_count > 0 AND sector_id IN ('
+                . implode(',', array_fill(0, count($sectors), '%d'))
+                . ') AND NOT (owner_player_id = %d OR (owner_player_id > 0 AND %d > 0 AND team_id = %d)) GROUP BY sector_id',
+            $args
+        ));
         $out = [];
-        foreach ($wpdb->get_results($wpdb->prepare($sql, $args)) as $row) {
+        foreach ($rows as $row) {
             $out[(int) $row->sector_id] = (int) $row->total;
         }
         return $out;
@@ -645,6 +647,6 @@ class IH_Combat {
     /** All honeypots a hacker has deployed across the net. */
     public static function deployed_by($player_id) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id = %d ORDER BY sector_id', $player_id));
+        return IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE owner_player_id = %d ORDER BY sector_id', IH_DB::t('fleets'), $player_id));
     }
 }

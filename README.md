@@ -98,7 +98,7 @@ count. Team play is not part of this game.
 
 ## Requirements
 
-- WordPress 5.8 or later
+- WordPress 6.2 or later
 - PHP 7.4 or later
 - MySQL 5.7+ / 8.x or MariaDB 10.3+ (the standard WordPress database)
 
@@ -412,6 +412,24 @@ cd .. && zip -r imperial-hackers-online.zip imperial-hackers-online -x '*/.git/*
 
 Whichever you use, the zip should contain one top-level folder named `imperial-hackers-online` with
 `imperial-hackers-online.php` directly inside it, and no `.git` directory.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+- **Lint and tests**, on PHP 7.4, 8.1, 8.3 and 8.4: `php -l` on every PHP file, then the tests
+  that need no WordPress (`tests/test-static.php`, `tests/test-password-policy.php` and
+  `tests/test-plugin-check.php`).
+- **WordPress tests**, on PHP 8.3: installs a throwaway WordPress and MySQL, activates the plugin
+  and runs the whole suite (`php tests/run.php`). Run the same locally with `IH_TEST_WP` pointing at
+  a development site's `wp-load.php`.
+- **WordPress Plugin Check**, the same checks the WordPress.org plugin directory runs. It checks
+  the `git archive` build, so it sees exactly what a release ships and not `tests/` or `tools/`.
+  It is blocking: any error fails the build. A finding that is a false positive gets a
+  `phpcs:ignore` on that one line naming the rule and the reason; `tests/test-plugin-check.php`
+  fails on any ignore without both, and on any file-wide `phpcs:disable`.
+
+Third-party actions are pinned to commit SHAs and the workflow's token is read-only.
 
 ### Updating and uninstalling
 

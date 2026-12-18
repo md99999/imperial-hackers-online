@@ -2,13 +2,13 @@
 /** @var object $p */
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$show_all = current_user_can('manage_options') && !empty($_GET['all']);
+$show_all = current_user_can('manage_options') && !empty($_GET['all']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $graph = IH_Pathfinder::graph();
 // "Explored" here means charted: the hacker knows the subnet's contents, from a visit or a scan.
 $explored = array_flip(IH_Player::charted_ids($p->id));
 $visited = array_flip(IH_Player::visited_ids($p->id));
 if ($show_all) {
-    $explored = array_flip(array_map('intval', $wpdb->get_col('SELECT id FROM ' . IH_DB::t('sectors'))));
+    $explored = array_flip(array_map('intval', IH_DB::col($wpdb->prepare('SELECT id FROM %i', IH_DB::t('sectors')))));
     $visited = $explored;
 }
 
@@ -20,13 +20,16 @@ foreach (array_keys($explored) as $sid) {
 $ids = array_map('intval', array_keys($known));
 $sectors = [];
 foreach (array_chunk($ids, 1000) as $chunk) {
-    $rows = $wpdb->get_results('SELECT id, x, y, is_core FROM ' . IH_DB::t('sectors') . ' WHERE id IN (' . implode(',', $chunk) . ')');
+    $rows = IH_DB::results($wpdb->prepare(
+        'SELECT id, x, y, is_core FROM %i WHERE id IN (' . implode(',', array_fill(0, count($chunk), '%d')) . ')',
+        array_merge([IH_DB::t('sectors')], $chunk)
+    ));
     foreach ($rows as $r) $sectors[(int) $r->id] = $r;
 }
 $ports = [];
-foreach ($wpdb->get_results('SELECT sector_id, port_class FROM ' . IH_DB::t('ports')) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
+foreach (IH_DB::results($wpdb->prepare('SELECT sector_id, port_class FROM %i', IH_DB::t('ports'))) as $r) $ports[(int) $r->sector_id] = (int) $r->port_class;
 $planets = [];
-foreach ($wpdb->get_results('SELECT sector_id, owner_player_id, team_id FROM ' . IH_DB::t('planets')) as $r) {
+foreach (IH_DB::results($wpdb->prepare('SELECT sector_id, owner_player_id, team_id FROM %i', IH_DB::t('planets'))) as $r) {
     $mine = (int) $r->owner_player_id === (int) $p->id || ((int) $p->team_id && (int) $r->owner_player_id && (int) $r->team_id === (int) $p->team_id);
     $already_mine = ($planets[(int) $r->sector_id] ?? '') === 'mine';
     $planets[(int) $r->sector_id] = ($mine || $already_mine) ? 'mine' : 'other';
@@ -87,7 +90,7 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
 <div class="ih-panel">
     <h2>Network Map</h2>
     <p class="ih-small ih-dim">
-        <?php echo $show_all ? 'Administrator view: the whole network.' : sprintf('%s subnets charted, %s visited.', IH_Game::fmt(count($explored)), IH_Game::fmt(count($visited))); ?>
+        <?php echo $show_all ? 'Administrator view: the whole network.' : sprintf('%s subnets charted, %s visited.', esc_html(IH_Game::fmt(count($explored))), esc_html(IH_Game::fmt(count($visited)))); ?>
         Drag to pan, scroll or use the buttons to zoom. Click a subnet to route there.
     </p>
     <div class="ih-map-controls">
@@ -108,8 +111,8 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
                     <path d="M0,0 L10,5 L0,10 z" class="ih-arrow"/>
                 </marker>
             </defs>
-            <g class="ih-edges"><?php echo $edges; ?></g>
-            <g class="ih-nodes"><?php echo $nodes; ?></g>
+            <g class="ih-edges"><?php echo esc_html($edges); ?></g>
+            <g class="ih-nodes"><?php echo esc_html($nodes); ?></g>
         </svg>
     </div>
     <ul class="ih-legend">

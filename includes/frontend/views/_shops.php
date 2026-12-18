@@ -19,7 +19,7 @@ foreach (IH_Ports::charted($p) as $ih_entry) {
 $ih_listed = array_map(function ($r) { return (int) $r[0]->port_class; }, $ih_shops);
 if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
     global $wpdb;
-    $ih_nb = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . IH_DB::t('ports') . ' WHERE port_class = %d LIMIT 1', IH_Ports::SHIPYARD));
+    $ih_nb = IH_DB::row($wpdb->prepare('SELECT * FROM %i WHERE port_class = %d LIMIT 1', IH_DB::t('ports'), IH_Ports::SHIPYARD));
     $ih_dist = $ih_nb ? IH_Pathfinder::distances(null, (int) $p->sector_id) : [];
     if ($ih_nb && isset($ih_dist[(int) $ih_nb->sector_id])) $ih_shops[] = [$ih_nb, (int) $ih_dist[(int) $ih_nb->sector_id]];
 }
@@ -43,21 +43,21 @@ if (!in_array(IH_Ports::SHIPYARD, $ih_listed, true)) {
                 $ih_network = (int) $ih_port->port_class === IH_Ports::SHIPYARD; ?>
                 <tr<?php echo ($ih_reachable || $ih_connected) ? '' : ' class="ih-dim"'; ?>>
                     <td><?php echo esc_html($ih_port->port_name); ?></td>
-                    <td><?php echo IH_UI::fly_to($p, $ih_port->sector_id, $ih_turns, null, true); ?></td>
+                    <td><?php echo wp_kses(IH_UI::fly_to($p, $ih_port->sector_id, $ih_turns, null, true), IH_UI::allowed_html()); ?></td>
                     <td><?php echo $ih_room > 0
-                            ? IH_Game::fmt(IH_Ports::hold_cost($p->cargo_holds, 1)) . ' cr <span class="ih-dim ih-small">(rising; room for ' . IH_Game::fmt($ih_room) . ')</span>'
+                            ? esc_html(IH_Game::fmt(IH_Ports::hold_cost($p->cargo_holds, 1))) . ' cr <span class="ih-dim ih-small">(rising; room for ' . esc_html(IH_Game::fmt($ih_room)) . ')</span>'
                             : '<span class="ih-dim ih-small">at your computer\'s limit</span>'; ?></td>
-                    <td><?php echo IH_Game::fmt($ih_s['price_fighter']); ?> cr</td>
-                    <td><?php echo IH_Game::fmt($ih_s['price_shield']); ?> cr</td>
-                    <td><?php echo ((int) $ih_s['vending_per_1000'] > 0) ? IH_Game::fmt($ih_s['price_vending']) . ' cr' : '<span class="ih-dim">-</span>'; ?></td>
+                    <td><?php echo esc_html(IH_Game::fmt($ih_s['price_fighter'])); ?> cr</td>
+                    <td><?php echo esc_html(IH_Game::fmt($ih_s['price_shield'])); ?> cr</td>
+                    <td><?php echo ((int) $ih_s['vending_per_1000'] > 0) ? esc_html(IH_Game::fmt($ih_s['price_vending'])) . ' cr' : '<span class="ih-dim">-</span>'; ?></td>
                     <td class="ih-small"><?php echo $ih_network ? 'Computers, Shell Companies, network charts' : 'Scammers, network charts'; ?></td>
                     <td><?php echo $ih_connected ? '<span class="ih-good">connected</span>' : (int) $ih_turns; ?></td>
                     <td><?php if ($ih_connected) {
                             echo '<span class="ih-small ih-good">buy above</span>';
                         } elseif ($ih_here && $ih_reachable) {
-                            echo IH_UI::button('dock', 'Connect', [], 'ih-btn-small');
+                            echo wp_kses(IH_UI::button('dock', 'Connect', [], 'ih-btn-small'), IH_UI::allowed_html());
                         } elseif ($ih_reachable) {
-                            echo IH_UI::button('fly', 'Route & Connect', ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo wp_kses(IH_UI::button('fly', 'Route & Connect', ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small'), IH_UI::allowed_html());
                         } else {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } ?></td>

@@ -122,6 +122,13 @@ class IH_Test {
     }
 
     public static function summary() {
+        // summary() runs from a shutdown function and exits, which would replace PHP's own exit code
+        // of 255 after a fatal error or an uncaught exception, and a test file that died half way
+        // would pass. Count that as a failure.
+        $last = error_get_last();
+        if ($last && in_array($last['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR], true)) {
+            self::fail('PHP fatal error, the test file stopped: ' . strtok($last['message'], "\n") . ' at ' . basename($last['file']) . ':' . $last['line']);
+        }
         echo sprintf("  -- %d passed, %d failed\n", self::$pass, self::$fail);
         exit(self::$fail ? 1 : 0);
     }

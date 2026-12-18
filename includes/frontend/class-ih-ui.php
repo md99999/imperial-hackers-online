@@ -58,6 +58,32 @@ class IH_UI {
         }
     }
 
+    /**
+     * The tags and attributes the game's HTML helpers (form_open, button, fly_to, the badges and
+     * bars) produce. Their output is printed through wp_kses() with this list, so whatever reaches
+     * a helper, only these can come out of it.
+     */
+    public static function allowed_html() {
+        static $allowed = null;
+        if ($allowed !== null) return $allowed;
+        $common = ['class' => true, 'id' => true, 'title' => true, 'aria-label' => true, 'aria-current' => true, 'aria-hidden' => true];
+        $allowed = [
+            'form'    => $common + ['method' => true, 'action' => true],
+            'input'   => $common + ['type' => true, 'name' => true, 'value' => true, 'maxlength' => true, 'min' => true, 'max' => true,
+                                    'step' => true, 'size' => true, 'placeholder' => true, 'required' => true, 'checked' => true,
+                                    'disabled' => true, 'autocomplete' => true],
+            'button'  => $common + ['type' => true, 'name' => true, 'value' => true, 'disabled' => true, 'data-confirm' => true],
+            'a'       => $common + ['href' => true, 'target' => true, 'rel' => true],
+            'span'    => $common, 'div' => $common, 'nav' => $common, 'section' => $common, 'p' => $common,
+            'h1'      => $common, 'h2' => $common, 'h3' => $common, 'h4' => $common,
+            'strong'  => $common, 'em' => $common, 'small' => $common, 'code' => $common, 'br' => [],
+            'ul'      => $common, 'ol' => $common, 'li' => $common,
+            'table'   => $common, 'thead' => $common, 'tbody' => $common, 'tr' => $common,
+            'th'      => $common + ['colspan' => true, 'scope' => true], 'td' => $common + ['colspan' => true],
+        ];
+        return $allowed;
+    }
+
     public static function flash($type, $message) {
         $key = 'ih_flash_' . get_current_user_id();
         $list = get_transient($key);
@@ -81,7 +107,10 @@ class IH_UI {
         if ($p) $list = array_merge(IH_Planets::take_notices($p->id), $list);
         $out = '';
         foreach ($list as $f) {
-            $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(esc_html($f[1])) . '</div>';
+            // Plain text, which may already carry entities: a game exception escapes the values it
+            // puts in its message when it is thrown. wp_kses() with no tags allowed strips any markup
+            // and encodes stray < > & without encoding an existing entity a second time.
+            $out .= '<div class="ih-flash ih-flash-' . esc_attr($f[0]) . '">' . nl2br(wp_kses($f[1], [])) . '</div>';
         }
         $out .= $extra;
         if ($out === '') return '';
@@ -108,7 +137,7 @@ class IH_UI {
         // sanitize_key() lowercases the action on the way back in, so a name with a capital in it
         // would never match its handler. Catch that while developing rather than in play.
         if (defined('WP_DEBUG') && WP_DEBUG && $action !== sanitize_key($action)) {
-            trigger_error('Imperial Hackers: action name "' . esc_html($action) . '" must be lowercase.', E_USER_WARNING);
+            _doing_it_wrong(__METHOD__, esc_html(sprintf('The action name "%s" must be lowercase.', $action)), esc_html(IH_VERSION));
         }
         return '<form method="post" class="ih-form ' . esc_attr($class) . '">'
             . '<input type="hidden" name="ih_action" value="' . esc_attr($action) . '">'

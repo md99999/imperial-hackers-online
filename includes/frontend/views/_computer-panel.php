@@ -11,25 +11,25 @@
 if (!defined('ABSPATH')) exit;
 if (empty($ih_panel_page)) $ih_panel_page = 'port';
 
-$ih_find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : '';
-$ih_want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy';
+$ih_find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$ih_want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $ih_move = (int) IH_Settings::get('move_turn_cost');
 $ih_dock = (int) IH_Settings::get('dock_turn_cost');
 ?>
 <div class="ih-panel">
     <h3>Quick scanner</h3>
 
-    <?php echo IH_UI::form_open('fly', 'ih-inline'); ?>
+    <?php echo wp_kses(IH_UI::form_open('fly', 'ih-inline'), IH_UI::allowed_html()); ?>
         <label>Route to subnet <input type="number" name="target" min="1" class="ih-num" required aria-label="Destination subnet"></label>
         <label class="ih-small"><input type="checkbox" name="dock" value="1" checked> connect on arrival</label>
         <button type="submit" class="ih-btn">Auto-Route</button>
     </form>
-    <p class="ih-small ih-dim">Each hop costs <?php echo $ih_move; ?> turn, connecting <?php echo $ih_dock; ?>.
+    <p class="ih-small ih-dim">Each hop costs <?php echo esc_html($ih_move); ?> turn, connecting <?php echo esc_html($ih_dock); ?>.
         You have <?php echo (int) $p->turns_remaining; ?>.
         <a href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the full Scanner</a> to see the route first,
         read the known-system table or check your deployed security bots.</p>
 
-    <?php echo IH_UI::get_form_open($ih_panel_page); ?>
+    <?php echo wp_kses(IH_UI::get_form_open($ih_panel_page), IH_UI::allowed_html()); ?>
         <label>Where can I
             <select name="want">
                 <option value="buy" <?php selected($ih_want, 'buy'); ?>>hack</option>
@@ -56,15 +56,15 @@ $ih_dock = (int) IH_Settings::get('dock_turn_cost');
                 <tbody>
                 <?php foreach ($ih_matches as $m) : ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
-                        <td><?php echo IH_UI::fly_to($p, $m['port']->sector_id, $m['turns'], null, true); ?></td>
+                        <td><?php echo wp_kses(IH_UI::fly_to($p, $m['port']->sector_id, $m['turns'], null, true), IH_UI::allowed_html()); ?></td>
                         <td><?php echo esc_html($m['port']->port_name); ?></td>
-                        <td><?php echo IH_UI::kind_cell($m['port']); ?></td>
-                        <td><?php echo IH_UI::pattern($m['port']); ?></td>
-                        <td><?php echo IH_Game::fmt($m['units']); ?></td>
-                        <td><?php echo IH_Game::fmt($m['price']); ?></td>
+                        <td><?php echo wp_kses(IH_UI::kind_cell($m['port']), IH_UI::allowed_html()); ?></td>
+                        <td><?php echo wp_kses(IH_UI::pattern($m['port']), IH_UI::allowed_html()); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($m['units'])); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($m['price'])); ?></td>
                         <td><?php echo (int) $m['turns']; ?></td>
                         <td><?php if ($m['reachable']) {
-                                echo IH_UI::button('fly', IH_UI::connect_label($m['port'], true), ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small');
+                                echo wp_kses(IH_UI::button('fly', IH_UI::connect_label($m['port'], true), ['target' => (int) $m['port']->sector_id, 'dock' => 1], 'ih-btn-small'), IH_UI::allowed_html());
                             } else {
                                 echo '<span class="ih-small ih-bad">not enough turns</span>';
                             } ?></td>

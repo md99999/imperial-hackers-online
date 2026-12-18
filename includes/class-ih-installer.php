@@ -55,27 +55,30 @@ class IH_Installer {
         );
         dbDelta($sql);
         // DataHouses (classes 4-7) never buy, so any Crypto Vaults they deal in are available, not wanted.
-        $wpdb->query('UPDATE ' . IH_DB::t('ports') . " SET spec_mode = 'S' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> ''");
+        IH_DB::query($wpdb->prepare('UPDATE %i SET spec_mode = \'S\' WHERE port_class BETWEEN 4 AND 7 AND spec_commodity <> \'\'', IH_DB::t('ports')));
         // The shop in Aurelia was renamed from the Computer Store to the Imperial Store.
-        $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('ports') . " SET port_name = 'The Imperial Store' WHERE port_class = %d AND port_name = 'The Computer Store'", IH_Ports::ARMORY));
+        IH_DB::query($wpdb->prepare('UPDATE %i SET port_name = \'The Imperial Store\' WHERE port_class = %d AND port_name = \'The Computer Store\'', IH_DB::t('ports'), IH_Ports::ARMORY));
         // Security bots may no longer guard subnets: any a hacker left in one before v5 go back to
         // their Room. Groups deployed since then are honeypots and stay put.
-        if ($from > 0 && $from < 5) foreach ((array) $wpdb->get_results('SELECT owner_player_id, SUM(fighter_count) n FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0 GROUP BY owner_player_id') as $row) {
-            $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('players') . ' SET ' . IH_DB::add_int('fighters') . ' WHERE id = %d', (int) $row->n, (int) $row->owner_player_id));
+        if ($from > 0 && $from < 5) foreach ((array) IH_DB::results($wpdb->prepare('SELECT owner_player_id, SUM(fighter_count) n FROM %i WHERE owner_player_id > 0 GROUP BY owner_player_id', IH_DB::t('fleets'))) as $row) {
+            IH_DB::query($wpdb->prepare(
+                'UPDATE %i SET fighters = LEAST(GREATEST(CAST(fighters AS SIGNED) + %d, -2147483648), 2147483647) WHERE id = %d',
+                IH_DB::t('players'), (int) $row->n, (int) $row->owner_player_id
+            ));
         }
-        if ($from > 0 && $from < 5) $wpdb->query('DELETE FROM ' . IH_DB::t('fleets') . ' WHERE owner_player_id > 0');
+        if ($from > 0 && $from < 5) IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE owner_player_id > 0', IH_DB::t('fleets')));
         // v10 brings vending machines. Buildings that already have crews are given the machines they
         // need, once, so nobody's scammers walk out on the day of the update; restocking is up to them.
         if ($from > 0 && $from < 10) {
             $per = max(0, (int) IH_Settings::get('vending_per_1000'));
-            if ($per) $wpdb->query($wpdb->prepare('UPDATE ' . IH_DB::t('planets') . ' SET vending_machines = CEIL(colonists / 1000 * %d) WHERE owner_player_id > 0 AND colonists > 0 AND vending_machines = 0', $per));
+            if ($per) IH_DB::query($wpdb->prepare('UPDATE %i SET vending_machines = CEIL(colonists / 1000 * %d) WHERE owner_player_id > 0 AND colonists > 0 AND vending_machines = 0', IH_DB::t('planets'), $per));
         }
         // v11: the vault no longer pays the restock by default, so every building with a crew starts
         // with a supply fund covering a few days, giving owners time to see the new panel.
         if ($from > 0 && $from < 11) {
-            foreach ((array) $wpdb->get_results('SELECT * FROM ' . IH_DB::t('planets') . ' WHERE owner_player_id > 0 AND colonists > 0 AND vending_fund = 0') as $pl) {
+            foreach ((array) IH_DB::results($wpdb->prepare('SELECT * FROM %i WHERE owner_player_id > 0 AND colonists > 0 AND vending_fund = 0', IH_DB::t('planets'))) as $pl) {
                 $days = max(3, (int) IH_Settings::get('vending_warn_days'));
-                $wpdb->update(IH_DB::t('planets'), ['vending_fund' => IH_Planets::vending_cost($pl) * $days], ['id' => $pl->id]);
+                IH_DB::update(IH_DB::t('planets'), ['vending_fund' => IH_Planets::vending_cost($pl) * $days], ['id' => $pl->id]);
             }
         }
         // v14: the Imperial Syndicate Payment default rose from 500 to 10,000 credits and its ceiling
@@ -96,7 +99,7 @@ class IH_Installer {
     public static function drop_schema() {
         global $wpdb;
         foreach (IH_DB::TABLES as $table) {
-            $wpdb->query('DROP TABLE IF EXISTS ' . IH_DB::t($table));
+            IH_DB::query($wpdb->prepare('DROP TABLE IF EXISTS %i', IH_DB::t($table)));
         }
     }
 }

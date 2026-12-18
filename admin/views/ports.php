@@ -1,12 +1,18 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null;
-$paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1);
+$class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $per = 100;
-$where = $class === null ? '' : $wpdb->prepare(' WHERE port_class = %d', $class);
-$total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('ports') . $where);
-$ports = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('ports') . $where . $wpdb->prepare(' ORDER BY sector_id LIMIT %d OFFSET %d', $per, ($paged - 1) * $per));
+if ($class === null) {
+    $total = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('ports')));
+    $ports = IH_DB::results($wpdb->prepare('SELECT * FROM %i ORDER BY sector_id LIMIT %d OFFSET %d', IH_DB::t('ports'), $per, ($paged - 1) * $per));
+} else {
+    $total = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE port_class = %d', IH_DB::t('ports'), $class));
+    $ports = IH_DB::results($wpdb->prepare(
+        'SELECT * FROM %i WHERE port_class = %d ORDER BY sector_id LIMIT %d OFFSET %d', IH_DB::t('ports'), $class, $per, ($paged - 1) * $per
+    ));
+}
 $base = admin_url('admin.php?page=ih_ports');
 ?>
 <form method="get" style="margin:12px 0">
@@ -15,18 +21,18 @@ $base = admin_url('admin.php?page=ih_ports');
         <select name="class">
             <option value="">All</option>
             <?php foreach ([0 => 'Imperial Store', 1 => 'BBS', 2 => 'BSB', 3 => 'SBB', 4 => 'SS- DataHouse', 5 => 'S-S DataHouse', 6 => '-SS DataHouse', 7 => 'SSS DataHouse', 8 => 'BBB', 9 => 'Network Building'] as $c => $label) : ?>
-                <option value="<?php echo $c; ?>" <?php selected($class, $c); ?>><?php echo $c . ' - ' . esc_html($label); ?></option>
+                <option value="<?php echo esc_attr($c); ?>" <?php selected($class, $c); ?>><?php echo esc_html($c) . ' - ' . esc_html($label); ?></option>
             <?php endforeach; ?>
         </select>
     </label>
     <button class="button">Filter</button>
 </form>
 
-<?php echo IH_Admin::form_open('ports_restock', 'style="margin-bottom:12px"'); ?>
+<?php IH_Admin::print_form_open('ports_restock', '', 'margin-bottom:12px'); ?>
     <button class="button">Restock all systems to capacity</button>
 </form>
 
-<p><?php echo IH_Game::fmt($total); ?> systems.</p>
+<p><?php echo esc_html(IH_Game::fmt($total)); ?> systems.</p>
 <table class="widefat striped">
     <thead><tr><th>Subnet</th><th>Name</th><th>Class</th><th>Private Data</th><th>Consortium Secrets</th><th>Imperial Data</th><th>Crypto Vaults</th></tr></thead>
     <tbody>
@@ -38,15 +44,15 @@ $base = admin_url('admin.php?page=ih_ports');
             <?php foreach (IH_Game::commodities() as $key) : ?>
                 <td><?php if (IH_Ports::is_trading_port($port) && IH_Ports::mode($port, $key)) : ?>
                     <?php echo IH_Ports::mode($port, $key) === 'selling' ? 'S' : 'B'; ?>
-                    <?php echo IH_Game::fmt(IH_Ports::qty($port, $key)); ?>/<?php echo IH_Game::fmt(IH_Ports::max($port, $key)); ?>
-                    @ <?php echo IH_Ports::price($port, $key); ?>
+                    <?php echo esc_html(IH_Game::fmt(IH_Ports::qty($port, $key))); ?>/<?php echo esc_html(IH_Game::fmt(IH_Ports::max($port, $key))); ?>
+                    @ <?php echo esc_html(IH_Ports::price($port, $key)); ?>
                 <?php else : ?>&mdash;<?php endif; ?></td>
             <?php endforeach; ?>
             <td><?php $spec = IH_Ports::specialty($port);
                 if ($spec) {
                     echo (IH_Ports::mode($port, $spec) === 'selling' ? 'S' : 'B') . ' '
-                        . IH_Game::fmt(IH_Ports::qty($port, $spec)) . '/' . IH_Game::fmt(IH_Ports::max($port, $spec))
-                        . ' @ ' . IH_Ports::price($port, $spec);
+                        . esc_html(IH_Game::fmt(IH_Ports::qty($port, $spec))) . '/' . esc_html(IH_Game::fmt(IH_Ports::max($port, $spec)))
+                        . ' @ ' . esc_html(IH_Ports::price($port, $spec));
                 } else { echo '&mdash;'; } ?></td>
         </tr>
     <?php endforeach; ?>
@@ -55,8 +61,8 @@ $base = admin_url('admin.php?page=ih_ports');
 <?php if ($total > $per) : ?>
     <p>
         <?php for ($i = 1; $i <= ceil($total / $per); $i++) : ?>
-            <?php if ($i === $paged) : ?><strong><?php echo $i; ?></strong><?php else : ?>
-                <a href="<?php echo esc_url(add_query_arg(['paged' => $i, 'class' => $class], $base)); ?>"><?php echo $i; ?></a><?php endif; ?>
+            <?php if ($i === $paged) : ?><strong><?php echo esc_html($i); ?></strong><?php else : ?>
+                <a href="<?php echo esc_url(add_query_arg(['paged' => $i, 'class' => $class], $base)); ?>"><?php echo esc_html($i); ?></a><?php endif; ?>
         <?php endfor; ?>
     </p>
 <?php endif; ?>

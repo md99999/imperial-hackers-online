@@ -29,7 +29,7 @@ $has_universe = IH_Game::universe_exists();
 <?php $ih_help_open = true; include IH_PATH . 'includes/frontend/views/_how-to-play.php'; ?>
 
 <?php if ($has_universe) :
-    $players = $wpdb->get_results('SELECT * FROM ' . IH_DB::t('players'));
+    $players = IH_DB::results($wpdb->prepare('SELECT * FROM %i', IH_DB::t('players')));
     foreach ($players as $pl) $pl->worth = IH_Player::net_worth($pl);
     usort($players, function ($a, $b) { return $b->worth <=> $a->worth; });
     $leaders = array_slice($players, 0, 10);
@@ -46,17 +46,17 @@ $has_universe = IH_Game::universe_exists();
                     <tbody>
                     <?php foreach ($leaders as $i => $pl) : ?>
                         <tr>
-                            <td><?php echo $i + 1; ?></td>
+                            <td><?php echo esc_html($i + 1); ?></td>
                             <td><?php echo esc_html($pl->alias_name); ?></td>
                             <td><?php echo esc_html(IH_Game::rank_title($pl->experience)); ?></td>
-                            <td><?php echo IH_Game::fmt($pl->experience); ?></td>
-                            <td><?php echo IH_Game::fmt($pl->worth); ?></td>
+                            <td><?php echo esc_html(IH_Game::fmt($pl->experience)); ?></td>
+                            <td><?php echo esc_html(IH_Game::fmt($pl->worth)); ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
-                <p class="ih-small ih-dim"><?php echo IH_Game::fmt(count($players)); ?> hackers are working a net of
-                    <?php echo IH_Game::fmt((int) $wpdb->get_var('SELECT COUNT(*) FROM ' . IH_DB::t('sectors'))); ?> subnets.</p>
+                <p class="ih-small ih-dim"><?php echo esc_html(IH_Game::fmt(count($players))); ?> hackers are working a net of
+                    <?php echo esc_html(IH_Game::fmt((int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors'))))); ?> subnets.</p>
             <?php endif; ?>
         </div>
         <?php
@@ -70,8 +70,8 @@ $has_universe = IH_Game::universe_exists();
                 <thead><tr><th>#</th><th>Crew</th><th>Members</th><th>Net worth</th></tr></thead>
                 <tbody>
                 <?php foreach (array_slice($ih_crews, 0, 10) as $i => $t) : ?>
-                    <tr><td><?php echo $i + 1; ?></td><td><?php echo esc_html($t->team_name); ?></td>
-                        <td><?php echo (int) $t->members; ?></td><td><?php echo IH_Game::fmt($t->worth); ?></td></tr>
+                    <tr><td><?php echo esc_html($i + 1); ?></td><td><?php echo esc_html($t->team_name); ?></td>
+                        <td><?php echo (int) $t->members; ?></td><td><?php echo esc_html(IH_Game::fmt($t->worth)); ?></td></tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>

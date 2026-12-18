@@ -70,8 +70,8 @@ class IH_Seized {
     public static function relocate() {
         global $wpdb;
         $old = (int) get_option(self::VAULT_OPTION, 0);
-        $id = (int) $wpdb->get_var($wpdb->prepare(
-            'SELECT id FROM ' . IH_DB::t('sectors') . ' WHERE is_core = 0 AND id <> %d ORDER BY RAND() LIMIT 1', $old
+        $id = (int) IH_DB::value($wpdb->prepare(
+            'SELECT id FROM %i WHERE is_core = 0 AND id <> %d ORDER BY RAND() LIMIT 1', IH_DB::t('sectors'), $old
         ));
         if ($id) update_option(self::VAULT_OPTION, $id, false);
         return $id;
@@ -81,7 +81,7 @@ class IH_Seized {
     public static function region() {
         global $wpdb;
         $id = self::vault_sector();
-        return $id ? (string) $wpdb->get_var($wpdb->prepare('SELECT nebula FROM ' . IH_DB::t('sectors') . ' WHERE id = %d', $id)) : '';
+        return $id ? (string) IH_DB::value($wpdb->prepare('SELECT nebula FROM %i WHERE id = %d', IH_DB::t('sectors'), $id)) : '';
     }
 
     public static function is_vault_sector($sector_id) {
@@ -99,7 +99,7 @@ class IH_Seized {
         if ($pot <= 0) throw new IH_Game_Exception('The vault is empty. It is not worth the risk yet.');
         IH_Player::spend_turns($p, max(1, (int) IH_Settings::get('vault_turn_cost')));
 
-        if (mt_rand(1, 100) <= min(95, max(0, (int) IH_Settings::get('vault_detect_chance')))) {
+        if (IH_Game::rand(1, 100) <= min(95, max(0, (int) IH_Settings::get('vault_detect_chance')))) {
             $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('vault_fine_percent')) / 100)));
             if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
             self::add($fine);

@@ -45,7 +45,19 @@ IH_Test::check('the news reports it', (int) $wpdb->get_var('SELECT COUNT(*) FROM
 
 update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['vault_detect_chance' => 100]));
 $before = (int) $h()->credits;
-IH_Test::allowed('get caught at the vault', function () use ($h) { return IH_Seized::crack($h()); });
+$pot_before = IH_Seized::pot();
+// Detection is capped at 95%, and the roll comes from a secure generator nothing can seed, so a
+// crack can still succeed 1 time in 20. Put everything back and try again until the hacker is
+// caught (40 misses in a row would take 0.05^40 odds).
+$caught = '';
+for ($try = 0; $try < 40 && $caught === ''; $try++) {
+    $wpdb->update($T, ['credits' => $before, 'turns_remaining' => 100, 'sector_id' => $vault], ['user_id' => 999998]);
+    update_option(IH_Seized::OPTION, (string) $pot_before, false);
+    update_option(IH_Seized::VAULT_OPTION, $vault, false);
+    $r = IH_Seized::crack($h());
+    if (strpos($r, 'caught you') !== false) $caught = $r;
+}
+IH_Test::check('get caught at the vault', $caught !== '', $try);
 IH_Test::check('getting caught does not move it', IH_Seized::vault_sector() === $vault);
 $fine = $before - (int) $h()->credits;
 IH_Test::check('the fine is 10% of credits on hand', $fine === (int) round($before * 0.10), $fine);
@@ -86,7 +98,9 @@ $admin = IH_Test::admin_id();
 $wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);
 wp_set_current_user($admin);
 $scan = IH_Test::page('computer');
-IH_Test::check('the Scanner shows the vault in its subnet', strpos($scan, 'Colonial Counter Hack Team vault') !== false && strpos($scan, 'name="ih_action" value="crack_vault"') !== false);
+IH_Test::check('the Scanner shows the vault in its subnet', strpos($scan, 'Colonial Counter Hack Team vault') !== false
+    // Attribute order is not fixed (the page prints helper HTML through wp_kses()), so match the input either way round.
+    && preg_match('/<input(?=[^>]*\\bname="ih_action")(?=[^>]*\\bvalue="crack_vault")[^>]*>/', $scan) === 1);
 $wpdb->update($T, ['sector_id' => 1], ['user_id' => $admin]);
 IH_Test::check('the Scanner elsewhere does not', strpos(IH_Test::page('computer'), 'crack_vault') === false);
 $rk = IH_Test::page('rankings');
