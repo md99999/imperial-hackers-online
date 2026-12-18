@@ -58,6 +58,32 @@ class IH_UI {
         }
     }
 
+    /**
+     * The tags and attributes the game's HTML helpers (form_open, button, fly_to, the badges and
+     * bars) produce. Their output is printed through wp_kses() with this list, so whatever reaches
+     * a helper, only these can come out of it.
+     */
+    public static function allowed_html() {
+        static $allowed = null;
+        if ($allowed !== null) return $allowed;
+        $common = ['class' => true, 'id' => true, 'title' => true, 'aria-label' => true, 'aria-current' => true, 'aria-hidden' => true];
+        $allowed = [
+            'form'    => $common + ['method' => true, 'action' => true],
+            'input'   => $common + ['type' => true, 'name' => true, 'value' => true, 'maxlength' => true, 'min' => true, 'max' => true,
+                                    'step' => true, 'size' => true, 'placeholder' => true, 'required' => true, 'checked' => true,
+                                    'disabled' => true, 'autocomplete' => true],
+            'button'  => $common + ['type' => true, 'name' => true, 'value' => true, 'disabled' => true, 'data-confirm' => true],
+            'a'       => $common + ['href' => true, 'target' => true, 'rel' => true],
+            'span'    => $common, 'div' => $common, 'nav' => $common, 'section' => $common, 'p' => $common,
+            'h1'      => $common, 'h2' => $common, 'h3' => $common, 'h4' => $common,
+            'strong'  => $common, 'em' => $common, 'small' => $common, 'code' => $common, 'br' => [],
+            'ul'      => $common, 'ol' => $common, 'li' => $common,
+            'table'   => $common, 'thead' => $common, 'tbody' => $common, 'tr' => $common,
+            'th'      => $common + ['colspan' => true, 'scope' => true], 'td' => $common + ['colspan' => true],
+        ];
+        return $allowed;
+    }
+
     public static function flash($type, $message) {
         $key = 'ih_flash_' . get_current_user_id();
         $list = get_transient($key);

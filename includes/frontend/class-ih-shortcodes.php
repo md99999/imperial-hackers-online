@@ -68,7 +68,7 @@ class IH_Shortcodes {
             // so visitors can see what the game is before they sign up.
             if (in_array($key, self::PUBLIC_PAGES, true)) {
                 include IH_PATH . 'includes/frontend/views/' . ($key === 'dashboard' ? '_welcome' : $key) . '.php';
-                echo IH_UI::footer_bar(null);
+                echo wp_kses(IH_UI::footer_bar(null), IH_UI::allowed_html());
             } else {
                 echo '<div class="ih-panel"><p>Hackers must sign in to play.</p><p><a class="ih-btn" href="' . esc_url(wp_login_url(get_permalink())) . '">Sign in</a>';
                 if (get_option('users_can_register')) echo ' <a class="ih-btn ih-btn-alt" href="' . esc_url(wp_registration_url()) . '">Create an account</a>';
@@ -83,18 +83,18 @@ class IH_Shortcodes {
         } else {
             $p = IH_Player::current();
             if ($p) {
-                echo IH_UI::status_bar($p);
-                echo IH_UI::turn_bar($p);
-                echo IH_UI::nav($key, $p);
+                echo wp_kses(IH_UI::status_bar($p), IH_UI::allowed_html());
+                echo wp_kses(IH_UI::turn_bar($p), IH_UI::allowed_html());
+                echo wp_kses(IH_UI::nav($key, $p), IH_UI::allowed_html());
             }
             // The Scanner, Systems, My Computer and Buildings pages add the targets panel to the System Notifications.
-            echo IH_UI::render_flashes(($p && in_array($key, ['computer', 'port', 'ship', 'planet'], true)) ? IH_UI::targets_alert($p, $key === 'computer') : '');
+            echo wp_kses(IH_UI::render_flashes(($p && in_array($key, ['computer', 'port', 'ship', 'planet'], true)) ? IH_UI::targets_alert($p, $key === 'computer') : ''), IH_UI::allowed_html());
             if (!$p && !in_array($key, self::PUBLIC_PAGES, true)) {
                 echo '<div class="ih-panel"><p>You need a hacker before you can play.</p><p><a class="ih-btn" href="' . esc_url(IH_UI::url('dashboard')) . '">Create a hacker</a></p></div>';
             } else {
                 include IH_PATH . 'includes/frontend/views/' . $key . '.php';
             }
-            echo IH_UI::footer_bar($p);
+            echo wp_kses(IH_UI::footer_bar($p), IH_UI::allowed_html());
         }
         echo '</div>';
         return ob_get_clean();

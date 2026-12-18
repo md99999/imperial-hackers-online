@@ -70,10 +70,19 @@ class IH_Admin {
     }
 
     /** Opens an admin-post form for $action with nonce. */
-    public static function form_open($action, $attrs = '') {
-        return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" ' . $attrs . '>'
-            . '<input type="hidden" name="action" value="ih_' . esc_attr($action) . '">'
-            . wp_nonce_field('ih_admin_' . $action, '_ihnonce', true, false);
+    /**
+     * Prints the opening of an admin-post form for one of the game's admin actions, with its nonce.
+     *
+     * @param string $action  the handler, without the ih_ prefix
+     * @param string $confirm a question the browser asks before submitting, if any (plain text)
+     * @param string $style   inline CSS for the form, if any
+     */
+    public static function print_form_open($action, $confirm = '', $style = '') {
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"'
+            . ($confirm !== '' ? ' onsubmit="' . esc_attr('return confirm(' . wp_json_encode($confirm) . ');') . '"' : '')
+            . ($style !== '' ? ' style="' . esc_attr($style) . '"' : '')
+            . '><input type="hidden" name="action" value="ih_' . esc_attr($action) . '">';
+        wp_nonce_field('ih_admin_' . $action, '_ihnonce');
     }
 
     public static function notice($type, $message) {

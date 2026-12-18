@@ -79,7 +79,7 @@ $fields = [
     ],
 ];
 ?>
-<?php echo IH_Admin::form_open('save_settings'); ?>
+<?php IH_Admin::print_form_open('save_settings'); ?>
     <?php foreach ($fields as $section => $rows) : ?>
         <h2><?php echo esc_html($section); ?></h2>
         <table class="form-table" role="presentation">

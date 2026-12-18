@@ -28,8 +28,8 @@ include IH_PATH . 'includes/frontend/views/sector.php';
 ?>
 <div class="ih-panel">
     <h2>Route planner</h2>
-    <?php echo IH_UI::get_form_open('computer'); ?>
-        <label>Route to subnet <input type="number" name="target" min="1" value="<?php echo $target ?: ''; ?>" class="ih-num" required></label>
+    <?php echo wp_kses(IH_UI::get_form_open('computer'), IH_UI::allowed_html()); ?>
+        <label>Route to subnet <input type="number" name="target" min="1" value="<?php echo esc_attr($target ?: ''); ?>" class="ih-num" required></label>
         <button type="submit" class="ih-btn">Route</button>
     </form>
 
@@ -41,32 +41,32 @@ include IH_PATH . 'includes/frontend/views/sector.php';
             <p>You are already in subnet <?php echo esc_html(IH_Game::subnet($target)); ?>.</p>
         <?php else :
             $hops = count($path) - 1; ?>
-            <p>Route: <?php echo $hops; ?> hop<?php echo $hops > 1 ? 's' : ''; ?>, <?php echo $hops * $move_cost; ?> turn(s).
+            <p>Route: <?php echo esc_html($hops); ?> hop<?php echo $hops > 1 ? 's' : ''; ?>, <?php echo esc_html($hops * $move_cost); ?> turn(s).
                 You have <?php echo (int) $p->turns_remaining; ?>.
-                Risk: <?php echo IH_UI::risk_badge(IH_Pathfinder::route_risk($p, $path)); ?></p>
+                Risk: <?php echo wp_kses(IH_UI::risk_badge(IH_Pathfinder::route_risk($p, $path)), IH_UI::allowed_html()); ?></p>
             <?php $pots_needed = IH_Combat::honeypots_for_route($p, $path);
             if ($pots_needed > 0) :
                 $pots_have = IH_Player::honeypots($p);
                 $pots_max = (int) IH_Player::ship($p)['max_shields']; ?>
-                <p class="ih-small">Defence: <?php echo IH_UI::rating_badge(IH_Combat::defence_rating($pots_have), sprintf('%s honeypots on board', IH_Game::fmt($pots_have))); ?>,
-                    this route calls for <?php echo IH_UI::rating_badge(IH_Combat::defence_rating($pots_needed), sprintf('%s honeypots', IH_Game::fmt($pots_needed))); ?>.
-                    Honeypots recommended: <strong><?php echo IH_Game::fmt($pots_needed); ?></strong>.
-                    <span class="<?php echo $pots_have >= $pots_needed ? 'ih-good' : 'ih-bad'; ?>">Your computer carries <?php echo IH_Game::fmt($pots_have); ?>.</span>
-                    <?php if ($pots_needed > $pots_max) : ?><span class="ih-bad">That is more than a <?php echo esc_html(IH_Player::ship($p)['name']); ?> can carry (<?php echo IH_Game::fmt($pots_max); ?>).</span><?php endif; ?>
+                <p class="ih-small">Defence: <?php echo wp_kses(IH_UI::rating_badge(IH_Combat::defence_rating($pots_have), sprintf('%s honeypots on board', IH_Game::fmt($pots_have))), IH_UI::allowed_html()); ?>,
+                    this route calls for <?php echo wp_kses(IH_UI::rating_badge(IH_Combat::defence_rating($pots_needed), sprintf('%s honeypots', IH_Game::fmt($pots_needed))), IH_UI::allowed_html()); ?>.
+                    Honeypots recommended: <strong><?php echo esc_html(IH_Game::fmt($pots_needed)); ?></strong>.
+                    <span class="<?php echo $pots_have >= $pots_needed ? 'ih-good' : 'ih-bad'; ?>">Your computer carries <?php echo esc_html(IH_Game::fmt($pots_have)); ?>.</span>
+                    <?php if ($pots_needed > $pots_max) : ?><span class="ih-bad">That is more than a <?php echo esc_html(IH_Player::ship($p)['name']); ?> can carry (<?php echo esc_html(IH_Game::fmt($pots_max)); ?>).</span><?php endif; ?>
                 </p>
             <?php endif; ?>
             <ol class="ih-path">
                 <?php foreach ($path as $sid) :
                     $port = isset($explored[$sid]) ? IH_Ports::in_sector($sid) : null; ?>
                     <li class="<?php echo $sid === $here ? 'ih-current' : ''; ?>">
-                        <?php echo $port ? IH_UI::fly_to($p, $sid, null, null, true) : esc_html(IH_Game::subnet($sid)); ?><?php echo isset($visited[$sid]) ? '' : '<span class="ih-dim">*</span>'; ?>
-                        <?php echo $port ? IH_UI::pattern($port) : ''; ?>
+                        <?php echo $port ? wp_kses(IH_UI::fly_to($p, $sid, null, null, true), IH_UI::allowed_html()) : esc_html(IH_Game::subnet($sid)); ?><?php echo isset($visited[$sid]) ? '' : '<span class="ih-dim">*</span>'; ?>
+                        <?php echo $port ? wp_kses(IH_UI::pattern($port), IH_UI::allowed_html()) : ''; ?>
                     </li>
                 <?php endforeach; ?>
             </ol>
-            <?php echo IH_UI::button('autopilot', 'Auto-Route', ['target' => $target]); ?>
+            <?php echo wp_kses(IH_UI::button('autopilot', 'Auto-Route', ['target' => $target]), IH_UI::allowed_html()); ?>
             <?php if (IH_Ports::in_sector($target)) : ?>
-                <?php echo IH_UI::button('fly', IH_UI::connect_label(IH_Ports::in_sector($target), true), ['target' => $target, 'dock' => 1], 'ih-btn-alt'); ?>
+                <?php echo wp_kses(IH_UI::button('fly', IH_UI::connect_label(IH_Ports::in_sector($target), true), ['target' => $target, 'dock' => 1], 'ih-btn-alt'), IH_UI::allowed_html()); ?>
             <?php endif; ?>
             <p class="ih-small ih-dim">Auto-Route stops early if you run out of turns or meet trouble.
                 <strong>Route &amp; Connect</strong> does the same and connects to the system when you arrive,
@@ -77,7 +77,7 @@ include IH_PATH . 'includes/frontend/views/sector.php';
 
 <div class="ih-panel">
     <h3>System finder</h3>
-    <?php echo IH_UI::get_form_open('computer'); ?>
+    <?php echo wp_kses(IH_UI::get_form_open('computer'), IH_UI::allowed_html()); ?>
         <label>Where can I
             <select name="want">
                 <option value="buy" <?php selected($want, 'buy'); ?>>find (hack)</option>
@@ -102,18 +102,18 @@ include IH_PATH . 'includes/frontend/views/sector.php';
                 <tbody>
                 <?php foreach ($matches as $m) : $port = $m['port']; ?>
                     <tr<?php echo $m['reachable'] ? '' : ' class="ih-dim"'; ?>>
-                        <td><?php echo IH_UI::fly_to($p, $port->sector_id, $m['turns'], null, true); ?></td>
+                        <td><?php echo wp_kses(IH_UI::fly_to($p, $port->sector_id, $m['turns'], null, true), IH_UI::allowed_html()); ?></td>
                         <td><?php echo esc_html($port->port_name); ?></td>
-                        <td><?php echo IH_UI::kind_cell($port); ?></td>
-                        <td><?php echo IH_UI::pattern($port); ?></td>
-                        <td><?php echo IH_Game::fmt($m['units']); ?></td>
-                        <td><?php echo IH_Game::fmt($m['price']); ?></td>
+                        <td><?php echo wp_kses(IH_UI::kind_cell($port), IH_UI::allowed_html()); ?></td>
+                        <td><?php echo wp_kses(IH_UI::pattern($port), IH_UI::allowed_html()); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($m['units'])); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($m['price'])); ?></td>
                         <td><?php echo (int) $m['hops']; ?></td>
                         <td><?php echo (int) $m['turns']; ?></td>
                         <td>
                             <a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $port->sector_id])); ?>">Route</a>
                             <?php if ($m['reachable']) {
-                                echo ' ' . IH_UI::button('fly', IH_UI::connect_label($port, true), ['target' => (int) $port->sector_id, 'dock' => 1], 'ih-btn-small');
+                                echo ' ' . wp_kses(IH_UI::button('fly', IH_UI::connect_label($port, true), ['target' => (int) $port->sector_id, 'dock' => 1], 'ih-btn-small'), IH_UI::allowed_html());
                             } ?>
                         </td>
                     </tr>
@@ -138,18 +138,18 @@ include IH_PATH . 'includes/frontend/views/sector.php';
             <tbody>
             <?php foreach (array_slice($known_ports, 0, 60) as $port) : ?>
                 <tr>
-                    <td><?php echo IH_UI::fly_to($p, $port->sector_id, (int) $port->distance * $move_cost + (int) IH_Settings::get('dock_turn_cost'), null, true); ?>
+                    <td><?php echo wp_kses(IH_UI::fly_to($p, $port->sector_id, (int) $port->distance * $move_cost + (int) IH_Settings::get('dock_turn_cost'), null, true), IH_UI::allowed_html()); ?>
                         <a class="ih-small ih-dim" href="<?php echo esc_url(IH_UI::url('computer', ['target' => $port->sector_id])); ?>">route</a></td>
                     <td><?php echo esc_html($port->port_name); ?></td>
-                        <td><?php echo IH_UI::kind_cell($port); ?></td>
-                    <td><?php echo IH_UI::pattern($port); ?></td>
+                        <td><?php echo wp_kses(IH_UI::kind_cell($port), IH_UI::allowed_html()); ?></td>
+                    <td><?php echo wp_kses(IH_UI::pattern($port), IH_UI::allowed_html()); ?></td>
                     <?php foreach (IH_Game::commodities() as $key) : ?>
-                        <td><?php echo IH_Ports::is_trading_port($port) ? IH_Game::fmt(IH_Ports::price($port, $key)) : '-'; ?></td>
+                        <td><?php echo IH_Ports::is_trading_port($port) ? esc_html(IH_Game::fmt(IH_Ports::price($port, $key))) : '-'; ?></td>
                     <?php endforeach; ?>
                     <td><?php $spec = IH_Ports::specialty($port);
                         if ($spec) {
                             printf('<span class="ih-special">%s</span> @ %s', IH_Ports::mode($port, $spec) === 'selling' ? 'sells' : 'buys',
-                                IH_Game::fmt(IH_Ports::price($port, $spec)));
+                                esc_html(IH_Game::fmt(IH_Ports::price($port, $spec))));
                         } else { echo '<span class="ih-dim">-</span>'; } ?></td>
                     <td><?php echo (int) $port->distance; ?></td>
                 </tr>
@@ -174,14 +174,14 @@ include IH_PATH . 'includes/frontend/views/sector.php';
             <?php foreach ($deployed as $f) : ?>
                 <tr>
                     <td><a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $f->sector_id])); ?>"><?php echo esc_html(IH_Game::subnet($f->sector_id)); ?></a></td>
-                    <td><?php echo IH_Game::fmt($f->fighter_count); ?></td>
+                    <td><?php echo esc_html(IH_Game::fmt($f->fighter_count)); ?></td>
                     <td><?php echo esc_html($f->fleet_mode); ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     <?php endif; ?>
-    <p class="ih-small">Charted subnets: <?php echo IH_Game::fmt(count($explored)); ?> (visited <?php echo IH_Game::fmt(count($visited)); ?>) of <?php echo IH_Game::fmt((int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors')))); ?>.</p>
+    <p class="ih-small">Charted subnets: <?php echo esc_html(IH_Game::fmt(count($explored))); ?> (visited <?php echo esc_html(IH_Game::fmt(count($visited))); ?>) of <?php echo esc_html(IH_Game::fmt((int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('sectors'))))); ?>.</p>
 </div>
 
 <?php include IH_PATH . 'includes/frontend/views/_shops.php'; ?>

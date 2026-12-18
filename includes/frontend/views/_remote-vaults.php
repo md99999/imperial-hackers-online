@@ -21,10 +21,10 @@ $ih_total = array_sum(array_map(function ($pl) { return (int) $pl->bastion_vault
             <tr>
                 <td><?php echo esc_html($ih_pl->planet_name); ?></td>
                 <td><?php echo esc_html(IH_Game::subnet($ih_pl->sector_id)); ?></td>
-                <td><?php echo IH_Game::fmt($ih_pl->earned_yesterday); ?></td>
-                <td><?php echo IH_Game::fmt($ih_pl->bastion_vault); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($ih_pl->earned_yesterday)); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($ih_pl->bastion_vault)); ?></td>
                 <td><?php if ((int) $ih_pl->bastion_vault > 0) : ?>
-                    <?php echo IH_UI::form_open('remote_withdraw', 'ih-inline'); ?>
+                    <?php echo wp_kses(IH_UI::form_open('remote_withdraw', 'ih-inline'), IH_UI::allowed_html()); ?>
                         <input type="hidden" name="planet_id" value="<?php echo (int) $ih_pl->id; ?>">
                         <input type="number" name="amount" min="1" max="<?php echo (int) $ih_pl->bastion_vault; ?>" value="<?php echo (int) $ih_pl->bastion_vault; ?>" class="ih-num" aria-label="Withdraw amount">
                         <button type="submit" class="ih-btn ih-btn-alt ih-btn-small">Withdraw</button>
@@ -36,6 +36,6 @@ $ih_total = array_sum(array_map(function ($pl) { return (int) $pl->bastion_vault
     </table>
     </div>
     <?php if ($ih_total > 0) : ?>
-        <p><?php echo IH_UI::button('remote_withdraw_all', sprintf('Withdraw all %s credits', IH_Game::fmt($ih_total))); ?></p>
+        <p><?php echo wp_kses(IH_UI::button('remote_withdraw_all', sprintf('Withdraw all %s credits', IH_Game::fmt($ih_total))), IH_UI::allowed_html()); ?></p>
     <?php endif; ?>
 </div>

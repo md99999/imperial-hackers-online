@@ -273,7 +273,7 @@ class IH_Health {
         foreach (self::issues() as $issue) {
             printf('<div class="notice notice-%s"><p><strong>%s &mdash; %s</strong></p>%s</div>',
                 $issue['level'] === 'error' ? 'error' : 'warning',
-                esc_html(IH_GAME_NAME), esc_html($issue['title']), $issue['body']);
+                esc_html(IH_GAME_NAME), esc_html($issue['title']), wp_kses_post($issue['body']));
         }
     }
 }

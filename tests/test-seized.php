@@ -86,7 +86,9 @@ $admin = IH_Test::admin_id();
 $wpdb->update($T, ['user_id' => $admin], ['user_id' => 999998]);
 wp_set_current_user($admin);
 $scan = IH_Test::page('computer');
-IH_Test::check('the Scanner shows the vault in its subnet', strpos($scan, 'Colonial Counter Hack Team vault') !== false && strpos($scan, 'name="ih_action" value="crack_vault"') !== false);
+IH_Test::check('the Scanner shows the vault in its subnet', strpos($scan, 'Colonial Counter Hack Team vault') !== false
+    // Attribute order is not fixed (the page prints helper HTML through wp_kses()), so match the input either way round.
+    && preg_match('/<input(?=[^>]*\\bname="ih_action")(?=[^>]*\\bvalue="crack_vault")[^>]*>/', $scan) === 1);
 $wpdb->update($T, ['sector_id' => 1], ['user_id' => $admin]);
 IH_Test::check('the Scanner elsewhere does not', strpos(IH_Test::page('computer'), 'crack_vault') === false);
 $rk = IH_Test::page('rankings');

@@ -90,7 +90,7 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
 <div class="ih-panel">
     <h2>Network Map</h2>
     <p class="ih-small ih-dim">
-        <?php echo $show_all ? 'Administrator view: the whole network.' : sprintf('%s subnets charted, %s visited.', IH_Game::fmt(count($explored)), IH_Game::fmt(count($visited))); ?>
+        <?php echo $show_all ? 'Administrator view: the whole network.' : sprintf('%s subnets charted, %s visited.', esc_html(IH_Game::fmt(count($explored))), esc_html(IH_Game::fmt(count($visited)))); ?>
         Drag to pan, scroll or use the buttons to zoom. Click a subnet to route there.
     </p>
     <div class="ih-map-controls">
@@ -111,8 +111,8 @@ $here = $sectors[(int) $p->sector_id] ?? (object) ['x' => 500, 'y' => 500];
                     <path d="M0,0 L10,5 L0,10 z" class="ih-arrow"/>
                 </marker>
             </defs>
-            <g class="ih-edges"><?php echo $edges; ?></g>
-            <g class="ih-nodes"><?php echo $nodes; ?></g>
+            <g class="ih-edges"><?php echo esc_html($edges); ?></g>
+            <g class="ih-nodes"><?php echo esc_html($nodes); ?></g>
         </svg>
     </div>
     <ul class="ih-legend">

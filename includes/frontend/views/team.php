@@ -14,9 +14,9 @@ $unlocked = IH_Teams::unlocked();
             <p>Crewmates share buildings and honeypot fields, cannot attack each other, talk on a private crew channel and climb the crew rankings together.<?php if ($max) : ?> A crew holds up to <?php echo (int) $max; ?> hackers right now.<?php endif; ?></p>
             <?php if (!$unlocked) : ?>
                 <p class="ih-special">Crews open once <?php echo (int) $min_active; ?> hackers are active on the net, so there is always another crew to compete with.
-                    <?php echo IH_Teams::active_count(); ?> have played in the last <?php echo (int) max(1, (int) IH_Settings::get('team_active_days')); ?> days.</p>
+                    <?php echo esc_html(IH_Teams::active_count()); ?> have played in the last <?php echo (int) max(1, (int) IH_Settings::get('team_active_days')); ?> days.</p>
             <?php else : ?>
-            <?php echo IH_UI::form_open('team_create', 'ih-stack'); ?>
+            <?php echo wp_kses(IH_UI::form_open('team_create', 'ih-stack'), IH_UI::allowed_html()); ?>
                 <label>Crew name <input type="text" name="team_name" maxlength="41" required></label>
                 <label>Crew password <input type="password" name="password" minlength="<?php echo (int) IH_Teams::PASSWORD_MIN; ?>" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="new-password"></label>
                 <p class="ih-small ih-dim"><?php echo (int) IH_Teams::PASSWORD_MIN; ?> to <?php echo (int) IH_Teams::PASSWORD_MAX; ?> characters. A short phrase you can say out loud works well; it should not contain the crew name or your hacker name.</p>
@@ -30,7 +30,7 @@ $unlocked = IH_Teams::unlocked();
             <?php if (!$teams) : ?>
                 <p class="ih-dim">No crews have formed yet. Be the first!</p>
             <?php else : ?>
-                <?php echo IH_UI::form_open('team_join', 'ih-stack'); ?>
+                <?php echo wp_kses(IH_UI::form_open('team_join', 'ih-stack'), IH_UI::allowed_html()); ?>
                     <label>Crew
                         <select name="team_id">
                             <?php foreach ($teams as $t) : ?>
@@ -53,7 +53,7 @@ $unlocked = IH_Teams::unlocked();
     $board = IH_Teams::board($team->id); ?>
     <div class="ih-panel">
         <h2><?php echo esc_html($team->team_name); ?></h2>
-        <p class="ih-dim">Pwns: <?php echo (int) $team->combat_medals; ?> &middot; Net worth: <?php echo IH_Game::fmt(IH_Teams::net_worth($team->id)); ?>
+        <p class="ih-dim">Pwns: <?php echo (int) $team->combat_medals; ?> &middot; Net worth: <?php echo esc_html(IH_Game::fmt(IH_Teams::net_worth($team->id))); ?>
             &middot; <?php echo count($members); ?><?php echo $max ? ' of ' . (int) $max : ''; ?> members</p>
         <div class="ih-table-wrap">
         <table class="ih-table">
@@ -67,14 +67,14 @@ $unlocked = IH_Teams::unlocked();
                     <td><?php echo esc_html(IH_Game::rank_title($m->experience)); ?></td>
                     <td><a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $m->sector_id])); ?>"><?php echo esc_html(IH_Game::subnet($m->sector_id)); ?></a></td>
                     <td><?php echo esc_html(IH_Ships::get($m->ship_type)['name']); ?></td>
-                    <td><?php echo IH_UI::rating_badge(IH_Combat::defence_rating($m_pots), sprintf('%s honeypots on board', IH_Game::fmt($m_pots))); ?></td>
+                    <td><?php echo wp_kses(IH_UI::rating_badge(IH_Combat::defence_rating($m_pots), sprintf('%s honeypots on board', IH_Game::fmt($m_pots))), IH_UI::allowed_html()); ?></td>
                     <td>
                         <?php if ((int) $m->id !== (int) $p->id) : ?>
                             <a class="ih-btn ih-btn-alt ih-btn-small" href="<?php echo esc_url(IH_UI::url('messages', ['to' => $m->id])); ?>">Message</a>
                         <?php endif; ?>
                         <?php if ($captain && (int) $m->id !== (int) $p->id) : ?>
-                            <?php echo IH_UI::button('team_captain', 'Make leader', ['member_id' => $m->id], 'ih-btn-small ih-btn-alt', 'Hand the lead to ' . $m->alias_name . '?'); ?>
-                            <?php echo IH_UI::button('team_kick', 'Remove', ['member_id' => $m->id], 'ih-btn-small ih-btn-danger', 'Remove ' . $m->alias_name . ' from the crew?'); ?>
+                            <?php echo wp_kses(IH_UI::button('team_captain', 'Make leader', ['member_id' => $m->id], 'ih-btn-small ih-btn-alt', 'Hand the lead to ' . $m->alias_name . '?'), IH_UI::allowed_html()); ?>
+                            <?php echo wp_kses(IH_UI::button('team_kick', 'Remove', ['member_id' => $m->id], 'ih-btn-small ih-btn-danger', 'Remove ' . $m->alias_name . ' from the crew?'), IH_UI::allowed_html()); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -83,13 +83,13 @@ $unlocked = IH_Teams::unlocked();
         </table>
         </div>
         <p>
-            <?php echo IH_UI::button('team_leave', 'Leave crew', [], 'ih-btn-alt', 'Leave ' . $team->team_name . '?'); ?>
-            <?php if ($captain) echo IH_UI::button('team_disband', 'Disband crew', [], 'ih-btn-danger', 'Disband the crew permanently?'); ?>
+            <?php echo wp_kses(IH_UI::button('team_leave', 'Leave crew', [], 'ih-btn-alt', 'Leave ' . $team->team_name . '?'), IH_UI::allowed_html()); ?>
+            <?php if ($captain) echo wp_kses(IH_UI::button('team_disband', 'Disband crew', [], 'ih-btn-danger', 'Disband the crew permanently?'), IH_UI::allowed_html()); ?>
         </p>
         <?php if ($captain) : ?>
             <details class="ih-help">
                 <summary>Change the crew password</summary>
-                <?php echo IH_UI::form_open('team_password', 'ih-stack'); ?>
+                <?php echo wp_kses(IH_UI::form_open('team_password', 'ih-stack'), IH_UI::allowed_html()); ?>
                     <label>Current password <input type="password" name="current_password" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="current-password"></label>
                     <label>New password <input type="password" name="new_password" minlength="<?php echo (int) IH_Teams::PASSWORD_MIN; ?>" maxlength="<?php echo (int) IH_Teams::PASSWORD_MAX; ?>" required autocomplete="new-password"></label>
                     <p class="ih-small ih-dim"><?php echo (int) IH_Teams::PASSWORD_MIN; ?> to <?php echo (int) IH_Teams::PASSWORD_MAX; ?> characters. Members stay in the crew; the new password is for hackers joining from now on.</p>
@@ -113,10 +113,10 @@ $unlocked = IH_Teams::unlocked();
                             <?php if (IH_Planets::siege_active($pl)) : ?><br><span class="ih-bad ih-small">Under siege</span><?php endif; ?></td>
                         <td><a href="<?php echo esc_url(IH_UI::url('computer', ['target' => $pl->sector_id])); ?>"><?php echo esc_html(IH_Game::subnet($pl->sector_id)); ?></a></td>
                         <td><?php echo esc_html(IH_Player::name($pl->owner_player_id)); ?></td>
-                        <td><?php echo IH_Game::fmt($pl->colonists); ?></td>
-                        <td><?php echo IH_Game::fmt($pl->fighters); ?></td>
-                        <td><?php echo IH_Game::fmt($pl->shield_points); ?></td>
-                        <td><?php echo IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($pl->colonists)); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($pl->fighters)); ?></td>
+                        <td><?php echo esc_html(IH_Game::fmt($pl->shield_points)); ?></td>
+                        <td><?php echo wp_kses(IH_UI::rating_badge(IH_Combat::building_rating($pl), sprintf('Holds off an attack of up to %s', IH_Game::fmt(IH_Combat::building_holds($pl)))), IH_UI::allowed_html()); ?></td>
                         <td><?php echo (int) $pl->bastion_level; ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -129,7 +129,7 @@ $unlocked = IH_Teams::unlocked();
     <div class="ih-panel">
         <h3>Crew channel</h3>
         <p class="ih-small ih-dim">To send something to every crewmate's inbox instead, choose "My crew" on the <a href="<?php echo esc_url(IH_UI::url('messages', ['to' => 'crew'])); ?>#ih-compose">Messages</a> page.</p>
-        <?php echo IH_UI::form_open('team_post', 'ih-stack'); ?>
+        <?php echo wp_kses(IH_UI::form_open('team_post', 'ih-stack'), IH_UI::allowed_html()); ?>
             <textarea name="message" rows="3" maxlength="<?php echo (int) IH_Messages::MAX_LENGTH; ?>" required aria-label="Crew message"></textarea>
             <button type="submit" class="ih-btn">Send to crew</button>
         </form>

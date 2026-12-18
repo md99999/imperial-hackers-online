@@ -271,27 +271,27 @@ class IH_Universe_Forge {
             $args = array_merge([IH_DB::t($table)], ...array_map('array_values', $chunk));
             switch ($table) {
                 case 'sectors':
-                    IH_DB::query($wpdb->prepare(
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                         'INSERT INTO %i (id, x, y, nebula, is_core, beacon) VALUES '
                             . implode(',', array_fill(0, count($chunk), '(%d, %f, %f, %s, %d, %s)')),
                         $args
                     ));
                     break;
                 case 'warps':
-                    IH_DB::query($wpdb->prepare(
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                         'INSERT INTO %i (from_sector, to_sector) VALUES ' . implode(',', array_fill(0, count($chunk), '(%d, %d)')),
                         $args
                     ));
                     break;
                 case 'ports':
-                    IH_DB::query($wpdb->prepare(
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                         'INSERT INTO %i (sector_id, port_name, port_class, ore_qty, ore_max, org_qty, org_max, equ_qty, equ_max, spec_commodity, spec_mode, spec_qty, spec_max) VALUES '
                             . implode(',', array_fill(0, count($chunk), '(%d, %s, %d, %d, %d, %d, %d, %d, %d, %s, %s, %d, %d)')),
                         $args
                     ));
                     break;
                 case 'planets':
-                    IH_DB::query($wpdb->prepare(
+                    IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                         'INSERT INTO %i (sector_id, planet_name, planet_class, owner_player_id, fighters, created_at) VALUES '
                             . implode(',', array_fill(0, count($chunk), '(%d, %s, %s, %d, %d, %s)')),
                         $args

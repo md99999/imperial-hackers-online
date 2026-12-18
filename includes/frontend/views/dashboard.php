@@ -15,7 +15,7 @@ $news = IH_Messages::news(12);
         <h2>Hacker Registration</h2>
         <p>The Cryptara Prime net is vast, lawless beyond the Imperial Core, and full of profit for a hacker with nerve.
             Choose the hacker name others will know you by, and name your first computer.</p>
-        <?php echo IH_UI::form_open('register', 'ih-stack'); ?>
+        <?php echo wp_kses(IH_UI::form_open('register', 'ih-stack'), IH_UI::allowed_html()); ?>
             <label>Hacker name <input type="text" name="alias" maxlength="41" required></label>
             <label>Computer name <input type="text" name="ship_name" maxlength="41" placeholder="Optional"></label>
             <button type="submit" class="ih-btn">Start hacking</button>
@@ -33,7 +33,7 @@ $news = IH_Messages::news(12);
             <p class="ih-big">Subnet <?php echo esc_html(IH_Game::subnet($p->sector_id)); ?></p>
             <p class="ih-dim"><?php echo esc_html($sector ? $sector->nebula : ''); ?></p>
             <?php if ($port) : ?>
-                <p>System: <?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?> <?php echo IH_UI::kind_badge($port); ?></p>
+                <p>System: <?php echo esc_html($port->port_name); ?> <?php echo wp_kses(IH_UI::pattern($port), IH_UI::allowed_html()); ?> <?php echo wp_kses(IH_UI::kind_badge($port), IH_UI::allowed_html()); ?></p>
             <?php endif; ?>
             <p>
                 <a class="ih-btn" href="<?php echo esc_url(IH_UI::url('computer')); ?>">Open the Scanner</a>
@@ -53,16 +53,16 @@ $news = IH_Messages::news(12);
                     echo $ih_crew !== '' ? '<a href="' . esc_url(IH_UI::url('team')) . '">' . esc_html($ih_crew) . '</a>'
                         : '<a href="' . esc_url(IH_UI::url('team')) . '" class="ih-dim">None: form or join one</a>'; ?></td></tr>
                 <?php $ih_bld = IH_Planets::owned_by($p->id); if ($ih_bld) : ?>
-                    <tr><th>Buildings</th><td><?php echo count($ih_bld); ?>, earned <?php echo IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->earned_yesterday; }, $ih_bld))); ?> credits yesterday</td></tr>
+                    <tr><th>Buildings</th><td><?php echo count($ih_bld); ?>, earned <?php echo esc_html(IH_Game::fmt(array_sum(array_map(function ($b) { return (int) $b->earned_yesterday; }, $ih_bld)))); ?> credits yesterday</td></tr>
                 <?php endif; ?>
                 <tr><th>Computer</th><td><?php echo esc_html($p->ship_name); ?> <span class="ih-dim">(<?php echo esc_html(IH_Player::ship($p)['name']); ?>)</span></td></tr>
-                <tr><th>Experience</th><td><?php echo IH_Game::fmt($p->experience); ?></td></tr>
+                <tr><th>Experience</th><td><?php echo esc_html(IH_Game::fmt($p->experience)); ?></td></tr>
                 <tr><th>Alignment</th><td><?php echo esc_html(IH_Game::alignment_label($p->alignment)); ?> (<?php echo (int) $p->alignment; ?>)</td></tr>
-                <tr><th>Net worth</th><td><?php echo IH_Game::fmt(IH_Player::net_worth($p)); ?> cr</td></tr>
+                <tr><th>Net worth</th><td><?php echo esc_html(IH_Game::fmt(IH_Player::net_worth($p))); ?> cr</td></tr>
                 <tr><th>Turns today</th><td><?php echo (int) $p->turns_remaining; ?> of <?php echo (int) IH_Settings::get('turns_per_day'); ?></td></tr>
             </table>
             <?php if ($unread) : ?>
-                <p><a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages')); ?>">You have <?php echo $unread; ?> unread message<?php echo $unread > 1 ? 's' : ''; ?></a></p>
+                <p><a class="ih-btn ih-btn-alt" href="<?php echo esc_url(IH_UI::url('messages')); ?>">You have <?php echo esc_html($unread); ?> unread message<?php echo $unread > 1 ? 's' : ''; ?></a></p>
             <?php endif; ?>
         </div>
     </div>

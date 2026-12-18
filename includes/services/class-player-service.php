@@ -201,7 +201,7 @@ class IH_Player {
         }
         if (!$amounts) return;
         // One guarded UPDATE: every column is taken, or (when any is short) none is.
-        $ok = IH_DB::query($wpdb->prepare(
+        $ok = IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
             'UPDATE %i SET ' . implode(', ', array_fill(0, count($amounts), '%i = %i - %d'))
                 . ' WHERE id = %d AND ' . implode(' AND ', array_fill(0, count($amounts), '%i >= %d')),
             array_merge([IH_DB::t('players')], $set_args, [(int) $p->id], $guard_args)
@@ -234,7 +234,7 @@ class IH_Player {
             }
         }
         if ($credits !== 0 || $pinned) {
-            IH_DB::query($wpdb->prepare(
+            IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                 'UPDATE %i SET credits = credits + %d'
                     . implode('', array_fill(0, count($pinned), ', %i = LEAST(GREATEST(CAST(%i AS SIGNED) + %d, -2147483648), 2147483647)'))
                     . ' WHERE id = %d',
@@ -291,7 +291,7 @@ class IH_Player {
         foreach (array_chunk($sector_ids, 500) as $chunk) {
             $args = [IH_DB::t('explored')];
             foreach ($chunk as $sid) array_push($args, (int) $player_id, $sid);
-            $added += (int) IH_DB::query($wpdb->prepare(
+            $added += (int) IH_DB::query($wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders repeat once per row/column via array_fill(); the argument array is built to match.
                 'INSERT IGNORE INTO %i (player_id, sector_id, visited) VALUES ' . implode(',', array_fill(0, count($chunk), '(%d, %d, 0)')),
                 $args
             ));

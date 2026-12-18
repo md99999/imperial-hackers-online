@@ -9,17 +9,17 @@ $validate = !empty($_GET['validate']);
         <h2>Current network</h2>
         <table class="widefat striped" style="max-width:600px">
             <tr><th>Founded</th><td><?php echo esc_html($universe['generated_at']); ?></td></tr>
-            <tr><th>Subnets</th><td><?php echo IH_Game::fmt($universe['sectors']); ?> (Imperial Core 001-<?php echo esc_html(IH_Game::subnet($universe['core'])); ?>)</td></tr>
-            <tr><th>Routes</th><td><?php echo IH_Game::fmt($universe['warps']); ?> (<?php echo (int) $universe['one_way']; ?> one-way)</td></tr>
-            <tr><th>Systems</th><td><?php echo IH_Game::fmt($universe['ports']); ?> (<?php echo (int) $universe['specialist_ports']; ?> dealing in Crypto Vaults)</td></tr>
-            <tr><th>Buildings</th><td><?php echo IH_Game::fmt($universe['planets']); ?></td></tr>
+            <tr><th>Subnets</th><td><?php echo esc_html(IH_Game::fmt($universe['sectors'])); ?> (Imperial Core 001-<?php echo esc_html(IH_Game::subnet($universe['core'])); ?>)</td></tr>
+            <tr><th>Routes</th><td><?php echo esc_html(IH_Game::fmt($universe['warps'])); ?> (<?php echo (int) $universe['one_way']; ?> one-way)</td></tr>
+            <tr><th>Systems</th><td><?php echo esc_html(IH_Game::fmt($universe['ports'])); ?> (<?php echo (int) $universe['specialist_ports']; ?> dealing in Crypto Vaults)</td></tr>
+            <tr><th>Buildings</th><td><?php echo esc_html(IH_Game::fmt($universe['planets'])); ?></td></tr>
             <tr><th>Imperial Network Building</th><td>Subnet <?php echo esc_html(IH_Game::subnet($universe['drydock'])); ?></td></tr>
             <tr><th>Cobalt Wardens home</th><td>Subnet <?php echo esc_html(IH_Game::subnet($universe['vraxori_home'])); ?></td></tr>
             <tr><th>Seed</th><td><?php echo (int) $universe['seed']; ?></td></tr>
         </table>
         <p>
             <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=ih_universe&validate=1')); ?>">Validate network</a>
-            <?php echo IH_Admin::form_open('export', 'style="display:inline"'); ?>
+            <?php IH_Admin::print_form_open('export', '', 'display:inline'); ?>
                 <?php submit_button('Export network (JSON)', 'secondary', 'submit', false); ?>
             </form>
         </p>
@@ -44,11 +44,11 @@ $validate = !empty($_GET['validate']);
         Hackers must create new characters afterwards. There is no undo: take a database backup first if the current
         network matters. You run this plugin at your own risk; the author accepts no responsibility for data loss.
     </div>
-    <?php echo IH_Admin::form_open('forge'); ?>
+    <?php IH_Admin::print_form_open('forge'); ?>
         <table class="form-table" role="presentation">
             <tr><th><label for="ih-sectors">Subnets</label></th>
-                <td><input id="ih-sectors" type="number" name="sectors" value="<?php echo (int) $d['sectors']; ?>" min="<?php echo IH_Universe_Forge::MIN_SECTORS; ?>" max="<?php echo IH_Universe_Forge::MAX_SECTORS; ?>" class="small-text">
-                    <p class="description"><?php echo IH_Universe_Forge::MIN_SECTORS; ?>-<?php echo IH_Universe_Forge::MAX_SECTORS; ?>. The default 500 suits 25 turns a day; go larger if you raise turns per day. Subnets are shown as three digits (001-500).</p></td></tr>
+                <td><input id="ih-sectors" type="number" name="sectors" value="<?php echo (int) $d['sectors']; ?>" min="<?php echo esc_attr(IH_Universe_Forge::MIN_SECTORS); ?>" max="<?php echo esc_attr(IH_Universe_Forge::MAX_SECTORS); ?>" class="small-text">
+                    <p class="description"><?php echo esc_html(IH_Universe_Forge::MIN_SECTORS); ?>-<?php echo esc_html(IH_Universe_Forge::MAX_SECTORS); ?>. The default 500 suits 25 turns a day; go larger if you raise turns per day. Subnets are shown as three digits (001-500).</p></td></tr>
             <tr><th><label for="ih-pd">System density %</label></th>
                 <td><input id="ih-pd" type="number" name="port_density" value="<?php echo (int) $d['port_density']; ?>" min="5" max="90" class="small-text">
                     <p class="description">Share of subnets with a DataHouse or Syndicate.</p></td></tr>
@@ -76,7 +76,7 @@ $validate = !empty($_GET['validate']);
 <div class="ih-box">
     <h2>Reset network</h2>
     <p>Erases the network and all hacker data without founding a new one, taking the game offline until the network is founded again.</p>
-    <?php echo IH_Admin::form_open('reset_universe'); ?>
+    <?php IH_Admin::print_form_open('reset_universe'); ?>
         <p><label><input type="checkbox" name="confirm_warning" value="1" required> I understand this erases everything.</label></p>
         <p><label>Type <code>RESET</code> to confirm: <input type="text" name="confirm_text" required autocomplete="off"></label></p>
         <?php submit_button('Reset network', 'delete', 'submit', false); ?>

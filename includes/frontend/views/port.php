@@ -18,7 +18,7 @@ $class = (int) $port->port_class;
 $kind = IH_Ports::kind($port);
 ?>
 <div class="ih-panel">
-    <h2><?php echo IH_Ports::is_trading_port($port) ? 'System ' : ''; ?><?php echo esc_html($port->port_name); ?> <?php echo IH_UI::pattern($port); ?></h2>
+    <h2><?php echo IH_Ports::is_trading_port($port) ? 'System ' : ''; ?><?php echo esc_html($port->port_name); ?> <?php echo wp_kses(IH_UI::pattern($port), IH_UI::allowed_html()); ?></h2>
     <?php if ($class === IH_Ports::ARMORY) : ?>
         <p>The Imperial Store: storage, security bots, honeypots and network charts, and a back room where scammers sign on.</p>
     <?php elseif ($class === IH_Ports::SHIPYARD) : ?>
@@ -30,19 +30,19 @@ $kind = IH_Ports::kind($port);
         if ($ih_visits > $ih_free) : ?>
             <p class="ih-bad ih-small">You have connected here <?php echo (int) $ih_visits; ?> times in the last 24 hours. Its defenders are getting wise to you: every extra visit raises your chance of being caught.</p>
         <?php elseif ($ih_visits > 0) : ?>
-            <p class="ih-dim ih-small">Connections here in the last 24 hours: <?php echo (int) $ih_visits; ?>. Hit the same DataHouse more than <?php echo $ih_free; ?> times a day and its defenders start watching for you.</p>
+            <p class="ih-dim ih-small">Connections here in the last 24 hours: <?php echo (int) $ih_visits; ?>. Hit the same DataHouse more than <?php echo esc_html($ih_free); ?> times a day and its defenders start watching for you.</p>
         <?php endif; ?>
     <?php else : ?>
         <p>A <strong>Syndicate</strong>: the real market. Connect and Sell what you took elsewhere, or buy from it, and haggle over the price.</p>
     <?php endif; ?>
 
     <?php if (!$docked) : ?>
-        <p><?php echo IH_UI::button('dock', IH_UI::connect_label($port) . ' (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'); ?></p>
+        <p><?php echo wp_kses(IH_UI::button('dock', IH_UI::connect_label($port) . ' (' . (int) IH_Settings::get('dock_turn_cost') . ' turn)'), IH_UI::allowed_html()); ?></p>
     <?php else : ?>
-        <p class="ih-good">Connected. Transactions are free turns while you stay connected. <?php echo IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'); ?></p>
+        <p class="ih-good">Connected. Transactions are free turns while you stay connected. <?php echo wp_kses(IH_UI::button('undock', 'Disconnect', [], 'ih-btn-alt'), IH_UI::allowed_html()); ?></p>
         <?php if ((int) $p->hack_tool && isset(IH_Ports::TOOLS[(int) $p->hack_tool])) : ?>
             <p>Tool: <strong class="ih-special"><?php echo esc_html(IH_Ports::TOOLS[(int) $p->hack_tool]['name']); ?></strong>
-                &middot; you can take <?php echo IH_Game::fmt($p->hack_left); ?> more datacrons on this connection.</p>
+                &middot; you can take <?php echo esc_html(IH_Game::fmt($p->hack_left)); ?> more datacrons on this connection.</p>
         <?php endif; ?>
     <?php endif; ?>
 </div>
@@ -75,17 +75,17 @@ $kind = IH_Ports::kind($port);
             <tr>
                 <td><span class="ih-dim"><?php echo esc_html($c['short']); ?></span> <?php echo esc_html($c['label']); ?><?php if ($special) : ?> <span class="ih-special" title="Rare find: scarce, valuable and volatile">+R</span><?php endif; ?></td>
                 <td class="<?php echo $mode === 'selling' ? 'ih-sell' : 'ih-buy'; ?>"><?php echo $mode === 'selling' ? ($ih_dh ? 'Available' : 'Selling') : 'Buying'; ?></td>
-                <td><?php echo IH_Game::fmt($qty); ?> <span class="ih-dim">(<?php echo $pct; ?>%)</span></td>
-                <td><?php echo IH_Game::fmt($price); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($qty)); ?> <span class="ih-dim">(<?php echo esc_html($pct); ?>%)</span></td>
+                <td><?php echo esc_html(IH_Game::fmt($price)); ?></td>
                 <td><?php echo (int) $p->$key; ?></td>
                 <?php if ($docked && $ih_dh) :
                     // A DataHouse row spreads one form over three cells: Hack (how much), Cost effort, Take.
                     $ih_form = 'ih-take-' . $key; ?>
                     <?php if ($suggest > 0) : ?>
-                        <td><label class="ih-small">Qty <input type="number" name="qty" form="<?php echo esc_attr($ih_form); ?>" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label></td>
-                        <td class="ih-small">Cost <?php echo IH_Game::fmt($price); ?></td>
+                        <td><label class="ih-small">Qty <input type="number" name="qty" form="<?php echo esc_attr($ih_form); ?>" min="1" max="<?php echo esc_attr($suggest); ?>" value="<?php echo esc_attr($suggest); ?>" class="ih-num"></label></td>
+                        <td class="ih-small">Cost <?php echo esc_html(IH_Game::fmt($price)); ?></td>
                         <td>
-                            <?php echo str_replace('<form ', '<form id="' . esc_attr($ih_form) . '" ', IH_UI::form_open('trade', 'ih-inline ih-trade-form')); ?>
+                            <?php echo wp_kses(str_replace('<form ', '<form id="' . esc_attr($ih_form) . '" ', IH_UI::form_open('trade', 'ih-inline ih-trade-form')), IH_UI::allowed_html()); ?>
                                 <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
                                 <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Take' : 'Sell'; ?></button>
                             </form>
@@ -104,10 +104,10 @@ $kind = IH_Ports::kind($port);
                         </span>
                         <br><span class="ih-bad ih-small">Haggle lost: the sysop will not trade this with you for <?php echo (int) $ih_locked; ?> more minute(s).</span>
                     <?php elseif ($suggest > 0) : ?>
-                        <?php echo IH_UI::form_open('trade', 'ih-inline ih-trade-form'); ?>
+                        <?php echo wp_kses(IH_UI::form_open('trade', 'ih-inline ih-trade-form'), IH_UI::allowed_html()); ?>
                             <input type="hidden" name="commodity" value="<?php echo esc_attr($key); ?>">
-                            <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo $suggest; ?>" value="<?php echo $suggest; ?>" class="ih-num"></label>
-                            <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo $counter ?: $price; ?>" class="ih-num" title="Price per datacron. Haggle for a better deal."></label>
+                            <label class="ih-small">Qty <input type="number" name="qty" min="1" max="<?php echo esc_attr($suggest); ?>" value="<?php echo esc_attr($suggest); ?>" class="ih-num"></label>
+                            <label class="ih-small">Offer <input type="number" name="offer" min="1" value="<?php echo esc_attr($counter) ?: $price; ?>" class="ih-num" title="Price per datacron. Haggle for a better deal."></label>
                             <button type="submit" class="ih-btn"><?php echo $mode === 'selling' ? 'Buy' : 'Sell'; ?></button>
                         </form>
                     <?php else : ?>
@@ -125,7 +125,7 @@ $kind = IH_Ports::kind($port);
         <?php echo $ih_dh
             ? 'A DataHouse does not trade or haggle: its data is there to be taken for a fixed cost effort in credits, and your hacking tool sets how much you can take on this connection.'
             : 'Syndicates are the market: enter a lower offer when buying or a higher one when selling to haggle. Push too hard and the sysop cuts you off from that data class for an hour.'; ?>
-        You have <?php echo IH_Player::holds_free($p); ?> datacrons of free storage and <?php echo IH_Game::fmt($p->credits); ?> credits.</p>
+        You have <?php echo esc_html(IH_Player::holds_free($p)); ?> datacrons of free storage and <?php echo esc_html(IH_Game::fmt($p->credits)); ?> credits.</p>
 </div>
 <?php endif; ?>
 
@@ -133,7 +133,7 @@ $kind = IH_Ports::kind($port);
     $colonist_price = (int) IH_Settings::get('price_colonist'); ?>
 <div class="ih-panel">
     <h3>The back room: recruit scammers</h3>
-    <p class="ih-small">Scammers sign on for <?php echo IH_Game::fmt($colonist_price); ?> credits each. They never take up storage:
+    <p class="ih-small">Scammers sign on for <?php echo esc_html(IH_Game::fmt($colonist_price)); ?> credits each. They never take up storage:
         they wait in your Room at Aurelia Prime until you assign them to a building you own, where they earn credits every hour.
         You can also recruit them inside Aurelia Prime itself, the Crown building in this subnet.</p>
     <?php if (!$docked) : ?>
@@ -143,12 +143,12 @@ $kind = IH_Ports::kind($port);
         <?php if ($afford < 1) : ?>
             <p class="ih-dim ih-small">You cannot afford any scammers just now.</p>
         <?php else : ?>
-            <?php echo IH_UI::form_open('buy_colonists', 'ih-inline'); ?>
-                <input type="number" name="qty" min="1" max="<?php echo $afford; ?>" value="<?php echo min($afford, 1000); ?>" class="ih-num" aria-label="Scammers">
+            <?php echo wp_kses(IH_UI::form_open('buy_colonists', 'ih-inline'), IH_UI::allowed_html()); ?>
+                <input type="number" name="qty" min="1" max="<?php echo esc_attr($afford); ?>" value="<?php echo esc_attr(min($afford, 1000)); ?>" class="ih-num" aria-label="Scammers">
                 <button type="submit" class="ih-btn">Recruit scammers</button>
             </form>
         <?php endif; ?>
-        <p class="ih-dim ih-small">Your Room holds <?php echo IH_Game::fmt($p->colonists); ?> scammers.</p>
+        <p class="ih-dim ih-small">Your Room holds <?php echo esc_html(IH_Game::fmt($p->colonists)); ?> scammers.</p>
     <?php endif; ?>
 </div>
 <?php if ($docked) include IH_PATH . 'includes/frontend/views/_remote-vaults.php'; ?>
@@ -168,11 +168,11 @@ $kind = IH_Ports::kind($port);
             <tr>
                 <td><?php echo esc_html($label); ?></td>
                 <td><?php echo esc_html($price_label); ?></td>
-                <td><?php echo IH_Game::fmt($max); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($max)); ?></td>
                 <?php if ($docked) : ?>
                 <td>
                     <?php if ($max > 0) : ?>
-                        <?php echo IH_UI::form_open('buy_hardware', 'ih-inline'); ?>
+                        <?php echo wp_kses(IH_UI::form_open('buy_hardware', 'ih-inline'), IH_UI::allowed_html()); ?>
                             <input type="hidden" name="item" value="<?php echo esc_attr($item); ?>">
                             <input type="number" name="qty" min="1" max="<?php echo (int) $max; ?>" value="1" class="ih-num" aria-label="Quantity">
                             <button type="submit" class="ih-btn">Buy</button>
@@ -186,8 +186,8 @@ $kind = IH_Ports::kind($port);
     </table>
     <p class="ih-small ih-dim">Storage is installed in your computer, up to <?php echo (int) $ship['max_holds']; ?> on a <?php echo esc_html($ship['name']); ?>.
         Security bots, honeypots and Shell Companies go into your Room. Your computer runs up to
-        <?php echo IH_Game::fmt($ship['max_fighters']); ?> security bots and <?php echo IH_Game::fmt($ship['max_shields']); ?> honeypots from it
-        (now <?php echo IH_Game::fmt($forces); ?> and <?php echo IH_Game::fmt($pots); ?>); the rest wait at Aurelia Prime.</p>
+        <?php echo esc_html(IH_Game::fmt($ship['max_fighters'])); ?> security bots and <?php echo esc_html(IH_Game::fmt($ship['max_shields'])); ?> honeypots from it
+        (now <?php echo esc_html(IH_Game::fmt($forces)); ?> and <?php echo esc_html(IH_Game::fmt($pots)); ?>); the rest wait at Aurelia Prime.</p>
 </div>
 <?php endif; ?>
 
@@ -196,9 +196,9 @@ $kind = IH_Ports::kind($port);
 <div class="ih-panel">
     <h3>Network charts</h3>
     <p class="ih-small">A network chart adds every subnet of one zone to your map: its systems, buildings and routes,
-        for <?php echo IH_Game::fmt(IH_Settings::get('price_nebula_chart')); ?> credits.</p>
+        for <?php echo esc_html(IH_Game::fmt(IH_Settings::get('price_nebula_chart'))); ?> credits.</p>
     <?php if ($docked && $nebulae) : ?>
-        <?php echo IH_UI::form_open('buy_chart', 'ih-inline'); ?>
+        <?php echo wp_kses(IH_UI::form_open('buy_chart', 'ih-inline'), IH_UI::allowed_html()); ?>
             <select name="nebula" aria-label="Zone">
                 <?php foreach ($nebulae as $name => $n) : ?>
                     <option value="<?php echo esc_attr($name); ?>"<?php disabled($n[1] >= $n[0]); ?>>
@@ -218,7 +218,7 @@ $kind = IH_Ports::kind($port);
     $tradein = IH_Ports::trade_in_value($p); ?>
 <div class="ih-panel">
     <h3>Computer system types</h3>
-    <p class="ih-small">Trade-in value of your <?php echo esc_html(IH_Player::ship($p)['name']); ?>: <?php echo IH_Game::fmt($tradein); ?> credits.
+    <p class="ih-small">Trade-in value of your <?php echo esc_html(IH_Player::ship($p)['name']); ?>: <?php echo esc_html(IH_Game::fmt($tradein)); ?> credits.
         Your storage carries over up to the new model's limit; data that doesn't fit is wiped. Your Room is not affected.</p>
     <div class="ih-table-wrap">
     <table class="ih-table">
@@ -228,14 +228,14 @@ $kind = IH_Ports::kind($port);
             <tr<?php echo $type === $p->ship_type ? ' class="ih-current"' : ''; ?>>
                 <td><strong><?php echo esc_html($s['name']); ?></strong><br><span class="ih-small ih-dim"><?php echo esc_html($s['desc']); ?></span></td>
                 <td><?php echo (int) $s['base_holds']; ?>/<?php echo (int) $s['max_holds']; ?></td>
-                <td><?php echo IH_Game::fmt($s['max_fighters']); ?></td>
-                <td><?php echo IH_Game::fmt($s['max_shields']); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($s['max_fighters'])); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($s['max_shields'])); ?></td>
                 <td><?php echo esc_html($s['off'] . ' / ' . $s['def']); ?></td>
-                <td><?php echo IH_Game::fmt($s['price']); ?></td>
-                <td><?php echo $type === $p->ship_type ? '-' : IH_Game::fmt(max(0, $s['price'] - $tradein)); ?></td>
+                <td><?php echo esc_html(IH_Game::fmt($s['price'])); ?></td>
+                <td><?php echo $type === $p->ship_type ? '-' : esc_html(IH_Game::fmt(max(0, $s['price'] - $tradein))); ?></td>
                 <?php if ($docked) : ?>
                 <td><?php echo $type === $p->ship_type ? '<span class="ih-dim">Current</span>'
-                        : IH_UI::button('buy_ship', 'Buy', ['ship_type' => $type], '', 'Trade in your computer for a ' . $s['name'] . '?'); ?></td>
+                        : wp_kses(IH_UI::button('buy_ship', 'Buy', ['ship_type' => $type], '', 'Trade in your computer for a ' . $s['name'] . '?'), IH_UI::allowed_html()); ?></td>
                 <?php endif; ?>
             </tr>
         <?php endforeach; ?>

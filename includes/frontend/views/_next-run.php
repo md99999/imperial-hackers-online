@@ -48,9 +48,9 @@ $ih_verbs = ['sell' => 'Sell', 'hack' => 'Hack', 'buy' => 'Buy'];
                     <td><?php if (!$ih_carrying && $ih_verb !== '') : ?><span class="ih-dim ih-small"><?php echo esc_html($ih_verb); ?></span> <?php endif; ?>
                         <?php echo esc_html(IH_Game::label($run['commodity'])); ?>
                         <?php if (IH_Game::is_specialist($run['commodity'])) : ?><span class="ih-special" title="Rare find">+R</span><?php endif; ?></td>
-                    <td><?php echo esc_html($ih_port->port_name); ?> <?php echo IH_UI::pattern($ih_port); ?></td>
-                    <td><?php echo IH_UI::kind_cell($ih_port); ?></td>
-                    <td><?php echo IH_UI::fly_to($p, $ih_port->sector_id, $run['turns'], null, true); ?></td>
+                    <td><?php echo esc_html($ih_port->port_name); ?> <?php echo wp_kses(IH_UI::pattern($ih_port), IH_UI::allowed_html()); ?></td>
+                    <td><?php echo wp_kses(IH_UI::kind_cell($ih_port), IH_UI::allowed_html()); ?></td>
+                    <td><?php echo wp_kses(IH_UI::fly_to($p, $ih_port->sector_id, $run['turns'], null, true), IH_UI::allowed_html()); ?></td>
                     <td><?php echo esc_html(IH_Game::fmt($run['price'])); ?></td>
                     <td><?php echo esc_html(IH_Game::fmt($run['units'])); ?></td>
                     <td><?php echo esc_html(IH_Game::fmt($run['value'])); ?></td>
@@ -67,9 +67,9 @@ $ih_verbs = ['sell' => 'Sell', 'hack' => 'Hack', 'buy' => 'Buy'];
                         } elseif (!$run['reachable']) {
                             echo '<span class="ih-small ih-bad">not enough turns</span>';
                         } elseif ($ih_here) {
-                            echo IH_UI::button('dock', IH_UI::connect_label($ih_port), [], 'ih-btn-small');
+                            echo wp_kses(IH_UI::button('dock', IH_UI::connect_label($ih_port), [], 'ih-btn-small'), IH_UI::allowed_html());
                         } else {
-                            echo IH_UI::button('fly', IH_UI::connect_label($ih_port, true), ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small');
+                            echo wp_kses(IH_UI::button('fly', IH_UI::connect_label($ih_port, true), ['target' => (int) $ih_port->sector_id, 'dock' => 1], 'ih-btn-small'), IH_UI::allowed_html());
                         } ?></td>
                 </tr>
             <?php endforeach; ?>
