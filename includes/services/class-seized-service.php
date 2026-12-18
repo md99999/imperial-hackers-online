@@ -99,7 +99,7 @@ class IH_Seized {
         if ($pot <= 0) throw new IH_Game_Exception('The vault is empty. It is not worth the risk yet.');
         IH_Player::spend_turns($p, max(1, (int) IH_Settings::get('vault_turn_cost')));
 
-        if (mt_rand(1, 100) <= min(95, max(0, (int) IH_Settings::get('vault_detect_chance')))) {
+        if (IH_Game::rand(1, 100) <= min(95, max(0, (int) IH_Settings::get('vault_detect_chance')))) {
             $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('vault_fine_percent')) / 100)));
             if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
             self::add($fine);

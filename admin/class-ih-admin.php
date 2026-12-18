@@ -59,7 +59,7 @@ class IH_Admin {
         // is_scalar first: sanitize_key() throws a TypeError on an array, and ?page[]=x is
         // the sort of thing a scanner tries. Everything else here reads a posted field through
         // post(), which already discards non-scalars.
-        $page = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key($_GET['page']) : 'ih_dashboard';
+        $page = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'ih_dashboard'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin screen to show; changes nothing.
         // The view file comes only from the fixed SCREENS list, never from the request itself.
         $view = isset(self::SCREENS[$page]) ? self::SCREENS[$page][1] : 'dashboard';
         if (!preg_match('/^[a-z_]+$/', $view)) $view = 'dashboard';
@@ -121,14 +121,23 @@ class IH_Admin {
 
     /** A posted field as a string; non-scalars are discarded so sanitisers get what they expect. */
     private static function post($name, $default = '') {
+        // Only called from the do_* handlers, which handle() reaches after check_admin_referer().
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handle().
         if (!isset($_POST[$name]) || !is_scalar($_POST[$name])) return $default;
+        // Raw on purpose: each handler applies the sanitiser its field needs (int casts,
+        // sanitize_key(), sanitize_text_field(), IH_Settings::update()'s per-key checks).
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above.
         return wp_unslash((string) $_POST[$name]);
     }
 
     /** A posted array of settings, keys and values reduced to strings. */
     private static function post_array($name) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handle() before any handler runs.
         if (empty($_POST[$name]) || !is_array($_POST[$name])) return [];
         $out = [];
+        // Keys are reduced with sanitize_key() and values to strings here; IH_Settings::update()
+        // then checks each value against its own key's rules.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above.
         foreach (wp_unslash($_POST[$name]) as $key => $value) {
             if (is_scalar($value)) $out[sanitize_key($key)] = (string) $value;
         }

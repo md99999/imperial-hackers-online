@@ -24,6 +24,9 @@ update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), 
 echo "Finding it\n";
 $next = (int) $wpdb->get_var($wpdb->prepare('SELECT to_sector FROM ' . IH_DB::t('warps') . ' WHERE from_sector = %d LIMIT 1', $at));
 $wpdb->update($T, ['sector_id' => $next, 'credits' => 0, 'turns_remaining' => 50], ['user_id' => 999998]);
+// Clear any Counter Hack Team groups out of the bounty's subnet: an attack on arrival is a matter
+// of chance, and this test is about the bounty, not the fight.
+$wpdb->delete(IH_DB::t('fleets'), ['sector_id' => $at]);
 $msgs = IH_Player::move($h(), $at);
 IH_Test::check('routing in finds it', (bool) array_filter($msgs, function ($m) { return strpos($m[1], 'discovered a Bug Bounty and took 1,102 credits') !== false; }), json_encode($msgs));
 IH_Test::check('the hacker takes all of it', (int) $h()->credits === 1102, $h()->credits);

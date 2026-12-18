@@ -11,8 +11,8 @@
 if (!defined('ABSPATH')) exit;
 if (empty($ih_panel_page)) $ih_panel_page = 'port';
 
-$ih_find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : '';
-$ih_want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy';
+$ih_find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$ih_want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $ih_move = (int) IH_Settings::get('move_turn_cost');
 $ih_dock = (int) IH_Settings::get('dock_turn_cost');
 ?>

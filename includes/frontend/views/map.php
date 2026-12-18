@@ -2,7 +2,7 @@
 /** @var object $p */
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$show_all = current_user_can('manage_options') && !empty($_GET['all']);
+$show_all = current_user_can('manage_options') && !empty($_GET['all']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $graph = IH_Pathfinder::graph();
 // "Explored" here means charted: the hacker knows the subnet's contents, from a visit or a scan.
 $explored = array_flip(IH_Player::charted_ids($p->id));

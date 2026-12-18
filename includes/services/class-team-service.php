@@ -102,7 +102,7 @@ class IH_Teams {
         global $wpdb;
         $days = max(1, (int) IH_Settings::get('team_active_days'));
         return (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE last_seen >= %s', IH_DB::t('players'),
-            date('Y-m-d H:i:s', current_time('timestamp') - $days * DAY_IN_SECONDS)));
+            gmdate('Y-m-d H:i:s', current_time('timestamp') - $days * DAY_IN_SECONDS)));
     }
 
     /** New crews can be formed once enough hackers are active (team_min_active, 0 = always). */

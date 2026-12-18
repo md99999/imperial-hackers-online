@@ -87,7 +87,7 @@ $labels = [
             <?php
             $ih_day = '';
             $ih_today_ymd = current_time('Y-m-d');
-            $ih_yesterday = date('Y-m-d', current_time('timestamp') - DAY_IN_SECONDS);
+            $ih_yesterday = gmdate('Y-m-d', current_time('timestamp') - DAY_IN_SECONDS);
             foreach ($news as $n) :
                 $ymd = substr((string) $n->created_at, 0, 10);
                 if ($ymd !== $ih_day) :

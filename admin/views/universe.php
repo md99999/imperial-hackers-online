@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 $universe = get_option('ih_universe');
 $d = IH_Universe_Forge::defaults();
-$validate = !empty($_GET['validate']);
+$validate = !empty($_GET['validate']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 ?>
 <?php if ($universe) : ?>
     <div class="ih-box">

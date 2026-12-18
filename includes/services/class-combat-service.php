@@ -26,8 +26,8 @@ class IH_Combat {
         $att = max(0, (int) $att);
         $def_fighters = max(0, (int) $def_fighters);
         $def_shields = max(0, (int) $def_shields);
-        $a_unit = $att_odds * mt_rand(85, 115) / 100;
-        $d_unit = $def_odds * mt_rand(85, 115) / 100;
+        $a_unit = $att_odds * IH_Game::rand(85, 115) / 100;
+        $d_unit = $def_odds * IH_Game::rand(85, 115) / 100;
 
         $strength = $att * $a_unit;
         $shield_hit = min($def_shields, $strength);
@@ -359,17 +359,17 @@ class IH_Combat {
         $hops = isset($dist[(int) $p->sector_id]) ? (int) $dist[(int) $p->sector_id] : 10;
         // The base chance at the edge of the Core, rising by a tenth of itself every hop further out.
         $odds = $chance * (1 + 0.1 * max(0, $hops - 1));
-        if (mt_rand(1, 1000) > (int) round($odds * 10)) return [];
+        if (IH_Game::rand(1, 1000) > (int) round($odds * 10)) return [];
 
         $scale = max(0, (int) IH_Settings::get('raid_strength_percent')) / 100;
-        $strength = max(5, (int) round(mt_rand(10, 20 + 5 * $hops) * $scale));
+        $strength = max(5, (int) round(IH_Game::rand(10, 20 + 5 * $hops) * $scale));
         $pots = IH_Player::honeypots($p);
         $where = IH_Game::subnet($p->sector_id);
         $msgs = [sprintf('Federal Security Forces raid! A team of %s agents is tracing you in subnet %s.', IH_Game::fmt($strength), $where)];
 
         $escape = $pots > 0 ? min(0.9, $pots / ($pots + $strength)) : 0;
-        if ($escape > 0 && mt_rand() / mt_getrandmax() < $escape) {
-            $used = min($pots, max(1, (int) round($strength * mt_rand(10, 30) / 100)));
+        if ($escape > 0 && IH_Game::chance() < $escape) {
+            $used = min($pots, max(1, (int) round($strength * IH_Game::rand(10, 30) / 100)));
             IH_Player::add($p, ['shield_points' => -$used, 'experience' => 2]);
             $msgs[] = sprintf('Your honeypots send them chasing ghosts. You slip away untouched, burning %s honeypots. (+2 experience)', IH_Game::fmt($used));
             return $msgs;
@@ -542,7 +542,7 @@ class IH_Combat {
     public static function detect($p, $sector, $what, $extra = 0, $note = '') {
         $chance = (IH_Game::is_core($sector) ? 0 : max(0, (int) IH_Settings::get('detect_chance'))) + max(0, (int) $extra);
         $chance = min(80, $chance);
-        if ($chance <= 0 || mt_rand(1, 100) > $chance) return '';
+        if ($chance <= 0 || IH_Game::rand(1, 100) > $chance) return '';
         $fine = min((int) $p->credits, max(25, (int) round((int) $p->credits * max(0, (int) IH_Settings::get('detect_penalty_percent')) / 100)));
         if ($fine > 0) IH_Player::add($p, ['credits' => -$fine]);
         IH_Seized::add($fine);   // fines build up the Seized Funds in the team's vault

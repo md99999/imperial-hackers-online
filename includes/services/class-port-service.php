@@ -218,7 +218,7 @@ class IH_Ports {
 
     private static function makes_news() {
         $chance = max(0, min(100, (int) IH_Settings::get('hack_news_chance')));
-        return $chance > 0 && mt_rand(1, 100) <= $chance;
+        return $chance > 0 && IH_Game::rand(1, 100) <= $chance;
     }
 
     /** True when the system has at least one data class available (S), so there is something to take. */
@@ -230,7 +230,7 @@ class IH_Ports {
     }
 
     private static function roll_tool() {
-        $roll = mt_rand(1, array_sum(array_column(self::TOOLS, 'weight')));
+        $roll = IH_Game::rand(1, array_sum(array_column(self::TOOLS, 'weight')));
         foreach (self::TOOLS as $id => $tool) {
             if (($roll -= $tool['weight']) <= 0) return $id;
         }
@@ -428,7 +428,7 @@ class IH_Ports {
             throw new IH_Game_Exception('The sysop cut you off and will not trade that data class with you again this hour.', 'warning');
         }
         $state = get_transient($key);
-        if (!$state) $state = ['tol' => mt_rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
+        if (!$state) $state = ['tol' => IH_Game::rand(3, 10) / 100, 'attempts' => 0, 'counter' => 0];
 
         $ratio = abs($offer - $list) / $list;
         if ($ratio <= $state['tol']) {
@@ -443,7 +443,7 @@ class IH_Ports {
             set_transient($key . '_lock', time() + HOUR_IN_SECONDS, HOUR_IN_SECONDS);
             throw new IH_Game_Exception('"Nice try, script kiddie. Connection refused!" The sysop will not buy or sell that data class with you for the next hour.', 'warning');
         }
-        $shift = $list * $state['tol'] * mt_rand(40, 80) / 100;
+        $shift = $list * $state['tol'] * IH_Game::rand(40, 80) / 100;
         $state['counter'] = (int) round($mode === 'selling' ? $list - $shift : $list + $shift);
         set_transient($key, $state, HOUR_IN_SECONDS);
         throw new IH_Game_Exception(sprintf(

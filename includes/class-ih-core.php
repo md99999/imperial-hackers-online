@@ -351,14 +351,14 @@ class IH_Log {
      * in the log. Behind a proxy this is the proxy's address, which is at least true.
      */
     public static function client_ip() {
-        $ip = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        $ip = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
         return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
     }
 
     /** Daily: security events older than SECURITY_KEEP_DAYS are deleted. @return int rows removed */
     public static function purge_security() {
         global $wpdb;
-        $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - self::SECURITY_KEEP_DAYS * DAY_IN_SECONDS);
+        $cutoff = gmdate('Y-m-d H:i:s', current_time('timestamp') - self::SECURITY_KEEP_DAYS * DAY_IN_SECONDS);
         return (int) IH_DB::query($wpdb->prepare(
             'DELETE FROM %i WHERE event_type LIKE %s AND created_at < %s', IH_DB::t('admin_log'),
             $wpdb->esc_like(self::SECURITY_PREFIX) . '%', $cutoff
@@ -519,5 +519,23 @@ class IH_Game {
 
     public static function fmt($n) {
         return number_format_i18n((float) $n);
+    }
+
+    /**
+     * A random whole number from $min to $max inclusive, for play: raids, finds, combat rolls,
+     * haggling. It comes from wp_rand(), PHP's cryptographically secure generator, so no player can
+     * predict or steer an outcome. A range that is empty or back to front gives $min, as a range of
+     * one would, rather than a surprise. (Universe generation alone uses the seeded mt_rand(): the
+     * same seed must forge the same universe.)
+     */
+    public static function rand($min, $max) {
+        $min = (int) $min;
+        $max = (int) $max;
+        return $max <= $min ? $min : $min + (int) wp_rand(0, $max - $min);
+    }
+
+    /** A random fraction from 0 up to (not including) 1, from the same generator as rand(). */
+    public static function chance() {
+        return wp_rand(0, 999999999) / 1000000000;
     }
 }

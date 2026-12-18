@@ -36,9 +36,12 @@ class IH_Universe_Forge {
         $o = wp_parse_args($opts, self::defaults());
         $n = max(self::MIN_SECTORS, min(self::MAX_SECTORS, (int) $o['sectors']));
         $fed = max(1, min((int) IH_Settings::get('core_sectors'), (int) ($n / 10)));
-        $seed = (int) $o['seed'] ?: mt_rand(1, 999999999);
-        mt_srand($seed);
-        if (function_exists('set_time_limit')) @set_time_limit(600);
+        $seed = (int) $o['seed'] ?: (int) wp_rand(1, 999999999);
+        // The forge draws from PHP's seeded generator on purpose, so that a seed always forges the
+        // same universe (the seed is shown to the admin and stored). Gameplay never uses it: see
+        // IH_Game::rand(). The generator is reseeded at random again once the forge is done.
+        mt_srand($seed); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- reproducible generation from a seed; see above.
+        if (function_exists('set_time_limit')) @set_time_limit(600); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged, WordPress.PHP.NoSilencedErrors.Discouraged -- forging a large network can outlast the default limit; admin-only, and some hosts disable the function.
         $started = microtime(true);
 
         self::wipe();
@@ -65,6 +68,7 @@ class IH_Universe_Forge {
             if ($id > $fed && ($home === 0 || $d > $dist[$home])) $home = $id;
         }
         $fleets = IH_Factions::seed($open, $home, $graph, (int) $o['faction_strength']);
+        mt_srand(); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- back to a random seed, so nothing after the forge can be predicted from the universe's seed.
 
         IH_Pathfinder::flush();
         $summary = [
@@ -110,8 +114,8 @@ class IH_Universe_Forge {
             $c = $slot % $cols;
             $r = intdiv($slot, $cols);
             $points[] = [
-                'x' => round(($c + mt_rand(15, 85) / 100) * $cw, 1),
-                'y' => round(($r + mt_rand(15, 85) / 100) * $ch, 1),
+                'x' => round(($c + mt_rand(15, 85) / 100) * $cw, 1), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                'y' => round(($r + mt_rand(15, 85) / 100) * $ch, 1), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 'c' => $c, 'r' => $r,
             ];
         }
@@ -164,7 +168,7 @@ class IH_Universe_Forge {
     }
 
     private function weighted(array $weights) {
-        $roll = mt_rand(1, array_sum($weights));
+        $roll = mt_rand(1, array_sum($weights)); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
         foreach ($weights as $value => $w) {
             if (($roll -= $w) <= 0) return $value;
         }
@@ -228,7 +232,7 @@ class IH_Universe_Forge {
         $made = 0;
         foreach ($pairs as $pair) {
             if ($made >= $target) break;
-            if (mt_rand(0, 1)) $pair = [$pair[1], $pair[0]];
+            if (mt_rand(0, 1)) $pair = [$pair[1], $pair[0]]; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
             list($from, $to) = $pair; // remove from -> to, leaving only to -> from
             if (count($graph[$from]) < 2) continue;
             $before = $graph[$from];
@@ -383,24 +387,24 @@ class IH_Universe_Forge {
         $core_datahouses = 0;
         foreach (array_keys($sectors) as $id) {
             $seed_core = $id > 1 && $id <= $fed && $id !== $drydock && $core_datahouses < 2;
-            if ($id === 1 || $id === $drydock || (!$seed_core && mt_rand(1, 100) > $density)) continue;
-            $class = $seed_core ? mt_rand(4, 7) : $this->weighted($class_weights);
+            if ($id === 1 || $id === $drydock || (!$seed_core && mt_rand(1, 100) > $density)) continue; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+            $class = $seed_core ? mt_rand(4, 7) : $this->weighted($class_weights); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
             if ($id <= $fed && IH_Ports::kind($class) === 'DataHouse') $core_datahouses++;
             $row = [$id, self::port_name($class, $used_names), $class];
             for ($i = 0; $i < 3; $i++) {
-                $max = mt_rand(100, 350) * 10;
-                $row[] = (int) ($max * mt_rand(50, 100) / 100);
+                $max = mt_rand(100, 350) * 10; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                $row[] = (int) ($max * mt_rand(50, 100) / 100); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 $row[] = $max;
             }
             // Roughly 13% of ports near Aurelia, rising to about a third far out.
             $hops = isset($dist[$id]) ? min(20, (int) $dist[$id]) : 10;
-            if ($specialists && mt_rand(1, 100) <= 12 + $hops) {
-                $spec_max = mt_rand(8, 40) * 10;
+            if ($specialists && mt_rand(1, 100) <= 12 + $hops) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                $spec_max = mt_rand(8, 40) * 10; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                 $row = array_merge($row, [
                     $specialists[array_rand($specialists)],
                     // A DataHouse only ever has Crypto Vaults available; only Syndicates buy them.
-                    IH_Ports::kind($class) === 'DataHouse' || mt_rand(0, 1) ? 'S' : 'B',
-                    (int) ($spec_max * mt_rand(40, 100) / 100),
+                    IH_Ports::kind($class) === 'DataHouse' || mt_rand(0, 1) ? 'S' : 'B', // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
+                    (int) ($spec_max * mt_rand(40, 100) / 100), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded forge: the same seed must give the same universe.
                     $spec_max,
                 ]);
                 $this->specialist_ports++;

@@ -80,7 +80,7 @@ class IH_Factions {
         // Cobalt Wardens home cluster: the home subnet and its neighbours.
         $cluster = array_merge([$home_sector], isset($adjacency[$home_sector]) ? $adjacency[$home_sector] : []);
         foreach (array_unique($cluster) as $sid) {
-            $rows[] = [self::VRAXORI_SYNDICATE, $sid, mt_rand(1000, self::VRAXORI_MAX_FIGHTERS), 'offensive'];
+            $rows[] = [self::VRAXORI_SYNDICATE, $sid, mt_rand(1000, self::VRAXORI_MAX_FIGHTERS), 'offensive']; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- part of the seeded forge (called only from IH_Universe_Forge::generate()).
         }
 
         $plan = [
@@ -95,7 +95,7 @@ class IH_Factions {
             $def = self::get($faction);
             for ($i = 0; $i < $count; $i++) {
                 $sid = $sector_ids[array_rand($sector_ids)];
-                $rows[] = [$faction, $sid, mt_rand($spec[1], $spec[2]), $def['mode']];
+                $rows[] = [$faction, $sid, mt_rand($spec[1], $spec[2]), $def['mode']]; // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- part of the seeded forge (called only from IH_Universe_Forge::generate()).
             }
         }
 
@@ -128,7 +128,7 @@ class IH_Factions {
         )) : [];
         $moved = 0;
         foreach ($moving as $fleet) {
-            if (mt_rand(1, 100) > 60) continue; // not every fleet moves every hour
+            if (IH_Game::rand(1, 100) > 60) continue; // not every fleet moves every hour
             $options = IH_DB::col($wpdb->prepare(
                 'SELECT w.to_sector FROM %i w JOIN %i s ON s.id = w.to_sector
                  WHERE w.from_sector = %d AND s.is_core = 0', IH_DB::t('warps'), IH_DB::t('sectors'), $fleet->sector_id

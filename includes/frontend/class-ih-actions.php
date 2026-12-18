@@ -8,12 +8,15 @@ if (!defined('ABSPATH')) exit;
 class IH_Actions {
 
     public static function handle() {
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || empty($_POST['ih_action']) || !is_user_logged_in()) return;
+        $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only checks whether this is a game form at all; the nonce is verified below before anything is done.
+        if ($method !== 'POST' || empty($_POST['ih_action']) || !is_user_logged_in()) return;
 
         // Where to go afterwards for actions that keep the player on the same page: the page the
         // form was submitted from. wp_get_referer() is no help here, as it returns false when the
         // referring page is the same URL as the request, which these self-posting forms always are.
-        $return = isset($_POST['ih_return']) && is_string($_POST['ih_return']) ? wp_unslash($_POST['ih_return']) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- needed to send a failed-nonce request back where it came from; it only ever goes through wp_validate_redirect().
+        $return = isset($_POST['ih_return']) && is_string($_POST['ih_return']) ? esc_url_raw(wp_unslash($_POST['ih_return'])) : '';
         $redirect = $return
             ? wp_validate_redirect($return, IH_UI::url('dashboard'))
             : (wp_get_raw_referer() ?: IH_UI::url('dashboard'));
@@ -49,7 +52,12 @@ class IH_Actions {
      * the type they expect.
      */
     private static function field($name, $default = '') {
+        // Only called from dispatch(), which handle() reaches after wp_verify_nonce() has passed.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handle() before dispatch().
         if (!isset($_POST[$name]) || !is_scalar($_POST[$name])) return $default;
+        // Raw on purpose: each caller applies the sanitiser its field needs (int(), sanitize_key(),
+        // sanitize_text_field(), the message cleaners), and a message body must keep its line breaks.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above.
         return wp_unslash((string) $_POST[$name]);
     }
 

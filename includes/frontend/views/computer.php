@@ -3,9 +3,9 @@
 if (!defined('ABSPATH')) exit;
 global $wpdb;
 $here = (int) $p->sector_id;
-$target = isset($_GET['target']) && is_scalar($_GET['target']) ? absint($_GET['target']) : 0;
-$find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : '';
-$want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy';
+$target = isset($_GET['target']) && is_scalar($_GET['target']) ? absint($_GET['target']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$find = isset($_GET['find']) && is_string($_GET['find']) ? sanitize_key(wp_unslash($_GET['find'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$want = isset($_GET['want']) && $_GET['want'] === 'sell' ? 'sell' : 'buy'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 // Systems are known in every charted subnet (visited, scanned, or charted).
 $explored = array_flip(IH_Player::charted_ids($p->id));
 $visited = array_flip(IH_Player::visited_ids($p->id));

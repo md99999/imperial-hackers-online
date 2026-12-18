@@ -91,7 +91,7 @@ if (IH_Shortcodes::att('compact', false)) :
     </div>
 <?php return; endif;
 $tabs = ['networth' => 'Net Worth', 'experience' => 'Experience', 'kills' => 'Pwns', 'teams' => 'Crews'];
-$by = isset($_GET['by']) && is_string($_GET['by']) ? sanitize_key($_GET['by']) : '';
+$by = isset($_GET['by']) && is_string($_GET['by']) ? sanitize_key($_GET['by']) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 if (!isset($tabs[$by])) $by = 'networth';
 ?>
 <?php $ih_logo_small = !empty($p); include IH_PATH . 'includes/frontend/views/_logo.php'; ?>

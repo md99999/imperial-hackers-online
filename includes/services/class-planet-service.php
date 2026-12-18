@@ -385,7 +385,7 @@ class IH_Planets {
     /** Rounds fractional production up or down at random so small crews still produce over time. */
     private static function random_round($x) {
         $whole = (int) floor($x);
-        return $whole + ((mt_rand() / mt_getrandmax()) < ($x - $whole) ? 1 : 0);
+        return $whole + (IH_Game::chance() < ($x - $whole) ? 1 : 0);
     }
 
     /** Hourly: scammers pay credits into the vault, pile up data from their exploits, recruit security bots and set up honeypots. */

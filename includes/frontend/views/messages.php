@@ -3,7 +3,8 @@
 if (!defined('ABSPATH')) exit;
 $inbox = IH_Messages::inbox($p->id);
 $hackers = IH_Player::all_active($p->id);
-$to = isset($_GET['to']) && is_scalar($_GET['to']) ? absint($_GET['to']) : 0;
+$to = isset($_GET['to']) && is_scalar($_GET['to']) ? absint($_GET['to']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$ih_to_crew = isset($_GET['to']) && $_GET['to'] === 'crew'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link; it only preselects the crew in the form.
 // Messages are highlighted as unread on this view, then marked read.
 IH_Messages::mark_all_read($p->id);
 ?>
@@ -40,7 +41,7 @@ IH_Messages::mark_all_read($p->id);
             <label>To
                 <select name="recipient_id" required>
                     <?php $ih_crew = IH_Teams::name($p->team_id); if ($ih_crew !== '') : ?>
-                        <option value="<?php echo (int) IH_Messages::TO_CREW; ?>" <?php selected(isset($_GET['to']) && $_GET['to'] === 'crew'); ?>>My crew: <?php echo esc_html($ih_crew); ?> (every member)</option>
+                        <option value="<?php echo (int) IH_Messages::TO_CREW; ?>" <?php selected($ih_to_crew); ?>>My crew: <?php echo esc_html($ih_crew); ?> (every member)</option>
                     <?php endif; ?>
                     <?php foreach ($hackers as $hacker) : ?>
                         <option value="<?php echo (int) $hacker->id; ?>" <?php selected($to, (int) $hacker->id); ?>><?php echo esc_html($hacker->alias_name); ?></option>

@@ -137,7 +137,7 @@ class IH_UI {
         // sanitize_key() lowercases the action on the way back in, so a name with a capital in it
         // would never match its handler. Catch that while developing rather than in play.
         if (defined('WP_DEBUG') && WP_DEBUG && $action !== sanitize_key($action)) {
-            trigger_error('Imperial Hackers: action name "' . esc_html($action) . '" must be lowercase.', E_USER_WARNING);
+            _doing_it_wrong(__METHOD__, esc_html(sprintf('The action name "%s" must be lowercase.', $action)), esc_html(IH_VERSION));
         }
         return '<form method="post" class="ih-form ' . esc_attr($class) . '">'
             . '<input type="hidden" name="ih_action" value="' . esc_attr($action) . '">'

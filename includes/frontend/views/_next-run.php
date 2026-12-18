@@ -13,8 +13,12 @@ $ih_carrying = IH_Player::holds_used($p) > 0;
 try {
     $ih_runs = IH_Ports::runs_for($p, 8);
 } catch (Throwable $e) {
-    // A suggestion list must never take the Systems page down with it.
-    error_log('Imperial Hackers Online: where-next suggestions failed: ' . $e->getMessage());
+    // A suggestion list must never take the Systems page down with it. Tell the sysop in the admin
+    // log, at most once an hour, rather than once per page view.
+    if (!get_transient('ih_next_run_failed')) {
+        set_transient('ih_next_run_failed', 1, HOUR_IN_SECONDS);
+        IH_Log::admin('error', 'Where-next suggestions failed: ' . $e->getMessage());
+    }
     $ih_runs = null;
 }
 $ih_verbs = ['sell' => 'Sell', 'hack' => 'Hack', 'buy' => 'Buy'];

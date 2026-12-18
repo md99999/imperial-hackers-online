@@ -1,8 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 global $wpdb;
-$class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null;
-$paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1);
+$class = isset($_GET['class']) && is_scalar($_GET['class']) && $_GET['class'] !== '' ? (int) $_GET['class'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
+$paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? (int) $_GET['paged'] : 1); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view parameter from a link or GET form; it changes nothing, and it is validated here.
 $per = 100;
 if ($class === null) {
     $total = (int) IH_DB::value($wpdb->prepare('SELECT COUNT(*) FROM %i', IH_DB::t('ports')));

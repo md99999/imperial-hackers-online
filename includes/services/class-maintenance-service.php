@@ -227,9 +227,9 @@ class IH_Maintenance {
         IH_Planets::vending_daily();
         IH_Planets::grow();
         IH_Bounty::grow();
-        $cutoff = date('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
+        $cutoff = gmdate('Y-m-d H:i:s', current_time('timestamp') - (int) IH_Settings::get('news_retention_days') * DAY_IN_SECONDS);
         IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE created_at < %s', IH_DB::t('news'), $cutoff));
-        $mail_cutoff = date('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
+        $mail_cutoff = gmdate('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS);
         IH_DB::query($wpdb->prepare('DELETE FROM %i WHERE is_read = 1 AND created_at < %s', IH_DB::t('messages'), $mail_cutoff));
         IH_Throttle::purge();
         IH_Log::purge_security();
@@ -256,7 +256,7 @@ class IH_Maintenance {
         if ($amount === null) {
             // Only possible if the stored option was edited outside the Settings page. Fail closed:
             // pay nothing rather than guess, and say so in the log.
-            error_log('Imperial Hackers Online: the Imperial Syndicate Payment setting is not a whole number; nothing was paid.');
+            IH_Log::admin('maintenance_error', 'The Imperial Syndicate Payment setting is not a whole number; nothing was paid.');
             return ['paid' => 0, 'amount' => 0, 'ok' => false,
                     'summary' => 'no Imperial Syndicate Payment (the setting is not a valid number; re-save Settings)'];
         }
@@ -265,7 +265,7 @@ class IH_Maintenance {
             return ['paid' => 0, 'amount' => 0, 'ok' => true, 'summary' => 'no Imperial Syndicate Payment (turned off)'];
         }
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) $today)) {
-            error_log('Imperial Hackers Online: the Imperial Syndicate Payment was given a bad date; nothing was paid.');
+            IH_Log::admin('maintenance_error', 'The Imperial Syndicate Payment was given a bad date; nothing was paid.');
             return ['paid' => 0, 'amount' => $amount, 'ok' => false, 'summary' => 'no Imperial Syndicate Payment (bad date)'];
         }
         $paid = IH_DB::query($wpdb->prepare(
@@ -275,7 +275,7 @@ class IH_Maintenance {
         ));
         if ($paid === false) {
             // Nothing is paid when the statement fails, and nobody is stamped, so the next run pays everyone.
-            error_log('Imperial Hackers Online: the Imperial Syndicate Payment failed: ' . $wpdb->last_error);
+            IH_Log::admin('maintenance_error', 'The Imperial Syndicate Payment failed: ' . $wpdb->last_error);
             return ['paid' => 0, 'amount' => $amount, 'ok' => false,
                     'summary' => 'the Imperial Syndicate Payment FAILED (database error; Run now will retry, and nobody is paid twice)'];
         }
