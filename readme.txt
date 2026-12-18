@@ -4,7 +4,7 @@ Tags: game, turn-based, strategy, multiplayer, hacking
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,12 @@ No. Everything in the game is fictional, and nothing in it touches any real comp
 Yes. Founding a new network under Imperial Hackers Online > Network Founding erases the old network and all hacker data.
 
 == Changelog ==
+
+= 1.1.0 =
+* Security hardening: all output is escaped where it is printed, and every database query is prepared, with table names passed as identifiers.
+* Values in game error messages are escaped where they are raised.
+* Passes the WordPress Plugin Check with no findings.
+* Continuous integration: PHP lint and tests on PHP 7.4 to 8.4, WordPress tests, CodeQL and a blocking Plugin Check.
 
 = 1.0.0 =
 * First release.
