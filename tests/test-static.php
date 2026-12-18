@@ -65,7 +65,7 @@ echo "Includes\n";
 $allowed = [
     'admin/class-ih-admin.php'                 => '$view',
     'includes/frontend/class-ih-shortcodes.php' => '$key',
-    'maintenance/bootstrap.php'                => '$dir',
+    'maintenance/bootstrap.php'                => '$ih_dir',
 ];
 $bad = [];
 foreach ($files as $rel => $src) {

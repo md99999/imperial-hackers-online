@@ -20,7 +20,7 @@ class IH_Health {
      */
     public static function issues() {
         $out = [];
-        foreach ([self::check_duplicates(), self::check_git(), self::check_unexpected(), self::check_folder()] as $issue) {
+        foreach ([self::check_duplicates(), self::check_git(), self::check_github(), self::check_unexpected(), self::check_folder()] as $issue) {
             if ($issue) $out[] = $issue;
         }
         return $out;
@@ -61,7 +61,7 @@ class IH_Health {
             . '/.git</code> sits inside <code>wp-content/plugins</code>. That directory holds the project\'s entire'
             . ' history, and on many servers it can be read by anyone who knows the path.</p>';
         if ($reachable === true) {
-            $body .= '<p><strong>It is readable over the web on this site right now.</strong> The plugin ships an'
+            $body .= '<p><strong>It is readable over the web on this site right now.</strong> The repository carries an'
                 . ' <code>.htaccess</code> that blocks it, but your server is not applying it'
                 . ($htaccess ? ' (nginx does not read <code>.htaccess</code> at all).' : ', and the file is missing from this copy.')
                 . '</p>';
@@ -79,6 +79,56 @@ class IH_Health {
             'title' => $reachable === true ? 'The repository history is exposed on this site' : 'This copy contains a .git directory',
             'body'  => $body,
         ];
+    }
+
+    /** The repository's GitHub folder: CI workflows that describe how the project is built and tested. */
+    const GITHUB_DIR = '.github';
+
+    /**
+     * A .github directory inside the plugin: the repository's CI workflows (and any other GitHub
+     * configuration) were deployed with it. A release never contains it (.gitattributes keeps it
+     * out of git archive, and tools/build-zip.php skips it), so it only arrives with a clone or a
+     * hand-made zip. It runs nothing on the site, but a workflow file describes how the project is
+     * built, tested and released, and it has no business being readable from the web root.
+     */
+    private static function check_github() {
+        if (!is_dir(IH_PATH . self::GITHUB_DIR)) return null;
+        $workflows = self::github_workflows();
+        $reachable = $workflows ? self::url_serves(self::GITHUB_DIR . '/workflows/' . $workflows[0], '/^jobs:/m', 'ih_github_reachable') : null;
+        $listed = $workflows
+            ? ' It holds ' . (count($workflows) === 1 ? 'the workflow ' : 'the workflows ')
+                . '<code>' . implode('</code>, <code>', array_map('esc_html', array_slice($workflows, 0, 10))) . '</code>'
+                . (count($workflows) > 10 ? esc_html(sprintf(' and %d more', count($workflows) - 10)) : '') . '.'
+            : '';
+        $body = '<p>This copy contains <code>' . esc_html(self::folder()) . '/' . self::GITHUB_DIR . '</code>, the repository\'s'
+            . ' GitHub configuration, which is not part of a release.' . $listed . ' Nothing in it runs on your site, but it'
+            . ' describes how the project is built and tested, and it does not belong in <code>wp-content/plugins</code>.</p>';
+        if ($reachable === true) {
+            $body .= '<p><strong>Its files are readable over the web on this site right now.</strong></p>';
+        } elseif ($reachable === false) {
+            $body .= '<p>A request for one of its files from outside was refused, so your server is not serving it today.</p>';
+        }
+        $body .= '<p>Install the release zip, or build one as the README describes, or delete the <code>'
+            . self::GITHUB_DIR . '</code> directory over FTP or your host\'s file manager. The game does not use it.</p>';
+        return [
+            'level' => $reachable === true ? 'error' : 'warning',
+            'title' => $reachable === true ? 'The GitHub workflow files are exposed on this site' : 'This copy contains the GitHub workflow folder',
+            'body'  => $body,
+        ];
+    }
+
+    /** The workflow files in .github/workflows, by name, sorted. @return string[] */
+    public static function github_workflows() {
+        $dir = IH_PATH . self::GITHUB_DIR . '/workflows';
+        if (!is_dir($dir) || is_link($dir)) return [];
+        $entries = @scandir($dir);
+        if ($entries === false) return [];
+        $out = [];
+        foreach ($entries as $entry) {
+            if (preg_match('/^[A-Za-z0-9._-]+\.ya?ml$/D', $entry) && is_file($dir . '/' . $entry) && !is_link($dir . '/' . $entry)) $out[] = $entry;
+        }
+        sort($out);
+        return $out;
     }
 
     /**
@@ -140,6 +190,7 @@ class IH_Health {
         foreach ($entries as $entry) {
             if ($entry === '.' || $entry === '..') continue;
             if ($prefix === '' && $entry === '.git') continue;      // check_git() reports that one
+            if ($prefix === '' && $entry === self::GITHUB_DIR) continue;   // and check_github() this one
             $path = $dir . '/' . $entry;
             $rel = $prefix . $entry;
             // Never follow a symbolic link: a release has none, and following one could lead the
@@ -160,7 +211,7 @@ class IH_Health {
      * build if the two have drifted, so adding a file to the plugin means adding it here.
      */
     const MANIFEST = [
-        '.htaccess', 'LICENSE', 'README.md', 'SECURITY.md', 'admin/', 'admin/class-ih-admin.php',
+        'LICENSE', 'README.md', 'SECURITY.md', 'admin/', 'admin/class-ih-admin.php',
         'admin/index.php', 'admin/views/', 'admin/views/dashboard.php', 'admin/views/index.php',
         'admin/views/logs.php', 'admin/views/maintenance.php', 'admin/views/planets.php',
         'admin/views/players.php', 'admin/views/ports.php', 'admin/views/settings.php',
@@ -197,7 +248,7 @@ class IH_Health {
         'includes/services/class-team-service.php', 'includes/services/class-universe-forge.php',
         'includes/services/index.php', 'index.php', 'maintenance/', 'maintenance/README.md',
         'maintenance/bootstrap.php', 'maintenance/daily_maintenance.php',
-        'maintenance/hourly_maintenance.php', 'maintenance/index.php', 'sql/', 'sql/index.php',
+        'maintenance/hourly_maintenance.php', 'maintenance/index.php', 'readme.txt', 'sql/', 'sql/index.php',
         'sql/install-schema.php', 'uninstall.php',
     ];
 
@@ -240,19 +291,31 @@ class IH_Health {
      * @return bool|null true served, false refused, null could not tell
      */
     public static function git_reachable($fresh = false) {
-        $key = 'ih_git_reachable';
+        return self::url_serves('.git/HEAD', '/^ref:/', 'ih_git_reachable', $fresh);
+    }
+
+    /**
+     * Asks this site, over HTTP, whether it serves a file inside the plugin folder: true when the
+     * file comes back (its body matching $looks_like), false when it is refused, null when that
+     * cannot be told. Cached for a day under $key.
+     *
+     * @param string $rel        path inside the plugin folder; built here, never from a request
+     * @param string $looks_like a regex the real file's content matches, so an error page that
+     *                           answers 200 is not taken for the file
+     */
+    private static function url_serves($rel, $looks_like, $key, $fresh = false) {
         if (!$fresh) {
             $cached = get_transient($key);
             if ($cached !== false) return $cached === 'yes' ? true : ($cached === 'no' ? false : null);
         }
-        $url = plugins_url('.git/HEAD', IH_PATH . self::SLUG . '.php');
+        $url = plugins_url($rel, IH_PATH . self::SLUG . '.php');
         // Follow redirects, or a site that sends http to https would look safe when it is not.
         $response = wp_remote_get($url, ['timeout' => 5, 'redirection' => 3, 'sslverify' => false]);
         if (is_wp_error($response)) {
             $result = null;
         } else {
             $code = (int) wp_remote_retrieve_response_code($response);
-            if ($code === 200 && strpos((string) wp_remote_retrieve_body($response), 'ref:') === 0) {
+            if ($code === 200 && preg_match($looks_like, (string) wp_remote_retrieve_body($response))) {
                 $result = true;                                  // served: the file came back
             } elseif (in_array($code, [401, 403, 404, 410, 451], true)) {
                 $result = false;                                 // refused outright

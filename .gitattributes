@@ -10,5 +10,8 @@
 /.gitattributes export-ignore
 /.gitignore    export-ignore
 /.github       export-ignore
+# The .htaccess guards a git clone deployed into wp-content/plugins (it blocks .git and the
+# docs); a release has no .git to guard, and WordPress.org does not allow hidden files.
+/.htaccess     export-ignore
 /tools         export-ignore
 /tests export-ignore

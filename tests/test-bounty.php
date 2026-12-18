@@ -22,7 +22,9 @@ IH_Test::check('growth is capped at 100% a day', (int) IH_Settings::update(['bou
 update_option(IH_Settings::OPTION, array_merge(get_option(IH_Settings::OPTION), ['bounty_growth_percent' => 5]));
 
 echo "Finding it\n";
-$next = (int) $wpdb->get_var($wpdb->prepare('SELECT to_sector FROM ' . IH_DB::t('warps') . ' WHERE from_sector = %d LIMIT 1', $at));
+// Routes can be one-way, so start from a subnet that has a route into the bounty's subnet.
+$next = (int) $wpdb->get_var($wpdb->prepare('SELECT from_sector FROM %i WHERE to_sector = %d LIMIT 1', IH_DB::t('warps'), $at));
+IH_Test::check('some subnet routes into the bounty', $next > 0, $at);
 $wpdb->update($T, ['sector_id' => $next, 'credits' => 0, 'turns_remaining' => 50], ['user_id' => 999998]);
 // Clear any Counter Hack Team groups out of the bounty's subnet: an attack on arrival is a matter
 // of chance, and this test is about the bounty, not the fight.
