@@ -241,20 +241,30 @@ curl -s "https://example.com/wp-cron.php?doing_wp_cron" > /dev/null 2>&1
 Use `wget -q -O - "https://example.com/wp-cron.php?doing_wp_cron" > /dev/null 2>&1` if the host has no
 `curl`, or, where WP-CLI is installed, `cd /path/to/wordpress && wp cron event run --due-now`.
 
+This is also the **safest** way to run the game's jobs: cron runs only `curl`, which asks the site to
+do the work, so no plugin code ever runs as the cron user. Both game jobs (hourly, and daily at the
+site's midnight) are WP-Cron events, so this one line covers them. A few things keep it safe:
+- Put it in an ordinary user's crontab, never root's. `curl` needs no access to the site's files.
+- Never add `-k` / `--insecure`: `curl` checks the site's certificate by default, and should.
+- Anyone on the internet can request `wp-cron.php`, and that is fine: it only runs what is due, and
+  every game job takes a lock and refuses to run twice in its period, so extra requests change nothing.
+
 #### Alternative: run the game's scripts directly
 
 Use this if your host blocks cron from making web requests, or you want the game's jobs on their own
 schedule. Run the first hourly and the second once a day at your site's midnight:
 
 ```bash
-php /path/to/wordpress/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php
+php /path/to/wordpress/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php --wp-path=/path/to/wordpress
 ```
 ```bash
-php /path/to/wordpress/wp-content/plugins/imperial-hackers-online/maintenance/daily_maintenance.php
+php /path/to/wordpress/wp-content/plugins/imperial-hackers-online/maintenance/daily_maintenance.php --wp-path=/path/to/wordpress
 ```
 
 These run only the game's jobs, so keep the 5-minute job as well where you can, to keep WordPress's
-own tasks running.
+own tasks running. They load all of WordPress, so whoever can change the site's files can change what
+cron runs: read [Protecting the maintenance scripts](#protecting-the-maintenance-scripts) before you
+set them up, and never run them as root.
 
 > **Server time vs. site time:** cron schedules use the *server's* clock, which is often UTC, while
 > the game uses the timezone in **Settings → General**. For the daily script, set the hour that matches
@@ -278,17 +288,21 @@ own tasks running.
 3. Set the schedule (every 5 minutes, hourly or daily) and click **OK**.
 
 **Linux server or VPS (crontab):**
-1. Run `crontab -e` as the user that owns the WordPress files (often `www-data`:
-   `sudo crontab -u www-data -e`).
-2. Add the lines you need, then save:
+1. For the `curl` job, use any ordinary user's crontab (`crontab -e`). It needs no access to the
+   site's files, so do **not** use root's crontab, and there is no need to use the web server's user.
    ```
-   # every 5 minutes: runs everything WordPress has scheduled
+   # every 5 minutes: runs everything WordPress has scheduled, including both game jobs
    */5 * * * * curl -s "https://example.com/wp-cron.php?doing_wp_cron" >/dev/null 2>&1
-
-   # optional: the game's own jobs, hourly at minute 0 and daily at 05:00 server time
-   0 * * * * /usr/bin/php /var/www/html/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php >/dev/null 2>&1
-   0 5 * * * /usr/bin/php /var/www/html/wp-content/plugins/imperial-hackers-online/maintenance/daily_maintenance.php >/dev/null 2>&1
    ```
+2. Only if you want the game's PHP scripts as well, set up the users first as described in
+   [Protecting the maintenance scripts](#protecting-the-maintenance-scripts), then add them to the
+   **cron user's** crontab (`sudo crontab -u ihcron -e`):
+   ```
+   # the game's own jobs, hourly at minute 0 and daily at 05:00 server time
+   0 * * * * /usr/bin/php /var/www/html/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php --wp-path=/var/www/html --owner=deploy >/dev/null
+   0 5 * * * /usr/bin/php /var/www/html/wp-content/plugins/imperial-hackers-online/maintenance/daily_maintenance.php --wp-path=/var/www/html --owner=deploy >/dev/null
+   ```
+   Only standard output is discarded, so if a script refuses to run, cron mails you the reason.
 3. Find the PHP path with `which php` and adjust the WordPress path to your install.
 
 **Windows server (Task Scheduler):**
@@ -304,6 +318,82 @@ cron for WordPress, or offer a switch for it. Check your host's documentation be
 
 **Local development** (e.g. Local by Flywheel): no setup is needed. WP-Cron runs as you browse,
 and you can use the **Run now** buttons on the Maintenance screen.
+
+#### Protecting the maintenance scripts
+
+The PHP scripts in `maintenance/` load WordPress, its `wp-config.php` and every active plugin, and
+run them with the rights of whichever user cron runs them as. So anyone who can change those files
+can change what cron runs. Three layers keep that in check.
+
+**1. Separate users (set up on the server).** On a VPS or dedicated server:
+
+| User | Owns / does | Example |
+|---|---|---|
+| deploy user | owns the WordPress and plugin files; you upload and update as this user | `deploy` |
+| web server | reads the files; can write only to `wp-content/uploads` | `www-data` |
+| cron user | reads the files and runs the scripts; can write to none of them | `ihcron` |
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin ihcron
+sudo chown -R deploy:deploy /var/www/html
+sudo find /var/www/html -type d -exec chmod 755 {} +
+sudo find /var/www/html -type f -exec chmod 644 {} +
+sudo chmod 640 /var/www/html/wp-config.php && sudo chgrp www-data /var/www/html/wp-config.php
+sudo setfacl -m u:ihcron:r /var/www/html/wp-config.php     # the cron user must read it too
+```
+
+Never run the scripts from root's crontab: a changed file would then run with full control of the
+server. Never give the cron user, or the web server, write access to the plugin. Adding
+`define('DISALLOW_FILE_MODS', true);` to `wp-config.php` also stops a stolen admin login from
+changing plugin files through wp-admin (you then update plugins by uploading as the deploy user).
+
+On shared hosting (cPanel and similar), one account owns the files, serves the site and runs cron, so
+there is no separate user to set up. Prefer the `curl` job there.
+
+**2. The scripts check before they load anything.** Each script refuses to load WordPress, and says
+why on standard error, when:
+- it is running as root (override with `--allow-root`, but don't);
+- the script, `wp-load.php`, `wp-config.php`, or any folder above them up to the WordPress folder,
+  is writable by every user on the server;
+- any of those is owned by someone other than root, the user running the script, or the `--owner`.
+
+Options:
+
+| Option | Does |
+|---|---|
+| `--wp-path=/var/www/html` | loads exactly this WordPress, instead of the first `wp-load.php` found by searching upward from the plugin. Recommended; the Maintenance screen prints it for you. |
+| `--owner=deploy` | the user that owns the files. The script then refuses to run *as* that user, and refuses files and folders that user's group can write, so the cron user can read the code but not change it. |
+| `--allow-root` | runs even as root. Not recommended. |
+
+These checks stop a badly set up server from letting the wrong people change what cron runs. They
+cannot stop someone who can already write as a trusted owner: that person can change the checks too.
+On Windows, ownership and permissions cannot be read this way, so only `--wp-path` applies.
+
+**3. A checksum list the website cannot change (optional, strongest).** Keep SHA-256 checksums of
+the plugin in a root-owned file outside the web root, and make cron verify them before every run.
+Nothing the website or the deploy user can write can then change what the check expects:
+
+```bash
+sudo mkdir -p /etc/imperial-hackers && cd /var/www/html/wp-content/plugins/imperial-hackers-online
+sudo sh -c 'find . -type f \( -name "*.php" -o -name "*.js" -o -name "*.css" \) -print0 | sort -z | xargs -0 sha256sum > /etc/imperial-hackers/plugin.sha256'
+sudo chmod 644 /etc/imperial-hackers/plugin.sha256
+```
+```
+0 * * * * cd /var/www/html/wp-content/plugins/imperial-hackers-online && sha256sum -c --quiet /etc/imperial-hackers/plugin.sha256 && /usr/bin/php maintenance/hourly_maintenance.php --wp-path=/var/www/html --owner=deploy >/dev/null
+```
+
+Regenerate the list (as root) each time you update the plugin. Where WP-CLI is installed,
+`wp core verify-checksums --path=/var/www/html` does the same for WordPress itself, which the
+scripts also load.
+
+**What the plugin itself shows.** The Health notice in wp-admin compares every PHP, JavaScript and
+CSS file against the checksums the release shipped with (`includes/data/checksums.php`) and warns
+when one has changed. That catches files edited by hand or overwritten by an old copy. It cannot
+catch an attacker who edits the list as well, which is why layer 3 keeps its list out of reach.
+
+**What none of this can protect against:** someone with root on the server; someone who can write as
+the deploy user; a change to the database, where the game's state and the last-run times live; or a
+change to PHP itself or its configuration (for example `auto_prepend_file` in `php.ini`).
 
 #### Checking that it works
 

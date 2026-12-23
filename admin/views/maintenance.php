@@ -12,6 +12,12 @@ $php_bin = defined('PHP_BINARY') && PHP_BINARY ? PHP_BINARY : 'php';
 $hourly_php = IH_PATH . 'maintenance/hourly_maintenance.php';
 $daily_php = IH_PATH . 'maintenance/daily_maintenance.php';
 $wp_cron_off = defined('DISABLE_WP_CRON') && DISABLE_WP_CRON;
+/** Quotes a path for a shell command only when it needs it, so ordinary paths stay readable. */
+$shell_arg = function ($value) {
+    $value = (string) $value;
+    return preg_match('#^[A-Za-z0-9_./:\\\\=-]+$#D', $value) ? $value : escapeshellarg($value);
+};
+$wp_path_arg = $shell_arg('--wp-path=' . untrailingslashit(ABSPATH));
 
 /** A read-only field that selects itself when clicked, so the command is easy to copy. */
 $cmd = function ($command) {
@@ -98,8 +104,14 @@ $cmd = function ($command) {
     <p>Use these if your host blocks cron from making web requests, or you want the game's jobs on their own schedule.
         Run the first <strong>hourly</strong> (cPanel: <em>Once Per Hour</em>) and the second <strong>daily</strong> at your
         site's midnight (cPanel: <em>Once Per Day</em>, then set the hour).</p>
-    <?php $cmd($php_bin . ' ' . $hourly_php); ?>
-    <?php $cmd($php_bin . ' ' . $daily_php); ?>
+    <?php $cmd($shell_arg($php_bin) . ' ' . $shell_arg($hourly_php) . ' ' . $wp_path_arg); ?>
+    <?php $cmd($shell_arg($php_bin) . ' ' . $shell_arg($daily_php) . ' ' . $wp_path_arg); ?>
+    <p><strong>Run these as an ordinary user, never root.</strong> Before loading WordPress, each script checks that
+        nobody but the site's owner could have changed the files it is about to run, and stops with a message if they
+        could. On a VPS or dedicated server, the safest setup is a separate cron user that can read the site but not
+        change it; add <code>--owner=&lt;the user that owns the files&gt;</code> to the commands. The README's
+        <em>Protecting the maintenance scripts</em> section has the details. The 5-minute <code>curl</code> job above
+        avoids all of this, because cron then runs no plugin code at all.</p>
     <p class="description">
         That is the PHP this site runs (<code><?php echo esc_html($php_bin); ?></code>). Command-line PHP is often
         <code>/usr/local/bin/php</code> on cPanel; if cron reports "command not found", ask your host for the right path

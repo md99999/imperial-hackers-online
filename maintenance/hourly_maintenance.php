@@ -1,7 +1,11 @@
 <?php
 /**
  * Optional: run from a system cron instead of relying on WP-Cron.
- *   0 * * * * php /path/to/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php
+ *   0 * * * * php /path/to/wp-content/plugins/imperial-hackers-online/maintenance/hourly_maintenance.php --wp-path=/path/to/wordpress
+ *
+ * Run it from the crontab of an ordinary user, never root. Before loading WordPress it refuses to
+ * run if the files it would load could have been changed by someone else: see class-ih-cli-preflight.php
+ * and the README for --wp-path, --owner and --allow-root.
  *
  * Never over the web: outside the command line this file stops before doing anything. On the
  * command line, WordPress is not loaded yet, so bootstrap.php finds and loads it.

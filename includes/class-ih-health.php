@@ -20,7 +20,7 @@ class IH_Health {
      */
     public static function issues() {
         $out = [];
-        foreach ([self::check_duplicates(), self::check_git(), self::check_github(), self::check_unexpected(), self::check_folder()] as $issue) {
+        foreach ([self::check_duplicates(), self::check_git(), self::check_github(), self::check_unexpected(), self::check_modified(), self::check_folder()] as $issue) {
             if ($issue) $out[] = $issue;
         }
         return $out;
@@ -223,7 +223,7 @@ class IH_Health {
         'docs/WORDPRESS-PAGES.md', 'docs/index.php', 'docs/setup-bbs-on-wordpress.md',
         'imperial-hackers-online.php', 'includes/', 'includes/class-ih-core.php',
         'includes/class-ih-health.php', 'includes/class-ih-installer.php', 'includes/data/',
-        'includes/data/class-ih-ships.php', 'includes/data/index.php', 'includes/frontend/',
+        'includes/data/checksums.php', 'includes/data/class-ih-ships.php', 'includes/data/index.php', 'includes/frontend/',
         'includes/frontend/class-ih-actions.php', 'includes/frontend/class-ih-shortcodes.php',
         'includes/frontend/class-ih-ui.php', 'includes/frontend/index.php',
         'includes/frontend/views/', 'includes/frontend/views/_computer-panel.php',
@@ -247,10 +247,75 @@ class IH_Health {
         'includes/services/class-port-service.php', 'includes/services/class-seized-service.php',
         'includes/services/class-team-service.php', 'includes/services/class-universe-forge.php',
         'includes/services/index.php', 'index.php', 'maintenance/', 'maintenance/README.md',
-        'maintenance/bootstrap.php', 'maintenance/daily_maintenance.php',
+        'maintenance/bootstrap.php', 'maintenance/class-ih-cli-preflight.php', 'maintenance/daily_maintenance.php',
         'maintenance/hourly_maintenance.php', 'maintenance/index.php', 'readme.txt', 'sql/', 'sql/index.php',
         'sql/install-schema.php', 'uninstall.php',
     ];
+
+    /**
+     * Code files that differ from the ones this version shipped with, by SHA-256.
+     *
+     * This catches a file edited by hand, overwritten by an older copy, or changed by someone who
+     * should not have. It cannot stop a careful attacker: anyone who can change the plugin's files
+     * can change the checksum list and this check as well. For a check an attacker on the web side
+     * cannot rewrite, see "Protecting the maintenance scripts" in the README.
+     */
+    private static function check_modified() {
+        $changed = self::modified_files();
+        if (!$changed) return null;
+        $shown = array_slice($changed, 0, 20);
+        $more = count($changed) - count($shown);
+        $list = '<code>' . implode('</code>, <code>', array_map('esc_html', $shown)) . '</code>'
+            . ($more > 0 ? sprintf(' and %d more', $more) : '');
+        return [
+            'level' => 'warning',
+            'title' => count($changed) === 1 ? 'A plugin file has been changed since it was released'
+                                             : 'Plugin files have been changed since they were released',
+            'body'  => '<p>These files in <code>' . esc_html(self::folder()) . '</code> are not the ones '
+                . esc_html(IH_GAME_NAME) . ' ' . esc_html(IH_VERSION) . ' shipped with: ' . $list . '.</p>'
+                . '<p>If you, or someone you trust, edited them on purpose, this is expected. If not, treat it as'
+                . ' a possible break-in: these files run on every page and in the scheduled maintenance jobs.'
+                . ' Reinstall the plugin from the release zip, which puts back the original files without touching'
+                . ' game data, and check your server for other changes. This check can only spot changes made'
+                . ' without also editing the checksum list, so a clean result is not proof that nothing was touched.</p>',
+        ];
+    }
+
+    /**
+     * Relative paths of shipped code files whose SHA-256 differs from includes/data/checksums.php,
+     * or that are missing. Cached for an hour, against this version, because the notice runs on
+     * every admin page load. An unreadable or malformed list is reported as that file having changed.
+     *
+     * @param bool $fresh skip the cache
+     */
+    public static function modified_files($fresh = false) {
+        $key = 'ih_modified_files';
+        if (!$fresh) {
+            $cached = get_transient($key);
+            if (is_array($cached) && ($cached['version'] ?? '') === IH_VERSION) return $cached['changed'];
+        }
+        $list = null;
+        if (is_file(IH_PATH . 'includes/data/checksums.php')) $list = include IH_PATH . 'includes/data/checksums.php';
+        $changed = [];
+        if (!is_array($list) || !$list) {
+            $changed[] = 'includes/data/checksums.php';
+        } else {
+            foreach ($list as $rel => $expected) {
+                // Only fixed paths inside the plugin, and only real SHA-256 values, are trusted from the list.
+                if (!is_string($rel) || !preg_match('#^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_.-]+)*\.(?:php|js|css)$#D', $rel)
+                    || strpos($rel, '..') !== false || !is_string($expected) || !preg_match('/^[0-9a-f]{64}$/D', $expected)) {
+                    $changed[] = 'includes/data/checksums.php';
+                    break;
+                }
+                $path = IH_PATH . $rel;
+                $actual = is_file($path) && !is_link($path) ? hash_file('sha256', $path) : false;
+                if ($actual === false || !hash_equals($expected, $actual)) $changed[] = $rel;
+            }
+        }
+        sort($changed);
+        set_transient($key, ['version' => IH_VERSION, 'changed' => $changed], HOUR_IN_SECONDS);
+        return $changed;
+    }
 
     /** Installed under a branch-named folder, which makes the next proper install a second copy. */
     private static function check_folder() {

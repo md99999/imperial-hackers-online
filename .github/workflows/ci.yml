@@ -62,6 +62,9 @@ jobs:
       - name: Plugin Check regression tests
         run: php tests/test-plugin-check.php
 
+      - name: Maintenance script preflight tests and release checksums
+        run: php tests/test-maintenance-preflight.php
+
   # The full suite: every tests/test-*.php against a throwaway WordPress site and MySQL database.
   # Nothing here is a real secret: the database lives only inside this job's service container.
   wordpress-tests:

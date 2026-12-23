@@ -93,4 +93,13 @@ if (preg_match('/const MANIFEST = \[(.*?)\];/s', $health, $m)
     }
 }
 
+// The Health screen also compares every code file against includes/data/checksums.php, so a
+// release built with a stale list would report its own files as changed.
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/checksums.php') . ' --check', $sums_status);
+if ($sums_status !== 0) {
+    fwrite(STDERR, "Run php tools/checksums.php and build again.\n");
+    @unlink($out);
+    exit(1);
+}
+
 printf("%s\n%d files, %.1f KB, version %s\n", $out, $count, filesize($out) / 1024, $version);

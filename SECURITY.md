@@ -79,6 +79,19 @@ and editor leftovers, and an `index.php` in every directory so nothing can be li
 `.git` on the server at all: install the released zip, or build one with `git archive`, as
 [Building a release zip](README.md#building-a-release-zip) describes.
 
+## Scheduled maintenance
+
+The game's jobs run from WP-Cron, so the safest real cron job is the `curl` request to
+`wp-cron.php` that the README recommends: cron then runs no plugin code. The optional PHP scripts in
+`maintenance/` refuse to run over the web, refuse to run as root unless told to, and refuse to load
+WordPress when the files they would run are writable by everyone or owned by an unexpected user.
+`--wp-path` pins the WordPress they load, and `--owner` makes them insist on running as a user that
+can read the code but not change it. The wp-admin Health notice compares the installed code with the
+release's SHA-256 checksums. None of this protects a server where an attacker can already write as
+the files' owner or as root; the README's
+[Protecting the maintenance scripts](README.md#protecting-the-maintenance-scripts) explains the
+server setup and a checksum check kept outside the attacker's reach.
+
 ## What has been tested
 
 Version 0.1.0 was probed on a local WordPress through the game's own form handler. The probes
