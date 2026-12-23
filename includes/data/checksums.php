@@ -23,7 +23,7 @@ return [
     'assets/js/imperial-hackers-online.js' => '7e925a7f990632ff25beaee1a32253b80de8858e0cc806e242194af7d5e8610b',
     'assets/js/index.php' => 'a05f54194e5f299526303a1c44d2c9aba6f996e23eccadc11aa6a3c394e24330',
     'docs/index.php' => 'a05f54194e5f299526303a1c44d2c9aba6f996e23eccadc11aa6a3c394e24330',
-    'imperial-hackers-online.php' => 'e0f5a92726de872bc727ca75f36304831b089bdf8620bf088e0d01f18e65d680',
+    'imperial-hackers-online.php' => '5c20a5a97f92321a9a43681dd06a270fcdb9bbf4953fc31e236b55cbb366d8c0',
     'includes/class-ih-core.php' => 'cf68ec058c34219b27533d1cd555ed083a879da4c5148967dc3d1385e1f569b3',
     'includes/class-ih-health.php' => 'b15c19020d7b00e46f4413a5487bfac03e70e49d753f84083be454b66b10a4c0',
     'includes/class-ih-installer.php' => '9810adc3d70dfd9cdfa1797a7898c7f0d432866a89821cea05e269b900708c56',
